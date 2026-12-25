@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-03" />
+  <meta name="app-build" content="2026-12-26-04" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -4022,7 +4022,9 @@
 
     function pinPress(digit) {
       if (checkCooldownUI() || _pinBuf.length >= 6) return;
-      document.getElementById('pinErr').textContent = '';
+      const errEl = document.getElementById('pinErr');
+      errEl.style.color = '';
+      errEl.textContent = '';
       _pinBuf += String(digit);
       updatePinDots();
       if (_pinBuf.length === 6) {
@@ -4135,10 +4137,16 @@
       }
     }
 
-    async function unlockWithBiometrics() {
+    let _bioInFlight = false;
+    async function unlockWithBiometrics(isAuto = false) {
+      if (_bioInFlight || checkCooldownUI()) return;
+      const errEl = document.getElementById('pinErr');
       try {
         const idB64 = localStorage.getItem(PIN_BIO_KEY);
         if (!idB64 || !window.PublicKeyCredential) return;
+        _bioInFlight = true;
+        errEl.style.color = '#F4D27E';
+        errEl.textContent = 'Checking Biometrics...';
         const rawId = Uint8Array.from(atob(idB64), c => c.charCodeAt(0));
         const chal = crypto.getRandomValues(new Uint8Array(32));
         const assertion = await navigator.credentials.get({
@@ -4149,9 +4157,27 @@
             timeout: 60000
           }
         });
-        if (assertion) completeUnlock();
+        if (assertion) {
+          errEl.textContent = '';
+          errEl.style.color = '';
+          completeUnlock();
+        }
       } catch (_) {
-        document.getElementById('pinErr').textContent = 'Biometric check failed. Enter PIN.';
+        if (isAuto) {
+          errEl.style.color = '#C1D1EA';
+          errEl.textContent = 'Enter PIN or tap Biometrics';
+        } else {
+          errEl.style.color = '';
+          errEl.textContent = 'Biometric check failed. Enter PIN.';
+        }
+      } finally {
+        _bioInFlight = false;
+      }
+    }
+
+    function triggerAutoBiometrics() {
+      if (document.body.classList.contains('app-locked') && isBioEnabled() && window.PublicKeyCredential && !checkCooldownUI()) {
+        unlockWithBiometrics(true);
       }
     }
 
@@ -4226,6 +4252,7 @@
         const limit = (state.db.meta && state.db.meta.instantLock) ? 0 : BG_LOCK_MS;
         if (_appStarted && _bgHiddenAt && bgTime >= limit) {
           lockApp();
+          setTimeout(triggerAutoBiometrics, 150);
           return;
         }
         _bgHiddenAt = 0;
@@ -4247,6 +4274,8 @@
       document.body.classList.remove('app-locked');
       bootUnlockedApp();
       resetIdleTimer();
+    } else {
+      setTimeout(triggerAutoBiometrics, 250);
     }
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
