@@ -6,14 +6,14 @@
  */
 
 var SCHEMA = {
-  Accounts: ['id', 'name', 'kind', 'balance', 'note', 'updatedAt'],
-  FDs: ['id', 'bank', 'purpose', 'principal', 'withdrawn', 'rate', 'startDate', 'maturityDate', 'status', 'note', 'createdAt'],
-  Investments: ['id', 'name', 'category', 'invested', 'currentValue', 'date', 'note', 'updatedAt'],
-  Transactions: ['id', 'date', 'kind', 'targetId', 'targetType', 'amount', 'mode', 'purpose', 'note', 'extRef', 'createdAt']
+  Accounts: ['id', 'name', 'kind', 'balance', 'categoryId', 'note', 'updatedAt'],
+  FDs: ['id', 'bank', 'purpose', 'principal', 'withdrawn', 'rate', 'startDate', 'maturityDate', 'status', 'categoryId', 'note', 'createdAt'],
+  Investments: ['id', 'name', 'category', 'categoryId', 'invested', 'currentValue', 'date', 'note', 'updatedAt'],
+  Transactions: ['id', 'date', 'kind', 'targetId', 'targetType', 'fromLabel', 'toLabel', 'categoryId', 'amount', 'mode', 'purpose', 'note', 'extRef', 'createdAt']
 };
 
 var NUMERIC_FIELDS = { balance: true, principal: true, withdrawn: true, rate: true, invested: true, currentValue: true, amount: true };
-var CACHE_KEY_PREFIX = 'vw_state_v1_';
+var CACHE_KEY_PREFIX = 'vw_state_v2_';
 var CACHE_TTL_SEC = 21600;
 var CACHE_CHUNK_CHARS = 30000;
 
