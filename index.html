@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-25-09" />
+  <meta name="app-build" content="2026-12-25-10" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -389,6 +389,57 @@
     .text-green { color: var(--green); }
     .text-red { color: var(--red); }
 
+    /* PIN Lock Screen */
+    body.app-locked { overflow: hidden; }
+    body.app-locked > header,
+    body.app-locked > main,
+    body.app-locked > nav { display: none !important; }
+    #pinLockScreen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at top right, rgba(200, 148, 42, 0.22), transparent 50%),
+                  linear-gradient(145deg, #0B1933 0%, #16305E 62%, #091326 100%);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    body.app-locked #pinLockScreen { display: flex; }
+    .pin-card {
+      width: 100%; max-width: 340px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(244, 210, 126, 0.35);
+      border-radius: 22px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      color: #FFF9EB;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .pin-card.shake { animation: pinShake 0.35s ease; }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+    .pin-dots { display: flex; justify-content: center; gap: 11px; margin: 18px 0 8px; }
+    .pin-dot {
+      width: 13px; height: 13px; border-radius: 50%;
+      border: 2px solid rgba(244, 210, 126, 0.65);
+      transition: all 0.12s ease;
+    }
+    .pin-dot.filled { background: #F4D27E; border-color: #F4D27E; transform: scale(1.1); }
+    .pin-err { min-height: 18px; font-size: 0.78rem; font-weight: 700; color: #FCA5A5; margin-bottom: 10px; }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pin-key {
+      height: 54px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #FFF9EB; font-size: 1.25rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.1s, transform 0.08s;
+      user-select: none;
+    }
+    .pin-key:active { background: rgba(244, 210, 126, 0.3); transform: scale(0.96); }
+    .pin-key.muted { font-size: 0.85rem; color: #C1D1EA; }
+
     @media (min-width: 1024px) {
       .top-nav { display: grid; grid-template-columns: 1fr auto 1fr; }
       .top-nav .brand { justify-self: start; }
@@ -410,7 +461,36 @@
     }
   </style>
 </head>
-<body>
+<body class="app-locked">
+  <div id="pinLockScreen" role="dialog" aria-modal="true" aria-label="Unlock VishWealth">
+    <div id="pinCard" class="pin-card">
+      <div style="width:52px;height:52px;border-radius:14px;overflow:hidden;margin:0 auto 12px;border:1.5px solid rgba(244,210,126,0.6);">
+        <img src="./icons/icon.svg" alt="VishWealth" style="width:100%;height:100%;display:block;" />
+      </div>
+      <div style="font-size:1.15rem;font-weight:800;letter-spacing:-0.01em;">VishWealth</div>
+      <div style="font-size:0.78rem;color:#C1D1EA;margin-top:3px;">Enter 6-Digit PIN to Unlock</div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="pin-err" id="pinErr"></div>
+      <div class="pin-pad">
+        <button type="button" class="pin-key" onclick="pinPress('1')">1</button>
+        <button type="button" class="pin-key" onclick="pinPress('2')">2</button>
+        <button type="button" class="pin-key" onclick="pinPress('3')">3</button>
+        <button type="button" class="pin-key" onclick="pinPress('4')">4</button>
+        <button type="button" class="pin-key" onclick="pinPress('5')">5</button>
+        <button type="button" class="pin-key" onclick="pinPress('6')">6</button>
+        <button type="button" class="pin-key" onclick="pinPress('7')">7</button>
+        <button type="button" class="pin-key" onclick="pinPress('8')">8</button>
+        <button type="button" class="pin-key" onclick="pinPress('9')">9</button>
+        <button type="button" class="pin-key muted" onclick="pinClear()">Clear</button>
+        <button type="button" class="pin-key" onclick="pinPress('0')">0</button>
+        <button type="button" class="pin-key muted" onclick="pinBackspace()" aria-label="Backspace">⌫</button>
+      </div>
+    </div>
+  </div>
+  <script>try{if(sessionStorage.getItem('vish_wealth_unlocked_v1')==='1')document.body.classList.remove('app-locked');}catch(_){}</script>
   <header class="top-nav">
     <div class="brand" onclick="navigate('dashboard')">
       <div class="brand-ico"><img src="./icons/icon.svg" alt="VishWealth" style="width:100%;height:100%;display:block;" /></div>
@@ -1066,6 +1146,7 @@
             <button type="button" class="btn-secondary" onclick="openMemberModal()">👤 Family Members</button>
             <button type="button" class="btn-secondary" onclick="copyFinanceCodeGs()">📋 Copy Code.gs</button>
             <button type="button" class="btn-secondary" onclick="exportAllJson()">📦 Export JSON</button>
+            <button type="button" class="btn-danger" style="padding:7px 12px;font-size:0.81rem;" onclick="closeModal('settingsModal');lockApp();">🔒 Lock App</button>
           </div>
         </div>
         <div class="modal-footer">
@@ -3744,29 +3825,124 @@
       }
     }
 
-    window.addEventListener('online', () => {
+    /* ---------------- SECURITY PIN GATE ---------------- */
+    const PIN_SESSION_KEY = 'vish_wealth_unlocked_v1';
+    const PIN_SALT = 'vw_pin_salt_2026:';
+    const PIN_HASH_HEX = '53dd7cb85bf13903b4242b8bbd981016be034d367387fb659d990646e40e41b6';
+    let _pinBuf = '';
+    let _appStarted = false;
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((d, i) => d.classList.toggle('filled', i < _pinBuf.length));
+    }
+
+    async function verifyPinInput(pin) {
+      try {
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(PIN_SALT + pin));
+          const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          return hex === PIN_HASH_HEX;
+        }
+      } catch (_) {}
+      let h = 2166136261;
+      for (let i = 0; i < pin.length; i++) { h ^= pin.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0) === 3500450763;
+    }
+
+    function pinPress(digit) {
+      if (_pinBuf.length >= 6) return;
+      document.getElementById('pinErr').textContent = '';
+      _pinBuf += String(digit);
+      updatePinDots();
+      if (_pinBuf.length === 6) {
+        const entered = _pinBuf;
+        verifyPinInput(entered).then(ok => {
+          if (ok) {
+            _pinBuf = '';
+            updatePinDots();
+            try { sessionStorage.setItem(PIN_SESSION_KEY, '1'); } catch (_) {}
+            document.body.classList.remove('app-locked');
+            bootUnlockedApp();
+          } else {
+            _pinBuf = '';
+            updatePinDots();
+            document.getElementById('pinErr').textContent = 'Incorrect PIN. Try again.';
+            const card = document.getElementById('pinCard');
+            card.classList.remove('shake');
+            void card.offsetWidth;
+            card.classList.add('shake');
+          }
+        });
+      }
+    }
+
+    function pinBackspace() {
+      if (!_pinBuf.length) return;
+      _pinBuf = _pinBuf.slice(0, -1);
+      updatePinDots();
+      document.getElementById('pinErr').textContent = '';
+    }
+
+    function pinClear() {
+      _pinBuf = '';
+      updatePinDots();
+      document.getElementById('pinErr').textContent = '';
+    }
+
+    function lockApp() {
+      try { sessionStorage.removeItem(PIN_SESSION_KEY); } catch (_) {}
+      _pinBuf = '';
+      updatePinDots();
+      document.getElementById('pinErr').textContent = '';
+      document.body.classList.add('app-locked');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.body.classList.contains('app-locked')) return;
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pinPress(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); pinBackspace(); }
+      else if (e.key === 'Escape') { e.preventDefault(); pinClear(); }
+    });
+
+    function bootUnlockedApp() {
+      if (_appStarted) {
+        render();
+        syncAllData(false);
+        return;
+      }
+      _appStarted = true;
+      loadLocal();
+      state.view = getHashView();
+      try { history.replaceState({ view: state.view }, '', '#' + state.view); } catch (_) {}
+      render();
       syncAllData(false);
+    }
+
+    window.addEventListener('online', () => {
+      if (_appStarted) syncAllData(false);
       checkForAppUpdate();
     });
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        syncAllData(false);
+        if (_appStarted) syncAllData(false);
         checkForAppUpdate();
       }
     });
 
     window.addEventListener('popstate', (e) => {
+      if (document.body.classList.contains('app-locked')) return;
       document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
       const v = (e.state && e.state.view) || getHashView();
       navigate(v, true);
     });
 
-    loadLocal();
-    state.view = getHashView();
-    try { history.replaceState({ view: state.view }, '', '#' + state.view); } catch (_) {}
-    render();
-    syncAllData(false);
+    if (sessionStorage.getItem(PIN_SESSION_KEY) === '1') {
+      document.body.classList.remove('app-locked');
+      bootUnlockedApp();
+    }
+
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const _hadController = Boolean(navigator.serviceWorker.controller);
       let _reloadedForSw = false;
