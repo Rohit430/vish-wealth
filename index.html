@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-25-08" />
+  <meta name="app-build" content="2026-12-25-09" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2137,7 +2137,10 @@
                       ${trail}
                       <div style="font-size:0.74rem;color:var(--text-sub);margin-top:3px;">${escapeHTML(formatDate(tx.date))}${tx.note ? ' &bull; ' + escapeHTML(tx.note) : ''}</div>
                     </div>
-                    <strong class="${isOut ? 'text-red' : 'text-green'}">${isOut ? '−' : ''}${formatINR(tx.amount)}</strong>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <strong class="${isOut ? 'text-red' : 'text-green'}">${isOut ? '−' : ''}${formatINR(tx.amount)}</strong>
+                      <button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.72rem;" title="Delete entry" onclick="deleteTx(${escAttr(tx.id)})">🗑️</button>
+                    </div>
                   </div>
                 `;
               }).join('')}
@@ -2521,7 +2524,10 @@
                     <div class="trail-pill">From: <strong>${escapeHTML(tx.fromLabel || '—')}</strong> &rarr; To: <strong>${escapeHTML(tx.toLabel || 'Direct Expense')}</strong></div>
                     <div style="font-size:0.74rem;color:var(--text-sub);margin-top:3px;">${escapeHTML(formatDate(tx.date))}${tx.note ? ' &bull; ' + escapeHTML(tx.note) : ''}</div>
                   </div>
-                  <strong class="text-red">−${formatINR(tx.amount)}</strong>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <strong class="text-red">−${formatINR(tx.amount)}</strong>
+                    <button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.72rem;" title="Delete entry" onclick="deleteTx(${escAttr(tx.id)})">🗑️</button>
+                  </div>
                 </div>
               `).join('')}
             </div>
@@ -2950,6 +2956,17 @@
       state.db.transactions.unshift(txObj);
       if (!state.db.meta.txExtras) state.db.meta.txExtras = {};
       state.db.meta.txExtras[txObj.id] = { fromLabel: txObj.fromLabel, toLabel: txObj.toLabel, categoryId: txObj.categoryId };
+    }
+
+    function deleteTx(id) {
+      const tx = state.db.transactions.find(t => t.id === id);
+      openConfirm('Delete Log Entry', `Remove "${tx ? (tx.purpose || tx.toLabel || 'this entry') : 'this entry'}" (${tx ? formatINR(tx.amount) : ''}) from Money Trail? (Account balances won't change.)`, () => {
+        state.db.transactions = state.db.transactions.filter(t => t.id !== id);
+        if (state.db.meta && state.db.meta.txExtras) delete state.db.meta.txExtras[id];
+        saveDB();
+        render();
+        showToast('Entry removed from Money Trail.');
+      });
     }
 
     function saveMoneyTransfer(e) {
