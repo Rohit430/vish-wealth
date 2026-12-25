@@ -1181,7 +1181,7 @@
         name: String((c && c.name) || 'Category'),
         icon: String((c && c.icon) || '🎯'),
         color: /^#[0-9a-fA-F]{3,8}$/.test(String((c && c.color) || '')) ? c.color : '#1D4ED8',
-        desc: String((c && c.desc) || ''),
+        desc: String((c && c.desc) || '').replace(/Stocks\s*\(\s*Bhai\s*\)/gi, 'Stocks'),
         isCoreInvestment: Boolean((c && c.isCoreInvestment) || (c && c.id === 'cat_investment'))
       }));
 
