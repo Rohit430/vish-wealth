@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-25-10" />
+  <meta name="app-build" content="2026-12-26-01" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1415,6 +1415,10 @@
           sheetsUrl: String(m.sheetsUrl || DEFAULT_SHEETS_URL).trim(),
           portfolioUrl: String(m.portfolioUrl || DEFAULT_PORTFOLIO_URL).trim(),
           portfolioOwner: String(m.portfolioOwner || 'Family / Joint'),
+          portfolioAuth: (m.portfolioAuth && typeof m.portfolioAuth === 'object' && m.portfolioAuth.refreshToken && m.portfolioAuth.uid)
+            ? { email: String(m.portfolioAuth.email || ''), uid: String(m.portfolioAuth.uid), refreshToken: String(m.portfolioAuth.refreshToken) }
+            : null,
+          seededGoldBar4: Boolean(m.seededGoldBar4),
           vishLedgerUrl: String(m.vishLedgerUrl || DEFAULT_VISHLEDGER_URL).trim(),
           acceptedTransferIds: (m.acceptedTransferIds && typeof m.acceptedTransferIds === 'object') ? Object.assign({}, m.acceptedTransferIds) : {},
           members,
@@ -1622,7 +1626,16 @@
     }
 
     function getPortfolioAuth() {
-      try { return JSON.parse(localStorage.getItem(PF_AUTH_KEY) || 'null'); } catch (_) { return null; }
+      const remote = (state.db.meta && state.db.meta.portfolioAuth && state.db.meta.portfolioAuth.refreshToken && state.db.meta.portfolioAuth.uid)
+        ? state.db.meta.portfolioAuth
+        : null;
+      let local = null;
+      try { local = JSON.parse(localStorage.getItem(PF_AUTH_KEY) || 'null'); } catch (_) {}
+      const active = remote || (local && local.refreshToken && local.uid ? local : null);
+      if (active) {
+        try { localStorage.setItem(PF_AUTH_KEY, JSON.stringify(active)); } catch (_) {}
+      }
+      return active;
     }
 
     async function refreshPortfolioIdToken(auth) {
@@ -1635,6 +1648,7 @@
       if (!r.ok || !j.id_token) throw new Error((j.error && j.error.message) || 'Auth expired');
       const next = Object.assign({}, auth, { refreshToken: j.refresh_token || auth.refreshToken });
       try { localStorage.setItem(PF_AUTH_KEY, JSON.stringify(next)); } catch (_) {}
+      if (state.db.meta) state.db.meta.portfolioAuth = next;
       return j.id_token;
     }
 
@@ -1650,12 +1664,16 @@
         });
         const j = await r.json();
         if (!r.ok || !j.idToken) throw new Error((j.error && j.error.message) || 'Sign in failed');
-        localStorage.setItem(PF_AUTH_KEY, JSON.stringify({ email, uid: j.localId, refreshToken: j.refreshToken }));
+        const authObj = { email, uid: j.localId, refreshToken: j.refreshToken };
+        localStorage.setItem(PF_AUTH_KEY, JSON.stringify(authObj));
+        if (!state.db.meta) state.db.meta = {};
+        state.db.meta.portfolioAuth = authObj;
+        saveDB();
         document.getElementById('setPfPass').value = '';
         await syncDetailedPortfolio();
         render();
         openSettingsModal();
-        showToast('Connected detailed stock sync!');
+        showToast('Connected across all your devices!');
       } catch (err) {
         showToast('Login failed: ' + (err.message || err));
       }
@@ -1663,7 +1681,9 @@
 
     function disconnectPortfolioAuth() {
       try { localStorage.removeItem(PF_AUTH_KEY); } catch (_) {}
+      if (state.db.meta) state.db.meta.portfolioAuth = null;
       state.ext.detailedPortfolio = null;
+      saveDB();
       render();
       openSettingsModal();
       showToast('Disconnected detailed stock sync.');
