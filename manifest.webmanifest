@@ -1,0 +1,19 @@
+{
+  "name": "VishWealth — Family Finance",
+  "short_name": "VishWealth",
+  "description": "Manage family cash, bank accounts, fixed deposits, commodities, and live portfolio net worth.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0F1F3D",
+  "background_color": "#F3F6FA",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

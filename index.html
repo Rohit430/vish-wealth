@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="app-build" content="2026-12-25-01" />
+  <meta name="theme-color" content="#0F1F3D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VishWealth" />
+  <title>VishWealth — Family Finance</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-deep: #0F1F3D;
+      --navy-rich: #172E59;
+      --navy-tint: #EDF2FA;
+      --navy-border: #CBD8EE;
+      --gold: #C8952E;
+      --gold-light: #F2CF78;
+      --gold-tint: #FDF8EC;
+      --gold-border: #EDD7A1;
+      --green: #147D54;
+      --green-tint: #EBF8F2;
+      --green-border: #BCE3D1;
+      --red: #B8423B;
+      --red-tint: #FCEEEE;
+      --red-border: #F1C5C2;
+      --bg-page: #F3F6FA;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F7F9FC;
+      --text-main: #0F1B2D;
+      --text-sub: #4F6078;
+      --text-muted: #7C8CA3;
+      --border: #E1E7F0;
+      --border-strong: #CDD7E6;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 8px rgba(15, 31, 61, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 31, 61, 0.09);
+      --header-h: 64px;
+      --bottom-nav-h: 64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    input, select, textarea { font-family: inherit; font-size: 16px; }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy-rich) 100%);
+      color: #fff;
+      padding: calc(env(safe-area-inset-top) + 10px) 18px 10px;
+      min-height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(242, 207, 120, 0.28);
+      box-shadow: 0 4px 16px rgba(15, 31, 61, 0.16);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
+    .brand-ico { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(242, 207, 120, 0.4); }
+    .brand-title { font-size: 1.06rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 0.7rem; color: #C5D3EA; font-weight: 500; }
+
+    .desktop-nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: var(--radius-sm);
+      font-size: 0.86rem; font-weight: 600; color: #C8D6EC;
+      white-space: nowrap; transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .nav-btn.active { background: rgba(200, 149, 46, 0.22); color: #FDF8EC; border: 1px solid rgba(242, 207, 120, 0.45); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pill-action {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #F4F7FC; font-size: 0.76rem; font-weight: 700;
+    }
+    .pill-action:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .main-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy-deep) 0%, #1B3768 65%, #162E57 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 22px 22px 20px;
+      border: 1px solid rgba(242, 207, 120, 0.35);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+    }
+
+    .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .hero-lbl { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #C5D3EA; }
+    .hero-val { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px; color: #FFF8E6; }
+
+    .bucket-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .bucket-tile {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .bucket-tile:hover { background: rgba(255, 255, 255, 0.15); }
+    .bucket-tile .b-lbl { font-size: 0.72rem; color: #C8D6EC; font-weight: 600; }
+    .bucket-tile .b-val { font-size: 1.08rem; font-weight: 800; color: #fff; margin-top: 3px; }
+    .bucket-tile .b-sub { font-size: 0.7rem; color: var(--gold-light); margin-top: 2px; font-weight: 600; }
+
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 1.06rem; font-weight: 800; color: var(--navy-deep); }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: var(--radius-sm);
+      background: var(--navy-deep); color: #fff; font-size: 0.84rem; font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--navy-rich); }
+    .btn-gold {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #E2B75B 0%, #C28E28 100%); color: #0B172C; font-size: 0.84rem; font-weight: 800;
+    }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: #fff; border: 1px solid var(--border-strong); color: var(--navy-deep); font-size: 0.82rem; font-weight: 700;
+    }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-danger {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 11px; border-radius: var(--radius-sm);
+      background: var(--red-tint); border: 1px solid var(--red-border); color: var(--red); font-size: 0.78rem; font-weight: 700;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .item-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; }
+    .item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .item-title { font-size: 0.98rem; font-weight: 800; color: var(--navy-deep); }
+    .item-sub { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; }
+    .item-bal { font-size: 1.24rem; font-weight: 800; color: var(--green); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+      background: var(--navy-tint); color: var(--navy-deep); border: 1px solid var(--navy-border);
+      white-space: nowrap;
+    }
+    .badge.gold { background: var(--gold-tint); color: #8A6112; border-color: var(--gold-border); }
+    .badge.green { background: var(--green-tint); color: var(--green); border-color: var(--green-border); }
+    .badge.red { background: var(--red-tint); color: var(--red); border-color: var(--red-border); }
+
+    .card-actions {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+
+    .transfer-banner {
+      background: var(--gold-tint);
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .transfer-row {
+      background: #fff;
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tx-list { display: flex; flex-direction: column; }
+    .tx-row {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .tx-row:last-child { border-bottom: none; }
+
+    .pills-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .filter-pill {
+      padding: 6px 13px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--border-strong);
+      color: var(--text-sub); font-size: 0.8rem; font-weight: 700;
+    }
+    .filter-pill.active { background: var(--navy-deep); color: #fff; border-color: var(--navy-deep); }
+
+    .empty-state { text-align: center; padding: 34px 18px; color: var(--text-sub); }
+    .empty-state h3 { font-size: 0.98rem; color: var(--navy-deep); margin-bottom: 4px; }
+    .empty-state p { font-size: 0.84rem; margin-bottom: 14px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(10, 22, 44, 0.56); backdrop-filter: blur(4px);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: var(--radius-lg); width: 100%; max-width: 480px;
+      max-height: 92vh; overflow-y: auto; border: 1px solid var(--border); box-shadow: var(--shadow-md);
+    }
+    .modal-header {
+      padding: 15px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(90deg, #F4F7FC 0%, #FDF8EC 100%);
+    }
+    .modal-header h2 { font-size: 1.02rem; font-weight: 800; color: var(--navy-deep); }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-footer { padding: 13px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: 0.78rem; font-weight: 700; color: var(--text-sub); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 9px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: #fff; color: var(--text-main);
+    }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .seg-toggle { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; background: var(--bg-subtle); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    .seg-btn { padding: 8px 10px; border-radius: 7px; font-size: 0.8rem; font-weight: 700; color: var(--text-sub); }
+    .seg-btn.active { background: var(--navy-deep); color: #fff; }
+
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      min-height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+      background: rgba(15, 31, 61, 0.97); backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(242, 207, 120, 0.35);
+      padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+      align-items: center; justify-content: space-around;
+    }
+    .mobile-tab {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      color: #9FB2CE; font-size: 0.7rem; font-weight: 700; padding: 6px 4px; flex: 1; min-width: 0;
+    }
+    .mobile-tab.active { color: var(--gold-light); }
+
+    .toast-container { position: fixed; top: 72px; right: 16px; left: 16px; z-index: 200; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+    .toast { background: var(--navy-deep); color: #FFF8E6; border: 1px solid rgba(242, 207, 120, 0.45); padding: 10px 15px; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 600; box-shadow: var(--shadow-md); }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+
+    @media (min-width: 1024px) {
+      .top-nav { display: grid; grid-template-columns: 1fr auto 1fr; }
+      .top-nav .brand { justify-self: start; }
+      .top-nav .desktop-nav-links { justify-self: center; }
+      .top-nav .header-actions { justify-self: end; }
+    }
+
+    @media (max-width: 760px) {
+      .desktop-nav-links { display: none; }
+      .mobile-bottom-nav { display: flex; }
+      .main-container { padding: 14px 12px calc(92px + env(safe-area-inset-bottom)); }
+      .hero-val { font-size: 1.65rem; }
+      .bucket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="brand" onclick="navigate('dashboard')">
+      <div class="brand-ico"><img src="./icons/icon.svg" alt="VishWealth" style="width:100%;height:100%;display:block;" /></div>
+      <div>
+        <div class="brand-title">VishWealth</div>
+        <div class="brand-sub">Family Finance</div>
+      </div>
+    </div>
+
+    <nav class="desktop-nav-links">
+      <button class="nav-btn" data-nav="dashboard" onclick="navigate('dashboard')">Overview</button>
+      <button class="nav-btn" data-nav="accounts" onclick="navigate('accounts')">Cash &amp; Banks</button>
+      <button class="nav-btn" data-nav="fds" onclick="navigate('fds')">FDs &amp; Goals</button>
+      <button class="nav-btn" data-nav="investments" onclick="navigate('investments')">Investments</button>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="pill-action" onclick="syncAllData(true)">🔄 Sync</button>
+      <button type="button" class="pill-action" onclick="openBackupModal()">🛡️ Backups</button>
+      <button type="button" class="pill-action" onclick="openSettingsModal()">⚙️ Settings</button>
+    </div>
+  </header>
+
+  <main id="app" class="main-container"></main>
+
+  <nav class="mobile-bottom-nav">
+    <button class="mobile-tab" data-nav="dashboard" onclick="navigate('dashboard')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      Overview
+    </button>
+    <button class="mobile-tab" data-nav="accounts" onclick="navigate('accounts')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle></svg>
+      Cash &amp; Bank
+    </button>
+    <button class="mobile-tab" data-nav="fds" onclick="navigate('fds')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+      FDs
+    </button>
+    <button class="mobile-tab" data-nav="investments" onclick="navigate('investments')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+      Invest
+    </button>
+  </nav>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- MODAL: ADD / EDIT ACCOUNT (CASH OR BANK) -->
+  <div id="accountModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('accountModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="accModalTitle">Add Cash / Bank Account</h2>
+        <button type="button" onclick="closeModal('accountModal')" aria-label="Close">✕</button>
+      </div>
+      <form onsubmit="saveAccount(event)">
+        <div class="modal-body">
+          <input type="hidden" id="accId" />
+          <div class="form-group">
+            <label class="form-label">Type *</label>
+            <div class="seg-toggle">
+              <button type="button" id="accKindBank" class="seg-btn active" onclick="setAccKind('bank')">🏦 Bank Account</button>
+              <button type="button" id="accKindCash" class="seg-btn" onclick="setAccKind('cash')">💵 Cash Wallet</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="accName">Account / Wallet Name *</label>
+            <input type="text" id="accName" class="form-input" placeholder="e.g. SBI Savings / Home Cash Locker" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="accBalance">Current Balance (₹) *</label>
+            <input type="number" id="accBalance" class="form-input" min="0" step="any" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="accNote">Note (Optional)</label>
+            <input type="text" id="accNote" class="form-input" placeholder="Account holder, branch, or note..." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('accountModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ACCOUNT DEPOSIT / WITHDRAW / TRANSFER -->
+  <div id="accountTxModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('accountTxModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Update Balance / Transfer</h2>
+        <button type="button" onclick="closeModal('accountTxModal')" aria-label="Close">✕</button>
+      </div>
+      <form onsubmit="saveAccountTx(event)">
+        <div class="modal-body">
+          <input type="hidden" id="atxAccountId" />
+          <div class="seg-toggle">
+            <button type="button" id="atxDirIn" class="seg-btn active" onclick="setAtxDir('in')">+ Deposit</button>
+            <button type="button" id="atxDirOut" class="seg-btn" onclick="setAtxDir('out')">− Withdraw</button>
+            <button type="button" id="atxDirXfer" class="seg-btn" onclick="setAtxDir('transfer')">⇄ Move</button>
+          </div>
+          <div id="atxTargetWrap" class="form-group" style="display:none;">
+            <label class="form-label" for="atxToId">Move To Account *</label>
+            <select id="atxToId" class="form-select"></select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="atxAmount">Amount (₹) *</label>
+              <input type="number" id="atxAmount" class="form-input" min="0.01" step="any" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="atxDate">Date *</label>
+              <input type="date" id="atxDate" class="form-input" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="atxPurpose">Purpose / Remark *</label>
+            <input type="text" id="atxPurpose" class="form-input" placeholder="e.g. Monthly home savings, ATM withdrawal..." required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('accountTxModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT FD OR ASSIGNED GOAL -->
+  <div id="fdModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('fdModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="fdModalTitle">Add Fixed Deposit / Reserve</h2>
+        <button type="button" onclick="closeModal('fdModal')" aria-label="Close">✕</button>
+      </div>
+      <form onsubmit="saveFD(event)">
+        <div class="modal-body">
+          <input type="hidden" id="fdId" />
+          <input type="hidden" id="fdExtRef" />
+          <div class="form-group">
+            <label class="form-label" for="fdPurpose">Assigned Purpose / Future Task *</label>
+            <input type="text" id="fdPurpose" class="form-input" placeholder="e.g. Sister Wedding, House Reserve, Emergency" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fdBank">Bank / Institution *</label>
+            <input type="text" id="fdBank" class="form-input" placeholder="e.g. SBI FD #402, HDFC FD" required />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="fdPrincipal">Principal Amount (₹) *</label>
+              <input type="number" id="fdPrincipal" class="form-input" min="1" step="any" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fdRate">Interest % (Optional)</label>
+              <input type="number" id="fdRate" class="form-input" min="0" step="0.01" placeholder="e.g. 7.1" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="fdStartDate">Start Date *</label>
+              <input type="date" id="fdStartDate" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fdMaturityDate">Maturity Date (Optional)</label>
+              <input type="date" id="fdMaturityDate" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fdNote">Remark (Optional)</label>
+            <input type="text" id="fdNote" class="form-input" placeholder="Optional details..." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('fdModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Save FD</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PARTIAL WITHDRAWAL FROM FD -->
+  <div id="fdWithdrawModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('fdWithdrawModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Partial / Full FD Withdrawal</h2>
+        <button type="button" onclick="closeModal('fdWithdrawModal')" aria-label="Close">✕</button>
+      </div>
+      <form onsubmit="saveFdWithdrawal(event)">
+        <div class="modal-body">
+          <input type="hidden" id="fdwId" />
+          <div id="fdwInfo" style="padding:10px 12px;border-radius:10px;background:var(--navy-tint);font-size:0.84rem;font-weight:700;color:var(--navy-deep);"></div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="fdwAmount">Withdraw Amount (₹) *</label>
+              <input type="number" id="fdwAmount" class="form-input" min="1" step="any" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fdwDate">Date *</label>
+              <input type="date" id="fdwDate" class="form-input" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fdwCreditTo">Deposit Withdrawn Money Into</label>
+            <select id="fdwCreditTo" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fdwNote">Withdrawal Reason / Remark *</label>
+            <input type="text" id="fdwNote" class="form-input" placeholder="e.g. Gold token, medical need..." required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('fdWithdrawModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Confirm Withdrawal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT COMMODITY OR OTHER INVESTMENT -->
+  <div id="invModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('invModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="invModalTitle">Add Commodity / Investment</h2>
+        <button type="button" onclick="closeModal('invModal')" aria-label="Close">✕</button>
+      </div>
+      <form onsubmit="saveInvestment(event)">
+        <div class="modal-body">
+          <input type="hidden" id="invId" />
+          <div class="form-group">
+            <label class="form-label" for="invName">Asset Name *</label>
+            <input type="text" id="invName" class="form-input" placeholder="e.g. 24K Gold Coins (50g), Silver Bar, MF" required />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="invCategory">Category</label>
+              <select id="invCategory" class="form-select">
+                <option value="Gold">Gold</option>
+                <option value="Silver">Silver</option>
+                <option value="Commodity">Commodity</option>
+                <option value="Mutual Fund">Mutual Fund</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="invDate">Date *</label>
+              <input type="date" id="invDate" class="form-input" required />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="invInvested">Invested Amount (₹) *</label>
+              <input type="number" id="invInvested" class="form-input" min="0" step="any" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="invCurrent">Current Value (₹) *</label>
+              <input type="number" id="invCurrent" class="form-input" min="0" step="any" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="invNote">Note (Optional)</label>
+            <input type="text" id="invNote" class="form-input" placeholder="Weight, purity, locker, or remark..." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('invModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Save Asset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ASSIGN VISHLEDGER PROFIT TRANSFER -->
+  <div id="assignTransferModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('assignTransferModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Accept &amp; Assign Fund Transfer</h2>
+        <button type="button" onclick="closeModal('assignTransferModal')" aria-label="Close">✕</button>
+      </div>
+      <form onsubmit="confirmAssignTransfer(event)">
+        <div class="modal-body">
+          <input type="hidden" id="astTxId" />
+          <div id="astSummary" style="padding:10px 12px;border-radius:10px;background:var(--gold-tint);border:1px solid var(--gold-border);font-size:0.84rem;"></div>
+          <div class="form-group">
+            <label class="form-label" for="astTarget">Put This Money Into *</label>
+            <select id="astTarget" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="astPurpose">Purpose / Task</label>
+            <input type="text" id="astPurpose" class="form-input" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('assignTransferModal')">Cancel</button>
+          <button type="submit" class="btn-gold">Accept &amp; Allocate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⚙️ VishWealth Settings</h2>
+        <button type="button" onclick="closeModal('settingsModal')" aria-label="Close">✕</button>
+      </div>
+      <form onsubmit="saveSettings(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="setSheetsUrl">VishWealth Google Sheets Sync URL (/exec)</label>
+            <input type="url" id="setSheetsUrl" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="setPortfolioUrl">Brother's US Portfolio Summary JSON URL</label>
+            <input type="url" id="setPortfolioUrl" class="form-input" placeholder="https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app/publicSummary.json" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="setLedgerUrl">VishLedger Sync URL (Incoming Profit Transfers)</label>
+            <input type="url" id="setLedgerUrl" class="form-input" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;">
+            <button type="button" class="btn-secondary" onclick="copyFinanceCodeGs()">📋 Copy Code.gs</button>
+            <button type="button" class="btn-secondary" onclick="exportAllJson()">📦 Export JSON</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('settingsModal')">Close</button>
+          <button type="submit" class="btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: 3-VERSION BACKUPS -->
+  <div id="backupModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('backupModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🛡️ 3-Version DB Backups</h2>
+        <button type="button" onclick="closeModal('backupModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="backupListBody" style="max-height:360px;overflow-y:auto;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('backupModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'vish_wealth_data_v1';
+    const BACKUP_RING_KEY = 'vish_wealth_backups_v1';
+    const DEFAULT_PORTFOLIO_URL = 'https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app/publicSummary.json';
+    const DEFAULT_VISHLEDGER_URL = 'https://script.google.com/macros/s/AKfycbyaJ8GYSz9qPIpR4G_f0-h5ig6JfO4DdghQFkpuzGkgzaRd6pfd_fZbOvCUw8Y15Gx0/exec';
+
+    let state = {
+      view: 'dashboard',
+      fdFilter: 'Active',
+      accKind: 'bank',
+      atxDir: 'in',
+      db: {
+        accounts: [],
+        fds: [],
+        investments: [],
+        transactions: [],
+        meta: {
+          sheetsUrl: '',
+          portfolioUrl: DEFAULT_PORTFOLIO_URL,
+          vishLedgerUrl: DEFAULT_VISHLEDGER_URL,
+          acceptedTransferIds: {}
+        }
+      },
+      ext: {
+        portfolio: null,
+        portfolioStatus: 'idle',
+        ledgerTransfers: [],
+        ledgerStatus: 'idle'
+      }
+    };
+
+    const escapeHTML = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const escAttr = (v) => escapeHTML(JSON.stringify(v));
+    const todayISO = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const genId = (p) => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const formatINR = (n) => {
+      const num = Number(n) || 0;
+      const abs = Math.abs(num);
+      const formatted = abs.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+      return (num < 0 ? '−₹' : '₹') + formatted;
+    };
+    const formatDate = (iso) => {
+      if (!iso) return '—';
+      const p = String(iso).slice(0, 10).split('-');
+      if (p.length !== 3) return String(iso);
+      const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      if (!c) return;
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function normalizeDB(raw) {
+      const r = (raw && typeof raw === 'object') ? raw : {};
+      const m = (r.meta && typeof r.meta === 'object') ? r.meta : {};
+      return {
+        accounts: Array.isArray(r.accounts) ? r.accounts.map(a => ({
+          id: String(a.id || genId('acc')),
+          name: String(a.name || ''),
+          kind: a.kind === 'cash' ? 'cash' : 'bank',
+          balance: Number(a.balance) || 0,
+          note: String(a.note || ''),
+          updatedAt: String(a.updatedAt || todayISO())
+        })) : [],
+        fds: Array.isArray(r.fds) ? r.fds.map(f => ({
+          id: String(f.id || genId('fd')),
+          bank: String(f.bank || ''),
+          purpose: String(f.purpose || ''),
+          principal: Number(f.principal) || 0,
+          withdrawn: Number(f.withdrawn) || 0,
+          rate: Number(f.rate) || 0,
+          startDate: String(f.startDate || todayISO()),
+          maturityDate: String(f.maturityDate || ''),
+          status: f.status === 'Closed' ? 'Closed' : 'Active',
+          note: String(f.note || ''),
+          createdAt: String(f.createdAt || todayISO())
+        })) : [],
+        investments: Array.isArray(r.investments) ? r.investments.map(v => ({
+          id: String(v.id || genId('inv')),
+          name: String(v.name || ''),
+          category: String(v.category || 'Gold'),
+          invested: Number(v.invested) || 0,
+          currentValue: Number(v.currentValue) || 0,
+          date: String(v.date || todayISO()),
+          note: String(v.note || ''),
+          updatedAt: String(v.updatedAt || todayISO())
+        })) : [],
+        transactions: Array.isArray(r.transactions) ? r.transactions.map(t => ({
+          id: String(t.id || genId('tx')),
+          date: String(t.date || todayISO()),
+          kind: String(t.kind || 'deposit'),
+          targetId: String(t.targetId || ''),
+          targetType: String(t.targetType || 'account'),
+          amount: Number(t.amount) || 0,
+          mode: String(t.mode || ''),
+          purpose: String(t.purpose || ''),
+          note: String(t.note || ''),
+          extRef: String(t.extRef || ''),
+          createdAt: String(t.createdAt || todayISO())
+        })) : [],
+        meta: {
+          sheetsUrl: String(m.sheetsUrl || '').trim(),
+          portfolioUrl: String(m.portfolioUrl || DEFAULT_PORTFOLIO_URL).trim(),
+          vishLedgerUrl: String(m.vishLedgerUrl || DEFAULT_VISHLEDGER_URL).trim(),
+          acceptedTransferIds: (m.acceptedTransferIds && typeof m.acceptedTransferIds === 'object') ? Object.assign({}, m.acceptedTransferIds) : {}
+        }
+      };
+    }
+
+    function recordBackup() {
+      try {
+        const ring = JSON.parse(localStorage.getItem(BACKUP_RING_KEY) || '[]');
+        const json = JSON.stringify(state.db);
+        if (ring[0] && ring[0].json === json) return;
+        ring.unshift({ at: new Date().toLocaleString('en-IN'), json });
+        localStorage.setItem(BACKUP_RING_KEY, JSON.stringify(ring.slice(0, 3)));
+      } catch (_) {}
+    }
+
+    function saveDB() {
+      recordBackup();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db)); } catch (_) {}
+      pushToSheets();
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state.db = normalizeDB(JSON.parse(raw));
+      } catch (_) {}
+    }
+
+    async function pushToSheets() {
+      const url = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : '';
+      if (!url || !navigator.onLine) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(state.db)
+        });
+      } catch (_) {}
+    }
+
+    async function syncAllData(withToast = false) {
+      if (!navigator.onLine) {
+        if (withToast) showToast('Offline — showing saved data.');
+        return;
+      }
+      const meta = state.db.meta || {};
+      const jobs = [];
+
+      if (meta.sheetsUrl) {
+        jobs.push((async () => {
+          try {
+            const sep = meta.sheetsUrl.includes('?') ? '&' : '?';
+            const res = await fetch(meta.sheetsUrl + sep + '_t=' + Date.now(), { cache: 'no-store' });
+            const json = await res.json();
+            if (json && json.status === 'ok') {
+              const keepSheetsUrl = meta.sheetsUrl;
+              state.db = normalizeDB(json);
+              if (!state.db.meta.sheetsUrl) state.db.meta.sheetsUrl = keepSheetsUrl;
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db)); } catch (_) {}
+            }
+          } catch (_) {}
+        })());
+      }
+
+      const pUrl = meta.portfolioUrl || DEFAULT_PORTFOLIO_URL;
+      if (pUrl) {
+        jobs.push((async () => {
+          try {
+            const sep = pUrl.includes('?') ? '&' : '?';
+            const res = await fetch(pUrl + sep + '_t=' + Date.now(), { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const raw = await res.json();
+            if (raw && typeof raw === 'object' && (raw.currentValueINR !== undefined || raw.totalCurrentValueINR !== undefined)) {
+              state.ext.portfolio = {
+                investedINR: Number(raw.totalInvestedINR !== undefined ? raw.totalInvestedINR : raw.investedINR) || 0,
+                currentINR: Number(raw.currentValueINR !== undefined ? raw.currentValueINR : raw.totalCurrentValueINR) || 0,
+                gainINR: Number(raw.unrealizedGainINR !== undefined ? raw.unrealizedGainINR : raw.gainINR) || 0,
+                gainPct: Number(raw.gainPct) || 0,
+                usdInrRate: Number(raw.usdInrRate) || 0,
+                holdingsCount: Number(raw.holdingsCount) || 0,
+                updatedAt: String(raw.updatedAt || '')
+              };
+              state.ext.portfolioStatus = 'ok';
+            } else {
+              state.ext.portfolioStatus = 'empty';
+            }
+          } catch (_) {
+            state.ext.portfolioStatus = 'error';
+          }
+        })());
+      }
+
+      const lUrl = meta.vishLedgerUrl || DEFAULT_VISHLEDGER_URL;
+      if (lUrl) {
+        jobs.push((async () => {
+          try {
+            const sep = lUrl.includes('?') ? '&' : '?';
+            const res = await fetch(lUrl + sep + '_t=' + Date.now(), { cache: 'no-store' });
+            const json = await res.json();
+            if (json && Array.isArray(json.transactions)) {
+              state.ext.ledgerTransfers = json.transactions
+                .filter(t => t && t.siteId === '__FINANCE_TRANSFER__' && Number(t.amount) > 0)
+                .map(t => ({
+                  id: String(t.id),
+                  date: String(t.date || ''),
+                  amount: Number(t.amount) || 0,
+                  mode: String(t.paymentMode || ''),
+                  category: String(t.category || 'Fund Transfer'),
+                  note: String(t.note || '')
+                }));
+              state.ext.ledgerStatus = 'ok';
+            }
+          } catch (_) {
+            state.ext.ledgerStatus = 'error';
+          }
+        })());
+      }
+
+      await Promise.all(jobs);
+      render();
+      if (withToast) showToast('Synced live data!');
+    }
+
+    function getSummary() {
+      const cashTotal = state.db.accounts.filter(a => a.kind === 'cash').reduce((s, a) => s + a.balance, 0);
+      const bankTotal = state.db.accounts.filter(a => a.kind === 'bank').reduce((s, a) => s + a.balance, 0);
+      const fdActive = state.db.fds.reduce((s, f) => s + Math.max(0, f.principal - f.withdrawn), 0);
+      const invInvested = state.db.investments.reduce((s, v) => s + v.invested, 0);
+      const invCurrent = state.db.investments.reduce((s, v) => s + v.currentValue, 0);
+      const usCurrent = state.ext.portfolio ? state.ext.portfolio.currentINR : 0;
+      const netWorth = cashTotal + bankTotal + fdActive + invCurrent + usCurrent;
+      const accepted = (state.db.meta && state.db.meta.acceptedTransferIds) || {};
+      const pendingTransfers = (state.ext.ledgerTransfers || []).filter(t => !accepted[t.id]);
+      return { cashTotal, bankTotal, fdActive, invInvested, invCurrent, usCurrent, netWorth, pendingTransfers };
+    }
+
+    function navigate(view) {
+      state.view = view;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function render() {
+      document.querySelectorAll('[data-nav]').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-nav') === state.view);
+      });
+      const app = document.getElementById('app');
+      if (state.view === 'dashboard') app.innerHTML = renderDashboard();
+      else if (state.view === 'accounts') app.innerHTML = renderAccountsView();
+      else if (state.view === 'fds') app.innerHTML = renderFdsView();
+      else if (state.view === 'investments') app.innerHTML = renderInvestmentsView();
+    }
+
+    function renderDashboard() {
+      const s = getSummary();
+      const pf = state.ext.portfolio;
+      const recent = state.db.transactions.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
+
+      return `
+        <section class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-lbl">Total Family Net Worth</div>
+              <div class="hero-val">${formatINR(s.netWorth)}</div>
+            </div>
+            <span class="badge gold">${state.db.fds.filter(f => f.status === 'Active').length} Active FDs &bull; ${state.db.accounts.length} Accounts</span>
+          </div>
+
+          <div class="bucket-grid">
+            <div class="bucket-tile" onclick="navigate('accounts')">
+              <div class="b-lbl">💵 Cash Wallets</div>
+              <div class="b-val">${formatINR(s.cashTotal)}</div>
+            </div>
+            <div class="bucket-tile" onclick="navigate('accounts')">
+              <div class="b-lbl">🏦 Bank Accounts</div>
+              <div class="b-val">${formatINR(s.bankTotal)}</div>
+            </div>
+            <div class="bucket-tile" onclick="navigate('fds')">
+              <div class="b-lbl">📜 Active FDs / Goals</div>
+              <div class="b-val">${formatINR(s.fdActive)}</div>
+            </div>
+            <div class="bucket-tile" onclick="navigate('investments')">
+              <div class="b-lbl">🪙 Commodities / Other</div>
+              <div class="b-val">${formatINR(s.invCurrent)}</div>
+            </div>
+            <div class="bucket-tile" onclick="navigate('investments')">
+              <div class="b-lbl">📈 US Stocks (Live)</div>
+              <div class="b-val">${pf ? formatINR(pf.currentINR) : '—'}</div>
+              <div class="b-sub">${pf ? `${pf.gainPct >= 0 ? '+' : ''}${pf.gainPct.toFixed(1)}% (${formatINR(pf.gainINR)})` : 'Waiting for /publicSummary.json'}</div>
+            </div>
+          </div>
+        </section>
+
+        ${s.pendingTransfers.length > 0 ? `
+          <div class="transfer-banner">
+            <div style="font-size:0.9rem;font-weight:800;color:#7A530B;">🔔 Incoming Profit Transfers From VishLedger (${s.pendingTransfers.length})</div>
+            ${s.pendingTransfers.map(t => `
+              <div class="transfer-row">
+                <div>
+                  <div style="font-size:0.88rem;font-weight:800;color:var(--navy-deep);">${formatINR(t.amount)} <span class="badge">${escapeHTML(t.mode || t.category)}</span></div>
+                  <div style="font-size:0.76rem;color:var(--text-sub);margin-top:2px;">${escapeHTML(formatDate(t.date))} &bull; ${escapeHTML(t.note || 'Excess profit transfer')}</div>
+                </div>
+                <button type="button" class="btn-gold" style="padding:6px 12px;font-size:0.78rem;" onclick="openAssignTransferModal(${escAttr(t.id)})">Assign to Account / FD →</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="section-header">
+          <h2 class="section-title">Recent Finance Activity</h2>
+          <button type="button" class="btn-secondary" onclick="navigate('fds')">Manage FDs &rarr;</button>
+        </div>
+
+        <div class="card">
+          ${recent.length === 0 ? `
+            <div class="empty-state">
+              <h3>Welcome to VishWealth</h3>
+              <p>Start by adding your Cash wallets, Bank accounts, Fixed Deposits, or Commodities.</p>
+              <button type="button" class="btn-primary" onclick="navigate('accounts')">+ Add Cash / Bank</button>
+            </div>
+          ` : `
+            <div class="tx-list">
+              ${recent.map(tx => `
+                <div class="tx-row">
+                  <div>
+                    <div style="font-size:0.86rem;font-weight:700;color:var(--navy-deep);">${escapeHTML(tx.purpose || tx.kind)} <span class="badge">${escapeHTML(tx.kind)}</span></div>
+                    <div style="font-size:0.74rem;color:var(--text-sub);margin-top:2px;">${escapeHTML(formatDate(tx.date))}${tx.note ? ' &bull; ' + escapeHTML(tx.note) : ''}</div>
+                  </div>
+                  <strong class="${tx.kind === 'withdraw' || tx.kind === 'fd_withdraw' ? 'text-red' : 'text-green'}">${formatINR(tx.amount)}</strong>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderAccountsView() {
+      const cashList = state.db.accounts.filter(a => a.kind === 'cash');
+      const bankList = state.db.accounts.filter(a => a.kind === 'bank');
+      const renderAccCard = (a) => `
+        <div class="card item-card">
+          <div class="item-head">
+            <div>
+              <div class="item-title">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)}</div>
+              ${a.note ? `<div class="item-sub">${escapeHTML(a.note)}</div>` : ''}
+            </div>
+            <span class="badge ${a.kind === 'cash' ? 'gold' : ''}">${a.kind === 'cash' ? 'Cash' : 'Bank'}</span>
+          </div>
+          <div class="item-bal">${formatINR(a.balance)}</div>
+          <div class="card-actions">
+            <button type="button" class="btn-primary" style="padding:6px 11px;font-size:0.76rem;" onclick="openAccountTxModal(${escAttr(a.id)})">+ / − Update</button>
+            <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.76rem;" onclick="openAccountModal(${escAttr(a.id)})">Edit</button>
+            <button type="button" class="btn-danger" onclick="deleteAccount(${escAttr(a.id)})">Delete</button>
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="section-header">
+          <h2 class="section-title">Cash &amp; Bank Accounts</h2>
+          <button type="button" class="btn-primary" onclick="openAccountModal()">+ Add Cash / Bank</button>
+        </div>
+        ${state.db.accounts.length === 0 ? `
+          <div class="card empty-state">
+            <h3>No Cash or Bank Accounts Yet</h3>
+            <p>Add your family cash wallets and bank accounts to track real-time balances.</p>
+            <button type="button" class="btn-primary" onclick="openAccountModal()">+ Add First Account</button>
+          </div>
+        ` : `
+          <div class="grid-cards">${[...cashList, ...bankList].map(renderAccCard).join('')}</div>
+        `}
+      `;
+    }
+
+    function renderFdsView() {
+      const filtered = state.db.fds.filter(f => state.fdFilter === 'All' || f.status === state.fdFilter);
+      return `
+        <div class="section-header">
+          <h2 class="section-title">Fixed Deposits &amp; Assigned Goals</h2>
+          <button type="button" class="btn-primary" onclick="openFdModal()">+ Add FD / Reserve</button>
+        </div>
+        <div class="pills-row">
+          ${['Active', 'Closed', 'All'].map(st => `
+            <button type="button" class="filter-pill ${state.fdFilter === st ? 'active' : ''}" onclick="state.fdFilter=${escAttr(st)};render();">${st}</button>
+          `).join('')}
+        </div>
+        ${filtered.length === 0 ? `
+          <div class="card empty-state">
+            <h3>No ${escapeHTML(state.fdFilter)} FDs</h3>
+            <p>Create an FD or assigned profit reserve for a family goal (wedding, house, emergency).</p>
+            <button type="button" class="btn-primary" onclick="openFdModal()">+ Add FD</button>
+          </div>
+        ` : `
+          <div class="grid-cards">
+            ${filtered.map(f => {
+              const rem = Math.max(0, f.principal - f.withdrawn);
+              const fdWithdrawals = state.db.transactions.filter(t => t.targetId === f.id && t.kind === 'fd_withdraw');
+              return `
+                <div class="card item-card">
+                  <div class="item-head">
+                    <div>
+                      <div class="item-title">🎯 ${escapeHTML(f.purpose)}</div>
+                      <div class="item-sub">${escapeHTML(f.bank)}${f.rate > 0 ? ` &bull; ${f.rate}% p.a.` : ''}</div>
+                    </div>
+                    <span class="badge ${f.status === 'Active' ? 'green' : 'red'}">${escapeHTML(f.status)}</span>
+                  </div>
+                  <div>
+                    <div class="item-bal">${formatINR(rem)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">active</span></div>
+                    <div style="font-size:0.75rem;color:var(--text-sub);margin-top:3px;">
+                      Principal: <strong>${formatINR(f.principal)}</strong>
+                      ${f.withdrawn > 0 ? ` &bull; <span class="text-red">Withdrawn: <strong>${formatINR(f.withdrawn)}</strong></span>` : ''}
+                    </div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">
+                      Started ${escapeHTML(formatDate(f.startDate))}${f.maturityDate ? ` &bull; Matures ${escapeHTML(formatDate(f.maturityDate))}` : ''}
+                    </div>
+                  </div>
+                  ${fdWithdrawals.length > 0 ? `
+                    <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:0.73rem;">
+                      <strong>Withdrawals:</strong>
+                      ${fdWithdrawals.slice(0, 3).map(w => `<div>• ${escapeHTML(formatDate(w.date))}: <strong class="text-red">${formatINR(w.amount)}</strong> (${escapeHTML(w.note || w.purpose)})</div>`).join('')}
+                    </div>
+                  ` : ''}
+                  <div class="card-actions">
+                    ${rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.76rem;" onclick="openFdWithdrawModal(${escAttr(f.id)})">− Partial Withdraw</button>` : ''}
+                    <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.76rem;" onclick="openFdModal(${escAttr(f.id)})">Edit</button>
+                    <button type="button" class="btn-danger" onclick="deleteFd(${escAttr(f.id)})">Delete</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function renderInvestmentsView() {
+      const pf = state.ext.portfolio;
+      return `
+        <div class="section-header">
+          <h2 class="section-title">Portfolio &amp; Commodities</h2>
+          <button type="button" class="btn-primary" onclick="openInvModal()">+ Add Commodity / Asset</button>
+        </div>
+
+        <div class="card item-card" style="margin-bottom:18px;border-color:var(--gold-border);background:linear-gradient(135deg,#FFFFFF 0%,#FDF9EE 100%);">
+          <div class="item-head">
+            <div>
+              <div class="item-title">📈 US Stock Portfolio (Live Summary)</div>
+              <div class="item-sub">Synced from <code>allinportfolio.netlify.app</code> Firebase summary</div>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.76rem;" onclick="syncAllData(true)">🔄 Refresh</button>
+          </div>
+          ${pf ? `
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+              <div><div class="item-sub">Current Value</div><div class="item-bal">${formatINR(pf.currentINR)}</div></div>
+              <div><div class="item-sub">Invested</div><div style="font-size:1.05rem;font-weight:800;">${formatINR(pf.investedINR)}</div></div>
+              <div><div class="item-sub">Total Gain</div><div class="${pf.gainINR >= 0 ? 'text-green' : 'text-red'}" style="font-size:1.05rem;font-weight:800;">${formatINR(pf.gainINR)} (${pf.gainPct >= 0 ? '+' : ''}${pf.gainPct.toFixed(1)}%)</div></div>
+            </div>
+            <div class="item-sub">USD/INR: ₹${pf.usdInrRate || '—'} &bull; Holdings: ${pf.holdingsCount || '—'}${pf.updatedAt ? ` &bull; Updated: ${escapeHTML(pf.updatedAt.slice(0, 16).replace('T', ' '))}` : ''}</div>
+          ` : `
+            <div class="item-sub">Not connected yet — ask your brother's AI to enable <code>/publicSummary.json</code> in Firebase (or update the URL in ⚙️ Settings).</div>
+          `}
+        </div>
+
+        ${state.db.investments.length === 0 ? `
+          <div class="card empty-state">
+            <h3>No Commodities or Other Investments Yet</h3>
+            <p>Track Gold, Silver, Mutual Funds, or other assets with their Invested vs Current Value.</p>
+            <button type="button" class="btn-primary" onclick="openInvModal()">+ Add Gold / Commodity</button>
+          </div>
+        ` : `
+          <div class="grid-cards">
+            ${state.db.investments.map(v => {
+              const diff = v.currentValue - v.invested;
+              return `
+                <div class="card item-card">
+                  <div class="item-head">
+                    <div>
+                      <div class="item-title">🪙 ${escapeHTML(v.name)}</div>
+                      <div class="item-sub">${escapeHTML(v.category)} &bull; ${escapeHTML(formatDate(v.date))}</div>
+                    </div>
+                    <span class="badge ${diff >= 0 ? 'green' : 'red'}">${diff >= 0 ? '+' : ''}${formatINR(diff)}</span>
+                  </div>
+                  <div>
+                    <div class="item-bal">${formatINR(v.currentValue)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">current</span></div>
+                    <div class="item-sub">Invested: <strong>${formatINR(v.invested)}</strong>${v.note ? ` &bull; ${escapeHTML(v.note)}` : ''}</div>
+                  </div>
+                  <div class="card-actions">
+                    <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.76rem;" onclick="openInvModal(${escAttr(v.id)})">Update Value</button>
+                    <button type="button" class="btn-danger" onclick="deleteInv(${escAttr(v.id)})">Delete</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function setAccKind(kind) {
+      state.accKind = kind === 'cash' ? 'cash' : 'bank';
+      document.getElementById('accKindBank').classList.toggle('active', state.accKind === 'bank');
+      document.getElementById('accKindCash').classList.toggle('active', state.accKind === 'cash');
+    }
+
+    function openAccountModal(id = null) {
+      if (id) {
+        const a = state.db.accounts.find(x => x.id === id);
+        if (!a) return;
+        document.getElementById('accModalTitle').textContent = 'Edit Account';
+        document.getElementById('accId').value = a.id;
+        setAccKind(a.kind);
+        document.getElementById('accName').value = a.name;
+        document.getElementById('accBalance').value = a.balance;
+        document.getElementById('accNote').value = a.note;
+      } else {
+        document.getElementById('accModalTitle').textContent = 'Add Cash / Bank Account';
+        document.getElementById('accId').value = '';
+        setAccKind('bank');
+        document.getElementById('accName').value = '';
+        document.getElementById('accBalance').value = '';
+        document.getElementById('accNote').value = '';
+      }
+      openModal('accountModal');
+    }
+
+    function saveAccount(e) {
+      e.preventDefault();
+      const id = document.getElementById('accId').value;
+      const payload = {
+        id: id || genId('acc'),
+        name: document.getElementById('accName').value.trim(),
+        kind: state.accKind,
+        balance: parseFloat(document.getElementById('accBalance').value) || 0,
+        note: document.getElementById('accNote').value.trim(),
+        updatedAt: todayISO()
+      };
+      if (id) {
+        const i = state.db.accounts.findIndex(x => x.id === id);
+        if (i >= 0) state.db.accounts[i] = payload;
+      } else {
+        state.db.accounts.unshift(payload);
+      }
+      saveDB();
+      closeModal('accountModal');
+      render();
+      showToast('Account saved.');
+    }
+
+    function deleteAccount(id) {
+      state.db.accounts = state.db.accounts.filter(a => a.id !== id);
+      saveDB();
+      render();
+      showToast('Account deleted.');
+    }
+
+    function setAtxDir(dir) {
+      state.atxDir = dir;
+      document.getElementById('atxDirIn').classList.toggle('active', dir === 'in');
+      document.getElementById('atxDirOut').classList.toggle('active', dir === 'out');
+      document.getElementById('atxDirXfer').classList.toggle('active', dir === 'transfer');
+      document.getElementById('atxTargetWrap').style.display = dir === 'transfer' ? 'flex' : 'none';
+    }
+
+    function openAccountTxModal(accId) {
+      document.getElementById('atxAccountId').value = accId;
+      document.getElementById('atxAmount').value = '';
+      document.getElementById('atxDate').value = todayISO();
+      document.getElementById('atxPurpose').value = '';
+      const others = state.db.accounts.filter(a => a.id !== accId);
+      document.getElementById('atxToId').innerHTML = others.map(a => `<option value="${escapeHTML(a.id)}">${escapeHTML(a.name)}</option>`).join('');
+      setAtxDir('in');
+      openModal('accountTxModal');
+    }
+
+    function saveAccountTx(e) {
+      e.preventDefault();
+      const accId = document.getElementById('atxAccountId').value;
+      const amt = parseFloat(document.getElementById('atxAmount').value);
+      const dt = document.getElementById('atxDate').value || todayISO();
+      const purpose = document.getElementById('atxPurpose').value.trim();
+      const acc = state.db.accounts.find(a => a.id === accId);
+      if (!acc || !(amt > 0)) return;
+
+      if (state.atxDir === 'in') {
+        acc.balance += amt;
+        state.db.transactions.unshift({ id: genId('tx'), date: dt, kind: 'deposit', targetId: acc.id, targetType: 'account', amount: amt, mode: acc.name, purpose, note: acc.name, extRef: '', createdAt: todayISO() });
+      } else if (state.atxDir === 'out') {
+        acc.balance -= amt;
+        state.db.transactions.unshift({ id: genId('tx'), date: dt, kind: 'withdraw', targetId: acc.id, targetType: 'account', amount: amt, mode: acc.name, purpose, note: acc.name, extRef: '', createdAt: todayISO() });
+      } else {
+        const toId = document.getElementById('atxToId').value;
+        const toAcc = state.db.accounts.find(a => a.id === toId);
+        if (!toAcc) { showToast('Select target account.'); return; }
+        acc.balance -= amt;
+        toAcc.balance += amt;
+        state.db.transactions.unshift({ id: genId('tx'), date: dt, kind: 'transfer', targetId: toAcc.id, targetType: 'account', amount: amt, mode: `${acc.name} → ${toAcc.name}`, purpose, note: `${acc.name} → ${toAcc.name}`, extRef: '', createdAt: todayISO() });
+      }
+      acc.updatedAt = todayISO();
+      saveDB();
+      closeModal('accountTxModal');
+      render();
+      showToast('Balance updated.');
+    }
+
+    function openFdModal(id = null, pre = null) {
+      if (id) {
+        const f = state.db.fds.find(x => x.id === id);
+        if (!f) return;
+        document.getElementById('fdModalTitle').textContent = 'Edit FD / Reserve';
+        document.getElementById('fdId').value = f.id;
+        document.getElementById('fdExtRef').value = '';
+        document.getElementById('fdPurpose').value = f.purpose;
+        document.getElementById('fdBank').value = f.bank;
+        document.getElementById('fdPrincipal').value = f.principal;
+        document.getElementById('fdRate').value = f.rate || '';
+        document.getElementById('fdStartDate').value = f.startDate;
+        document.getElementById('fdMaturityDate').value = f.maturityDate || '';
+        document.getElementById('fdNote').value = f.note || '';
+      } else {
+        document.getElementById('fdModalTitle').textContent = 'Add Fixed Deposit / Reserve';
+        document.getElementById('fdId').value = '';
+        document.getElementById('fdExtRef').value = pre && pre.extRef ? pre.extRef : '';
+        document.getElementById('fdPurpose').value = pre && pre.purpose ? pre.purpose : '';
+        document.getElementById('fdBank').value = '';
+        document.getElementById('fdPrincipal').value = pre && pre.amount ? pre.amount : '';
+        document.getElementById('fdRate').value = '';
+        document.getElementById('fdStartDate').value = (pre && pre.date) || todayISO();
+        document.getElementById('fdMaturityDate').value = '';
+        document.getElementById('fdNote').value = '';
+      }
+      openModal('fdModal');
+    }
+
+    function saveFD(e) {
+      e.preventDefault();
+      const id = document.getElementById('fdId').value;
+      const extRef = document.getElementById('fdExtRef').value;
+      const existing = id ? state.db.fds.find(x => x.id === id) : null;
+      const principal = parseFloat(document.getElementById('fdPrincipal').value) || 0;
+      const withdrawn = existing ? existing.withdrawn : 0;
+      const payload = {
+        id: id || genId('fd'),
+        purpose: document.getElementById('fdPurpose').value.trim(),
+        bank: document.getElementById('fdBank').value.trim(),
+        principal,
+        withdrawn,
+        rate: parseFloat(document.getElementById('fdRate').value) || 0,
+        startDate: document.getElementById('fdStartDate').value || todayISO(),
+        maturityDate: document.getElementById('fdMaturityDate').value || '',
+        status: (principal - withdrawn) <= 0 ? 'Closed' : 'Active',
+        note: document.getElementById('fdNote').value.trim(),
+        createdAt: existing ? existing.createdAt : todayISO()
+      };
+      if (id) {
+        const i = state.db.fds.findIndex(x => x.id === id);
+        if (i >= 0) state.db.fds[i] = payload;
+      } else {
+        state.db.fds.unshift(payload);
+        state.db.transactions.unshift({ id: genId('tx'), date: payload.startDate, kind: 'fd_create', targetId: payload.id, targetType: 'fd', amount: payload.principal, mode: payload.bank, purpose: payload.purpose, note: payload.bank, extRef, createdAt: todayISO() });
+        if (extRef) state.db.meta.acceptedTransferIds[extRef] = true;
+      }
+      saveDB();
+      closeModal('fdModal');
+      render();
+      showToast('FD / Reserve saved.');
+    }
+
+    function openFdWithdrawModal(fdId) {
+      const f = state.db.fds.find(x => x.id === fdId);
+      if (!f) return;
+      const rem = Math.max(0, f.principal - f.withdrawn);
+      document.getElementById('fdwId').value = f.id;
+      document.getElementById('fdwInfo').textContent = `${f.purpose} (${f.bank}) • Remaining: ${formatINR(rem)}`;
+      document.getElementById('fdwAmount').value = '';
+      document.getElementById('fdwAmount').max = rem;
+      document.getElementById('fdwDate').value = todayISO();
+      document.getElementById('fdwNote').value = '';
+      document.getElementById('fdwCreditTo').innerHTML =
+        `<option value="">— Spent directly (Do not add to Cash/Bank) —</option>` +
+        state.db.accounts.map(a => `<option value="${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)}</option>`).join('');
+      openModal('fdWithdrawModal');
+    }
+
+    function saveFdWithdrawal(e) {
+      e.preventDefault();
+      const fdId = document.getElementById('fdwId').value;
+      const f = state.db.fds.find(x => x.id === fdId);
+      if (!f) return;
+      const rem = Math.max(0, f.principal - f.withdrawn);
+      const amt = parseFloat(document.getElementById('fdwAmount').value);
+      if (!(amt > 0) || amt > rem + 0.001) { showToast(`Enter amount up to ${formatINR(rem)}.`); return; }
+      const dt = document.getElementById('fdwDate').value || todayISO();
+      const note = document.getElementById('fdwNote').value.trim();
+      const toAccId = document.getElementById('fdwCreditTo').value;
+
+      f.withdrawn += amt;
+      if (f.principal - f.withdrawn <= 0.005) {
+        f.withdrawn = f.principal;
+        f.status = 'Closed';
+      }
+      if (toAccId) {
+        const acc = state.db.accounts.find(a => a.id === toAccId);
+        if (acc) { acc.balance += amt; acc.updatedAt = todayISO(); }
+      }
+      state.db.transactions.unshift({
+        id: genId('tx'),
+        date: dt,
+        kind: 'fd_withdraw',
+        targetId: f.id,
+        targetType: 'fd',
+        amount: amt,
+        mode: f.bank,
+        purpose: f.purpose,
+        note,
+        extRef: '',
+        createdAt: todayISO()
+      });
+      saveDB();
+      closeModal('fdWithdrawModal');
+      render();
+      showToast('Partial withdrawal recorded.');
+    }
+
+    function deleteFd(id) {
+      state.db.fds = state.db.fds.filter(f => f.id !== id);
+      saveDB();
+      render();
+      showToast('FD deleted.');
+    }
+
+    function openInvModal(id = null) {
+      if (id) {
+        const v = state.db.investments.find(x => x.id === id);
+        if (!v) return;
+        document.getElementById('invModalTitle').textContent = 'Edit Commodity / Asset';
+        document.getElementById('invId').value = v.id;
+        document.getElementById('invName').value = v.name;
+        document.getElementById('invCategory').value = v.category;
+        document.getElementById('invDate').value = v.date;
+        document.getElementById('invInvested').value = v.invested;
+        document.getElementById('invCurrent').value = v.currentValue;
+        document.getElementById('invNote').value = v.note || '';
+      } else {
+        document.getElementById('invModalTitle').textContent = 'Add Commodity / Investment';
+        document.getElementById('invId').value = '';
+        document.getElementById('invName').value = '';
+        document.getElementById('invCategory').value = 'Gold';
+        document.getElementById('invDate').value = todayISO();
+        document.getElementById('invInvested').value = '';
+        document.getElementById('invCurrent').value = '';
+        document.getElementById('invNote').value = '';
+      }
+      openModal('invModal');
+    }
+
+    function saveInvestment(e) {
+      e.preventDefault();
+      const id = document.getElementById('invId').value;
+      const payload = {
+        id: id || genId('inv'),
+        name: document.getElementById('invName').value.trim(),
+        category: document.getElementById('invCategory').value,
+        date: document.getElementById('invDate').value || todayISO(),
+        invested: parseFloat(document.getElementById('invInvested').value) || 0,
+        currentValue: parseFloat(document.getElementById('invCurrent').value) || 0,
+        note: document.getElementById('invNote').value.trim(),
+        updatedAt: todayISO()
+      };
+      if (id) {
+        const i = state.db.investments.findIndex(x => x.id === id);
+        if (i >= 0) state.db.investments[i] = payload;
+      } else {
+        state.db.investments.unshift(payload);
+      }
+      saveDB();
+      closeModal('invModal');
+      render();
+      showToast('Asset saved.');
+    }
+
+    function deleteInv(id) {
+      state.db.investments = state.db.investments.filter(v => v.id !== id);
+      saveDB();
+      render();
+      showToast('Asset deleted.');
+    }
+
+    function openAssignTransferModal(txId) {
+      const t = (state.ext.ledgerTransfers || []).find(x => x.id === txId);
+      if (!t) return;
+      document.getElementById('astTxId').value = t.id;
+      document.getElementById('astSummary').innerHTML = `<strong>${formatINR(t.amount)}</strong> (${escapeHTML(t.mode || t.category)})<br>${escapeHTML(t.note || '')}`;
+      document.getElementById('astPurpose').value = t.note || 'Business Excess Profit';
+      document.getElementById('astTarget').innerHTML =
+        `<option value="__NEW_FD__">📜 Create New FD / Assigned Goal</option>` +
+        state.db.accounts.map(a => `<option value="${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)}</option>`).join('');
+      openModal('assignTransferModal');
+    }
+
+    function confirmAssignTransfer(e) {
+      e.preventDefault();
+      const txId = document.getElementById('astTxId').value;
+      const t = (state.ext.ledgerTransfers || []).find(x => x.id === txId);
+      if (!t) return;
+      const target = document.getElementById('astTarget').value;
+      const purpose = document.getElementById('astPurpose').value.trim();
+      closeModal('assignTransferModal');
+
+      if (target === '__NEW_FD__') {
+        openFdModal(null, { extRef: t.id, amount: t.amount, date: t.date, purpose });
+        return;
+      }
+      const acc = state.db.accounts.find(a => a.id === target);
+      if (!acc) return;
+      acc.balance += t.amount;
+      acc.updatedAt = todayISO();
+      state.db.meta.acceptedTransferIds[t.id] = true;
+      state.db.transactions.unshift({
+        id: genId('tx'),
+        date: t.date || todayISO(),
+        kind: 'from_vishledger',
+        targetId: acc.id,
+        targetType: 'account',
+        amount: t.amount,
+        mode: acc.name,
+        purpose,
+        note: `From VishLedger (${t.note || t.mode})`,
+        extRef: t.id,
+        createdAt: todayISO()
+      });
+      saveDB();
+      render();
+      showToast(`Assigned ${formatINR(t.amount)} to ${acc.name}!`);
+    }
+
+    function openSettingsModal() {
+      const m = state.db.meta || {};
+      document.getElementById('setSheetsUrl').value = m.sheetsUrl || '';
+      document.getElementById('setPortfolioUrl').value = m.portfolioUrl || DEFAULT_PORTFOLIO_URL;
+      document.getElementById('setLedgerUrl').value = m.vishLedgerUrl || DEFAULT_VISHLEDGER_URL;
+      openModal('settingsModal');
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      state.db.meta.sheetsUrl = document.getElementById('setSheetsUrl').value.trim();
+      state.db.meta.portfolioUrl = document.getElementById('setPortfolioUrl').value.trim() || DEFAULT_PORTFOLIO_URL;
+      state.db.meta.vishLedgerUrl = document.getElementById('setLedgerUrl').value.trim() || DEFAULT_VISHLEDGER_URL;
+      saveDB();
+      closeModal('settingsModal');
+      syncAllData(true);
+    }
+
+    async function copyFinanceCodeGs() {
+      try {
+        const res = await fetch('./Code.gs?_v=' + Date.now(), { cache: 'no-store' });
+        const txt = await res.text();
+        await navigator.clipboard.writeText(txt);
+        showToast('Copied Code.gs!');
+      } catch (_) {
+        showToast('Open Code.gs from FamilyFinance folder.');
+      }
+    }
+
+    function exportAllJson() {
+      const blob = new Blob([JSON.stringify(state.db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `VishWealth_Backup_${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function openBackupModal() {
+      let ring = [];
+      try { ring = JSON.parse(localStorage.getItem(BACKUP_RING_KEY) || '[]'); } catch (_) {}
+      const labels = ['Current / Latest', 'Previous (Old)', 'Older (Old Old)'];
+      document.getElementById('backupListBody').innerHTML = ring.length === 0
+        ? '<p style="color:var(--text-sub);font-size:0.84rem;">No snapshots yet.</p>'
+        : ring.map((b, i) => `
+            <div class="transfer-row" style="margin-bottom:8px;">
+              <div><strong>${labels[i] || 'Snapshot'}</strong><div style="font-size:0.74rem;color:var(--text-sub);">${escapeHTML(b.at)}</div></div>
+              <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.76rem;" onclick="restoreBackup(${i})">Restore</button>
+            </div>
+          `).join('');
+      openModal('backupModal');
+    }
+
+    function restoreBackup(idx) {
+      try {
+        const ring = JSON.parse(localStorage.getItem(BACKUP_RING_KEY) || '[]');
+        if (!ring[idx]) return;
+        state.db = normalizeDB(JSON.parse(ring[idx].json));
+        saveDB();
+        closeModal('backupModal');
+        render();
+        showToast('Backup restored.');
+      } catch (_) {}
+    }
+
+    loadLocal();
+    render();
+    syncAllData(false);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
