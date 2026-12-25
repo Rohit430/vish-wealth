@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-25-06" />
+  <meta name="app-build" content="2026-12-25-07" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1044,6 +1044,24 @@
             <label class="form-label" for="setLedgerUrl">VishLedger Sync URL (Dad's Profit Transfers)</label>
             <input type="url" id="setLedgerUrl" class="form-input" />
           </div>
+          <div class="sub-box">
+            <div style="font-size:0.78rem;font-weight:800;color:var(--navy-deep);">📈 Detailed Stock Account Sync (Per-Person &amp; Stocks)</div>
+            <div id="setPfAuthStatus" style="font-size:0.75rem;color:var(--text-sub);">Not connected on this device.</div>
+            <div class="form-row-2" id="setPfCredRow">
+              <div class="form-group">
+                <label class="form-label" for="setPfEmail">Portfolio Login Email</label>
+                <input type="email" id="setPfEmail" class="form-input" placeholder="Email" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setPfPass">Password</label>
+                <input type="password" id="setPfPass" class="form-input" placeholder="Password" autocomplete="off" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="setPfConnectBtn" class="btn-primary" style="padding:6px 12px;font-size:0.76rem;" onclick="connectPortfolioAuth()">🔑 Connect &amp; Sync Stocks</button>
+              <button type="button" id="setPfLogoutBtn" class="btn-danger" style="padding:6px 12px;font-size:0.76rem;display:none;" onclick="disconnectPortfolioAuth()">Sign Out</button>
+            </div>
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;">
             <button type="button" class="btn-secondary" onclick="openMemberModal()">👤 Family Members</button>
             <button type="button" class="btn-secondary" onclick="copyFinanceCodeGs()">📋 Copy Code.gs</button>
@@ -1102,7 +1120,11 @@
       { id: 'cat_emergency', name: 'Emergency Fund', icon: '🛡️', color: '#D97706', desc: 'Urgent medical & rainy-day safety reserve' },
       { id: 'cat_savings', name: 'Savings Fund', icon: '🏦', color: '#127B52', desc: 'Bank accounts, FDs & family goals' }
     ];
-    const DEFAULT_MEMBERS = ['Sanjay Vishwakarma', 'Rohit Vishwakarma', 'Family / Joint'];
+    const DEFAULT_MEMBERS = ['Sanjay Vishwakarma', 'Rohit Vishwakarma', 'Roshan Vishwakarma', 'Family / Joint'];
+    const PF_AUTH_KEY = 'vish_wealth_pf_auth_v1';
+    const PF_FIREBASE_API_KEY = 'AIzaSyBLC166JYrb4qPJt1_-0AwQta3xGVhYtgg';
+    const PF_FIREBASE_DB_URL = 'https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const PF_FINNHUB_KEY = 'dbjo941r01qonjmfsoogdbjo941r01qonjmfsop0';
 
     let state = {
       view: 'dashboard',
@@ -1135,6 +1157,7 @@
       ext: {
         portfolio: null,
         portfolioStatus: 'idle',
+        detailedPortfolio: null,
         ledgerTransfers: [],
         ledgerStatus: 'idle'
       }
@@ -1492,8 +1515,197 @@
       }
 
       await Promise.all(jobs);
+      await syncDetailedPortfolio();
       render();
       if (withToast) showToast('Synced live data!');
+    }
+
+    function mapPortfolioAccountToMember(acctName) {
+      const raw = String(acctName || '').trim();
+      const ms = getMembers();
+      const exact = ms.find(m => m.toLowerCase() === raw.toLowerCase());
+      if (exact) return exact;
+      if (/^dad$/i.test(raw)) {
+        const dad = ms.find(m => /sanjay|dad/i.test(m));
+        if (dad) return dad;
+      }
+      const partial = ms.find(m => raw && m.toLowerCase().includes(raw.toLowerCase()));
+      return partial || raw || 'Family / Joint';
+    }
+
+    function getPortfolioAuth() {
+      try { return JSON.parse(localStorage.getItem(PF_AUTH_KEY) || 'null'); } catch (_) { return null; }
+    }
+
+    async function refreshPortfolioIdToken(auth) {
+      const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(PF_FIREBASE_API_KEY)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(auth.refreshToken)}`
+      });
+      const j = await r.json();
+      if (!r.ok || !j.id_token) throw new Error((j.error && j.error.message) || 'Auth expired');
+      const next = Object.assign({}, auth, { refreshToken: j.refresh_token || auth.refreshToken });
+      try { localStorage.setItem(PF_AUTH_KEY, JSON.stringify(next)); } catch (_) {}
+      return j.id_token;
+    }
+
+    async function connectPortfolioAuth() {
+      const email = document.getElementById('setPfEmail').value.trim();
+      const password = document.getElementById('setPfPass').value;
+      if (!email || !password) { showToast('Enter portfolio email and password.'); return; }
+      try {
+        const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(PF_FIREBASE_API_KEY)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const j = await r.json();
+        if (!r.ok || !j.idToken) throw new Error((j.error && j.error.message) || 'Sign in failed');
+        localStorage.setItem(PF_AUTH_KEY, JSON.stringify({ email, uid: j.localId, refreshToken: j.refreshToken }));
+        document.getElementById('setPfPass').value = '';
+        await syncDetailedPortfolio();
+        render();
+        openSettingsModal();
+        showToast('Connected detailed stock sync!');
+      } catch (err) {
+        showToast('Login failed: ' + (err.message || err));
+      }
+    }
+
+    function disconnectPortfolioAuth() {
+      try { localStorage.removeItem(PF_AUTH_KEY); } catch (_) {}
+      state.ext.detailedPortfolio = null;
+      render();
+      openSettingsModal();
+      showToast('Disconnected detailed stock sync.');
+    }
+
+    async function syncDetailedPortfolio() {
+      const auth = getPortfolioAuth();
+      if (!auth || !auth.refreshToken || !auth.uid || !navigator.onLine) return;
+      try {
+        const idToken = await refreshPortfolioIdToken(auth);
+        const res = await fetch(`${PF_FIREBASE_DB_URL}/portfolios/${encodeURIComponent(auth.uid)}.json?auth=${encodeURIComponent(idToken)}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const remote = await res.json();
+        const parsed = (remote && remote.json) ? JSON.parse(remote.json) : remote;
+        if (!parsed || typeof parsed !== 'object') return;
+
+        const acctNames = parsed.accountNames || { acct_1: 'Roshan', acct_2: 'Rohit', acct_3: 'Dad' };
+        const txs = Array.isArray(parsed.transactions) ? parsed.transactions.slice() : [];
+        txs.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (String(a.id) < String(b.id) ? -1 : 1)));
+
+        const holdingsMap = {};
+        for (const tx of txs) {
+          const ac = tx.account || 'acct_1';
+          const amt = Number(tx.amount) || 0;
+          const sh = Number(tx.shares) || 0;
+          if (tx.type === 'BUY' && tx.symbol && sh > 0) {
+            if (!holdingsMap[tx.symbol]) holdingsMap[tx.symbol] = { symbol: tx.symbol, shares: 0, cost: 0, byAcct: {} };
+            const h = holdingsMap[tx.symbol];
+            h.shares += sh;
+            h.cost += amt;
+            if (!h.byAcct[ac]) h.byAcct[ac] = { shares: 0, cost: 0 };
+            h.byAcct[ac].shares += sh;
+            h.byAcct[ac].cost += amt;
+          } else if (tx.type === 'SELL' && tx.symbol && holdingsMap[tx.symbol] && holdingsMap[tx.symbol].shares > 0) {
+            const h = holdingsMap[tx.symbol];
+            const avg = h.cost / h.shares;
+            const sold = Math.min(sh, h.shares);
+            h.cost -= avg * sold;
+            h.shares -= sold;
+            if (h.byAcct[ac] && h.byAcct[ac].shares > 0) {
+              const aSold = Math.min(sh, h.byAcct[ac].shares);
+              const aAvg = h.byAcct[ac].cost / h.byAcct[ac].shares;
+              h.byAcct[ac].cost -= aAvg * aSold;
+              h.byAcct[ac].shares -= aSold;
+            }
+          }
+        }
+
+        const syms = Object.keys(holdingsMap).filter(s => holdingsMap[s].shares > 1e-9);
+        const livePrices = Object.assign({}, parsed.prices || {});
+        await Promise.all(syms.map(async sym => {
+          try {
+            const qRes = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(PF_FINNHUB_KEY)}`);
+            if (qRes.ok) {
+              const q = await qRes.json();
+              if (q && typeof q.c === 'number' && q.c > 0) livePrices[sym] = q.c;
+            }
+          } catch (_) {}
+        }));
+
+        let rate = (state.ext.portfolio && state.ext.portfolio.usdInrRate) || Number(parsed.fxRate) || 0;
+        if (!(rate > 40)) {
+          try {
+            const fxRes = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR');
+            const fxJson = await fxRes.json();
+            if (fxJson && fxJson.rates && fxJson.rates.INR) rate = Number(fxJson.rates.INR);
+          } catch (_) {}
+        }
+        if (!(rate > 40)) rate = 85;
+
+        const acctTotals = {};
+        Object.keys(acctNames).forEach(acId => {
+          const dispName = acctNames[acId];
+          acctTotals[acId] = { id: acId, name: dispName, memberName: mapPortfolioAccountToMember(dispName), investedINR: 0, currentINR: 0, gainINR: 0 };
+        });
+
+        const holdings = syms.map(sym => {
+          const h = holdingsMap[sym];
+          const avgCost = h.cost / h.shares;
+          const px = (livePrices[sym] > 0) ? Number(livePrices[sym]) : avgCost;
+          const curUSD = h.shares * px;
+          const curINR = curUSD * rate;
+          const invINR = h.cost * rate;
+          const gainINR = curINR - invINR;
+          const gainPct = invINR > 0 ? (gainINR / invINR) * 100 : 0;
+          const byMember = {};
+          Object.entries(h.byAcct).forEach(([acId, aData]) => {
+            if (!(aData.shares > 1e-9)) return;
+            const aCur = aData.shares * px * rate;
+            const aInv = aData.cost * rate;
+            if (!acctTotals[acId]) acctTotals[acId] = { id: acId, name: acctNames[acId] || acId, memberName: mapPortfolioAccountToMember(acctNames[acId] || acId), investedINR: 0, currentINR: 0, gainINR: 0 };
+            acctTotals[acId].investedINR += aInv;
+            acctTotals[acId].currentINR += aCur;
+            acctTotals[acId].gainINR += (aCur - aInv);
+            byMember[acctTotals[acId].memberName] = { shares: aData.shares, currentINR: aCur, investedINR: aInv };
+          });
+          return { symbol: sym, shares: h.shares, priceUSD: px, investedINR: invINR, currentINR: curINR, gainINR, gainPct, byMember, manual: false };
+        });
+
+        (Array.isArray(parsed.manualHoldings) ? parsed.manualHoldings : []).forEach(m => {
+          const valINR = (Number(m.valueUSD) || 0) * rate;
+          const invINR = ((Number(m.investedUSD) > 0 ? Number(m.investedUSD) : Number(m.valueUSD)) || 0) * rate;
+          const acId = 'acct_1';
+          if (acctTotals[acId]) {
+            acctTotals[acId].investedINR += invINR;
+            acctTotals[acId].currentINR += valINR;
+            acctTotals[acId].gainINR += (valINR - invINR);
+          }
+          const mName = acctTotals[acId] ? acctTotals[acId].memberName : 'Family / Joint';
+          holdings.push({
+            symbol: String(m.symbol || 'OTHER'),
+            shares: 1,
+            priceUSD: Number(m.valueUSD) || 0,
+            investedINR: invINR,
+            currentINR: valINR,
+            gainINR: valINR - invINR,
+            gainPct: invINR > 0 ? ((valINR - invINR) / invINR) * 100 : 0,
+            byMember: { [mName]: { shares: 1, currentINR: valINR, investedINR: invINR } },
+            manual: true
+          });
+        });
+
+        holdings.sort((a, b) => b.currentINR - a.currentINR);
+        state.ext.detailedPortfolio = {
+          accounts: Object.values(acctTotals).filter(a => a.currentINR > 0 || a.investedINR > 0),
+          holdings,
+          usdInrRate: rate,
+          updatedAt: new Date().toISOString()
+        };
+      } catch (_) {}
     }
 
     function getSourceAllocations(sourceType, sourceId) {
@@ -1507,7 +1719,28 @@
       const visInvs = state.db.investments.filter(v => matchesMember(v.owner));
       const visLoans = getLoans().filter(ln => matchesMember(ln.owner));
       const pfOwner = (state.db.meta && state.db.meta.portfolioOwner) || 'Family / Joint';
-      const showStocks = Boolean(state.ext.portfolio && matchesMember(pfOwner));
+      const dp = state.ext.detailedPortfolio;
+      let showStocks = false, usCurrent = 0, usInvested = 0, usGainINR = 0, usGainPct = 0, usHoldingsCount = 0, usRate = 0, usUpdatedAt = '';
+      if (dp && Array.isArray(dp.accounts) && dp.accounts.length > 0) {
+        const matchedAccts = dp.accounts.filter(a => matchesMember(a.memberName) || matchesMember(a.name));
+        usCurrent = matchedAccts.reduce((s, a) => s + a.currentINR, 0);
+        usInvested = matchedAccts.reduce((s, a) => s + a.investedINR, 0);
+        usGainINR = usCurrent - usInvested;
+        usGainPct = usInvested > 0 ? (usGainINR / usInvested) * 100 : 0;
+        usRate = dp.usdInrRate || 0;
+        usUpdatedAt = dp.updatedAt || '';
+        usHoldingsCount = dp.holdings.filter(h => state.memberFilter === 'ALL' || Boolean(h.byMember[state.memberFilter])).length;
+        showStocks = matchedAccts.length > 0;
+      } else if (state.ext.portfolio && matchesMember(pfOwner)) {
+        showStocks = true;
+        usCurrent = state.ext.portfolio.currentINR;
+        usInvested = state.ext.portfolio.investedINR;
+        usGainINR = state.ext.portfolio.gainINR;
+        usGainPct = state.ext.portfolio.gainPct;
+        usHoldingsCount = state.ext.portfolio.holdingsCount;
+        usRate = state.ext.portfolio.usdInrRate;
+        usUpdatedAt = state.ext.portfolio.updatedAt;
+      }
 
       const cashTotal = visAccs.filter(a => a.kind === 'cash').reduce((s, a) => s + a.balance, 0);
       const bankTotal = visAccs.filter(a => a.kind === 'bank').reduce((s, a) => s + a.balance, 0);
@@ -1520,8 +1753,6 @@
       const otherInvCurrent = otherInvList.reduce((s, v) => s + v.currentValue, 0);
       const invInvested = realEstateInvested + otherInvInvested;
       const invCurrent = realEstateCurrent + otherInvCurrent;
-      const usCurrent = showStocks ? state.ext.portfolio.currentINR : 0;
-      const usInvested = showStocks ? state.ext.portfolio.investedINR : 0;
       const loansOut = visLoans.filter(ln => ln.status === 'Active').reduce((s, ln) => s + Math.max(0, ln.principal - ln.repaid), 0);
       const netWorth = cashTotal + bankTotal + fdActive + invCurrent + usCurrent + loansOut;
       const accepted = (state.db.meta && state.db.meta.acceptedTransferIds) || {};
@@ -1538,7 +1769,13 @@
 
       const coreInvCat = cats.find(c => c.isCoreInvestment) || cats[0];
       if (coreInvCat && usCurrent > 0) {
-        addToCat(coreInvCat.id, { icon: '📈', label: `Stock Portfolio (${pfOwner})`, remark: '', amount: usCurrent });
+        if (dp && Array.isArray(dp.accounts)) {
+          dp.accounts.filter(a => matchesMember(a.memberName) || matchesMember(a.name)).forEach(a => {
+            if (a.currentINR > 0) addToCat(coreInvCat.id, { icon: '📈', label: `Stocks — ${a.memberName}`, remark: `${a.gainINR >= 0 ? '+' : ''}${formatINR(a.gainINR)}`, amount: a.currentINR });
+          });
+        } else {
+          addToCat(coreInvCat.id, { icon: '📈', label: `Stock Portfolio (${pfOwner})`, remark: '', amount: usCurrent });
+        }
       }
 
       visInvs.forEach(v => {
@@ -1582,7 +1819,7 @@
         }
       });
 
-      return { cashTotal, bankTotal, fdActive, realEstateInvested, realEstateCurrent, otherInvInvested, otherInvCurrent, invInvested, invCurrent, usCurrent, usInvested, loansOut, netWorth, pendingTransfers, catBreakdown, pfOwner, showStocks };
+      return { cashTotal, bankTotal, fdActive, realEstateInvested, realEstateCurrent, otherInvInvested, otherInvCurrent, invInvested, invCurrent, usCurrent, usInvested, usGainINR, usGainPct, usHoldingsCount, usRate, usUpdatedAt, loansOut, netWorth, pendingTransfers, catBreakdown, pfOwner, showStocks };
     }
 
     const VALID_VIEWS = ['dashboard', 'accounts', 'fds', 'investments', 'loans'];
@@ -1681,8 +1918,8 @@
             </div>
             <div class="bucket-tile" onclick="navigate('investments')">
               <div class="b-lbl">📈 Stock Portfolio</div>
-              <div class="b-val">${s.showStocks ? formatINR(pf.currentINR) : (pf ? 'Filtered' : '—')}</div>
-              <div class="b-sub">${s.showStocks ? `${pf.gainPct >= 0 ? '+' : ''}${pf.gainPct.toFixed(1)}% (${formatINR(pf.gainINR)})` : escapeHTML(s.pfOwner)}</div>
+              <div class="b-val">${s.showStocks ? formatINR(s.usCurrent) : (state.ext.portfolio ? 'Filtered' : '—')}</div>
+              <div class="b-sub">${s.showStocks ? `${s.usGainPct >= 0 ? '+' : ''}${s.usGainPct.toFixed(1)}% (${formatINR(s.usGainINR)})` : escapeHTML(s.pfOwner)}</div>
             </div>
             <div class="bucket-tile" onclick="navigate('loans')">
               <div class="b-lbl">🤝 Loans Receivable</div>
@@ -2012,17 +2249,49 @@
         <div class="card item-card" style="margin-bottom:18px;border-color:var(--gold-border);background:linear-gradient(135deg,#FFFFFF 0%,#FEF9EC 100%);">
           <div class="item-head">
             <div>
-              <div class="item-title">📈 Stock Portfolio <span class="badge blue" style="margin-left:4px;">👤 ${escapeHTML(s.pfOwner)}</span></div>
+              <div class="item-title">📈 Stock Portfolio ${state.ext.detailedPortfolio ? `<span class="badge green" style="margin-left:4px;">Detailed Sync</span>` : `<span class="badge blue" style="margin-left:4px;">👤 ${escapeHTML(s.pfOwner)}</span>`}</div>
             </div>
             <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="syncAllData(true)">🔄 Refresh</button>
           </div>
           ${s.showStocks ? `
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
-              <div><div class="item-sub">Current Value</div><div class="item-bal">${formatINR(pf.currentINR)}</div></div>
-              <div><div class="item-sub">Invested</div><div style="font-size:1.05rem;font-weight:800;">${formatINR(pf.investedINR)}</div></div>
-              <div><div class="item-sub">Total Gain</div><div class="${pf.gainINR >= 0 ? 'text-green' : 'text-red'}" style="font-size:1.05rem;font-weight:800;">${formatINR(pf.gainINR)} (${pf.gainPct >= 0 ? '+' : ''}${pf.gainPct.toFixed(1)}%)</div></div>
+              <div><div class="item-sub">Current Value</div><div class="item-bal">${formatINR(s.usCurrent)}</div></div>
+              <div><div class="item-sub">Invested</div><div style="font-size:1.05rem;font-weight:800;">${formatINR(s.usInvested)}</div></div>
+              <div><div class="item-sub">Total Gain</div><div class="${s.usGainINR >= 0 ? 'text-green' : 'text-red'}" style="font-size:1.05rem;font-weight:800;">${formatINR(s.usGainINR)} (${s.usGainPct >= 0 ? '+' : ''}${s.usGainPct.toFixed(1)}%)</div></div>
             </div>
-            <div class="item-sub">USD/INR: ₹${pf.usdInrRate || '—'} &bull; Holdings: ${pf.holdingsCount || '—'}${pf.updatedAt ? ` &bull; Updated: ${escapeHTML(pf.updatedAt.slice(0, 16).replace('T', ' '))}` : ''}</div>
+            <div class="item-sub">USD/INR: ₹${s.usRate ? s.usRate.toFixed(2) : '—'} &bull; Holdings: ${s.usHoldingsCount || '—'}${s.usUpdatedAt ? ` &bull; Updated: ${escapeHTML(s.usUpdatedAt.slice(0, 16).replace('T', ' '))}` : ''}</div>
+            ${state.ext.detailedPortfolio ? (() => {
+              const dp = state.ext.detailedPortfolio;
+              const visAccts = dp.accounts.filter(a => matchesMember(a.memberName) || matchesMember(a.name));
+              const visHoldings = dp.holdings.map(h => {
+                if (state.memberFilter === 'ALL') return { symbol: h.symbol, shares: h.shares, currentINR: h.currentINR, investedINR: h.investedINR, manual: h.manual };
+                const m = h.byMember[state.memberFilter];
+                return m ? { symbol: h.symbol, shares: m.shares, currentINR: m.currentINR, investedINR: m.investedINR, manual: h.manual } : null;
+              }).filter(Boolean).sort((a, b) => b.currentINR - a.currentINR);
+              return `
+                <div class="slice-chip-row" style="margin-top:4px;">
+                  ${visAccts.map(a => `<span class="slice-chip">👤 ${escapeHTML(a.memberName)}: <strong>${formatINR(a.currentINR)}</strong></span>`).join('')}
+                </div>
+                <div class="cat-items-list" style="max-height:240px;overflow-y:auto;margin-top:4px;">
+                  ${visHoldings.map(h => {
+                    const g = h.currentINR - h.investedINR;
+                    const gp = h.investedINR > 0 ? (g / h.investedINR) * 100 : 0;
+                    return `
+                      <div class="cat-item-row">
+                        <div>
+                          <strong style="color:var(--navy-deep);">${escapeHTML(h.symbol)}</strong>
+                          ${!h.manual ? `<span style="font-size:0.71rem;color:var(--text-sub);"> &bull; ${h.shares.toFixed(h.shares % 1 === 0 ? 0 : 2)} sh</span>` : ''}
+                        </div>
+                        <div style="text-align:right;white-space:nowrap;">
+                          <strong>${formatINR(h.currentINR)}</strong>
+                          <span class="${g >= 0 ? 'text-green' : 'text-red'}" style="font-size:0.71rem;margin-left:4px;">(${gp >= 0 ? '+' : ''}${gp.toFixed(1)}%)</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            })() : `<div><button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.73rem;" onclick="openSettingsModal()">🔑 Connect Account for Per-Person &amp; Stock Breakdown</button></div>`}
           ` : (pf ? `<div class="item-sub">Held under <strong>${escapeHTML(s.pfOwner)}</strong></div>` : `
             <div class="item-sub">Not synced yet.</div>
           `)}
@@ -3143,6 +3412,24 @@
       document.getElementById('setPortfolioUrl').value = m.portfolioUrl || DEFAULT_PORTFOLIO_URL;
       document.getElementById('setPortfolioOwner').innerHTML = ownerOptsHtml(m.portfolioOwner || 'Family / Joint');
       document.getElementById('setLedgerUrl').value = m.vishLedgerUrl || DEFAULT_VISHLEDGER_URL;
+      const pfAuth = getPortfolioAuth();
+      const statusEl = document.getElementById('setPfAuthStatus');
+      const credRow = document.getElementById('setPfCredRow');
+      const connBtn = document.getElementById('setPfConnectBtn');
+      const outBtn = document.getElementById('setPfLogoutBtn');
+      if (pfAuth && pfAuth.uid) {
+        statusEl.textContent = `Connected as ${pfAuth.email || 'Portfolio Account'} (stored on this device only).`;
+        credRow.style.display = 'none';
+        connBtn.style.display = 'none';
+        outBtn.style.display = 'inline-flex';
+      } else {
+        statusEl.textContent = 'Not connected on this device.';
+        document.getElementById('setPfEmail').value = '';
+        document.getElementById('setPfPass').value = '';
+        credRow.style.display = 'grid';
+        connBtn.style.display = 'inline-flex';
+        outBtn.style.display = 'none';
+      }
       openModal('settingsModal');
     }
 
