@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-25-05" />
+  <meta name="app-build" content="2026-12-25-06" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1585,8 +1585,20 @@
       return { cashTotal, bankTotal, fdActive, realEstateInvested, realEstateCurrent, otherInvInvested, otherInvCurrent, invInvested, invCurrent, usCurrent, usInvested, loansOut, netWorth, pendingTransfers, catBreakdown, pfOwner, showStocks };
     }
 
-    function navigate(view) {
-      state.view = view;
+    const VALID_VIEWS = ['dashboard', 'accounts', 'fds', 'investments', 'loans'];
+    function getHashView() {
+      const h = (location.hash || '').replace(/^#/, '').split('/')[0];
+      return VALID_VIEWS.includes(h) ? h : 'dashboard';
+    }
+
+    function navigate(view, skipHistory = false) {
+      const target = VALID_VIEWS.includes(view) ? view : 'dashboard';
+      state.view = target;
+      if (!skipHistory) {
+        try {
+          if (location.hash !== '#' + target) history.pushState({ view: target }, '', '#' + target);
+        } catch (_) {}
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       render();
     }
@@ -3331,7 +3343,15 @@
       }
     });
 
+    window.addEventListener('popstate', (e) => {
+      document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
+      const v = (e.state && e.state.view) || getHashView();
+      navigate(v, true);
+    });
+
     loadLocal();
+    state.view = getHashView();
+    try { history.replaceState({ view: state.view }, '', '#' + state.view); } catch (_) {}
     render();
     syncAllData(false);
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
