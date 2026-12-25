@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vish-wealth-v7';
+const CACHE_NAME = 'vish-wealth-v8';
 const APP_SHELL = [
   './',
   './index.html',

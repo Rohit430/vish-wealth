@@ -18,6 +18,10 @@ var CACHE_TTL_SEC = 21600;
 var CACHE_CHUNK_CHARS = 30000;
 
 function doGet(e) {
+  var p = (e && e.parameter) ? e.parameter : {};
+  if (p.action === 'flipkartPrice') {
+    return jsonOut_(fetchFlipkartPrice_(p.pid || 'CONEARGTTX8K9B46', p.url || ''));
+  }
   var lock = LockService.getScriptLock();
   try { lock.waitLock(15000); } catch (_) {}
   try {
@@ -244,4 +248,21 @@ function putCachedState_(obj) {
 
 function jsonOut_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function fetchFlipkartPrice_(pid, rawUrl) {
+  try {
+    var target = rawUrl || ('https://www.flipkart.com/p/itm?pid=' + encodeURIComponent(pid || 'CONEARGTTX8K9B46'));
+    var res = UrlFetchApp.fetch(target, {
+      muteHttpExceptions: true,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36' }
+    });
+    if (res.getResponseCode() !== 200) return { status: 'error', code: res.getResponseCode() };
+    var html = res.getContentText();
+    var m = html.match(/"offers"\s*:\s*\{[^}]*"price"\s*:\s*(\d+)/);
+    if (m && Number(m[1]) > 0) return { status: 'ok', price: Number(m[1]), source: 'flipkart' };
+    return { status: 'error', message: 'Price not found' };
+  } catch (err) {
+    return { status: 'error', message: String(err) };
+  }
 }

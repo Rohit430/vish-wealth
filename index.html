@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-25-07" />
+  <meta name="app-build" content="2026-12-25-08" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -429,8 +429,6 @@
     </nav>
 
     <div class="header-actions">
-      <button type="button" class="pill-action" onclick="syncAllData(true)">🔄 Sync</button>
-      <button type="button" class="pill-action" onclick="openBackupModal()">🛡️ Backups</button>
       <button type="button" class="pill-action" onclick="openSettingsModal()">⚙️ Settings</button>
     </div>
   </header>
@@ -1063,6 +1061,8 @@
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;">
+            <button type="button" class="btn-secondary" onclick="closeModal('settingsModal');syncAllData(true);">🔄 Sync Now</button>
+            <button type="button" class="btn-secondary" onclick="closeModal('settingsModal');openBackupModal();">🛡️ Backups</button>
             <button type="button" class="btn-secondary" onclick="openMemberModal()">👤 Family Members</button>
             <button type="button" class="btn-secondary" onclick="copyFinanceCodeGs()">📋 Copy Code.gs</button>
             <button type="button" class="btn-secondary" onclick="exportAllJson()">📦 Export JSON</button>
@@ -1125,6 +1125,10 @@
     const PF_FIREBASE_API_KEY = 'AIzaSyBLC166JYrb4qPJt1_-0AwQta3xGVhYtgg';
     const PF_FIREBASE_DB_URL = 'https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app';
     const PF_FINNHUB_KEY = 'dbjo941r01qonjmfsoogdbjo941r01qonjmfsop0';
+    const GOLD_CACHE_KEY = 'vish_wealth_gold_cache_v1';
+    const FLIPKART_GOLD_PID = 'CONEARGTTX8K9B46';
+    const FLIPKART_GOLD_URL = 'https://www.flipkart.com/bangalore-refinery-brpl-purity-24-9999-k-5-g-gold-bar/p/itm89d750b0d74de?pid=CONEARGTTX8K9B46&lid=LSTCONEARGTTX8K9B46IJKZX0&marketplace=FLIPKART';
+    const GOLD_BAR_ID = 'inv_flipkart_brpl_4x5g';
 
     let state = {
       view: 'dashboard',
@@ -1410,6 +1414,7 @@
         if (raw) state.db = normalizeDB(JSON.parse(raw));
         else state.db = normalizeDB(state.db);
       } catch (_) {}
+      ensureSeededGoldBars();
     }
 
     let _pushInFlight = false;
@@ -1515,7 +1520,9 @@
       }
 
       await Promise.all(jobs);
-      await syncDetailedPortfolio();
+      const seededNow = ensureSeededGoldBars();
+      await Promise.all([syncDetailedPortfolio(), syncDailyGoldPrice(false)]);
+      if (seededNow) saveDB();
       render();
       if (withToast) showToast('Synced live data!');
     }
@@ -1649,7 +1656,7 @@
         const acctTotals = {};
         Object.keys(acctNames).forEach(acId => {
           const dispName = acctNames[acId];
-          acctTotals[acId] = { id: acId, name: dispName, memberName: mapPortfolioAccountToMember(dispName), investedINR: 0, currentINR: 0, gainINR: 0 };
+          acctTotals[acId] = { id: acId, name: dispName, memberName: mapPortfolioAccountToMember(dispName), investedINR: 0, currentINR: 0, gainINR: 0, brokerCashINR: 0 };
         });
 
         const holdings = syms.map(sym => {
@@ -1666,7 +1673,7 @@
             if (!(aData.shares > 1e-9)) return;
             const aCur = aData.shares * px * rate;
             const aInv = aData.cost * rate;
-            if (!acctTotals[acId]) acctTotals[acId] = { id: acId, name: acctNames[acId] || acId, memberName: mapPortfolioAccountToMember(acctNames[acId] || acId), investedINR: 0, currentINR: 0, gainINR: 0 };
+            if (!acctTotals[acId]) acctTotals[acId] = { id: acId, name: acctNames[acId] || acId, memberName: mapPortfolioAccountToMember(acctNames[acId] || acId), investedINR: 0, currentINR: 0, gainINR: 0, brokerCashINR: 0 };
             acctTotals[acId].investedINR += aInv;
             acctTotals[acId].currentINR += aCur;
             acctTotals[acId].gainINR += (aCur - aInv);
@@ -1698,14 +1705,110 @@
           });
         });
 
+        let totalBrokerCashINR = 0;
+        (Array.isArray(parsed.bankAccounts) ? parsed.bankAccounts : []).forEach(b => {
+          const bal = Number(b && b.balance) || 0;
+          if (!(bal > 0)) return;
+          const bINR = (b.currency === 'USD') ? bal * rate : bal;
+          totalBrokerCashINR += bINR;
+          const rawOwner = String(b.name || '').replace(/\s*vested$/i, '').trim();
+          const mName = mapPortfolioAccountToMember(rawOwner);
+          const match = Object.values(acctTotals).find(a => a.memberName === mName);
+          if (match) {
+            match.brokerCashINR += bINR;
+          } else {
+            const key = 'cash_' + (b.id || mName);
+            acctTotals[key] = { id: key, name: b.name || mName, memberName: mName, investedINR: 0, currentINR: 0, gainINR: 0, brokerCashINR: bINR };
+          }
+        });
+
         holdings.sort((a, b) => b.currentINR - a.currentINR);
         state.ext.detailedPortfolio = {
-          accounts: Object.values(acctTotals).filter(a => a.currentINR > 0 || a.investedINR > 0),
+          accounts: Object.values(acctTotals).filter(a => a.currentINR > 0 || a.investedINR > 0 || a.brokerCashINR > 0),
           holdings,
+          totalBrokerCashINR,
           usdInrRate: rate,
           updatedAt: new Date().toISOString()
         };
       } catch (_) {}
+    }
+
+    function ensureSeededGoldBars() {
+      if (state.db.meta && state.db.meta.seededGoldBar4) return false;
+      const exists = state.db.investments.some(v => v.id === GOLD_BAR_ID);
+      if (!exists) {
+        state.db.investments.unshift({
+          id: GOLD_BAR_ID,
+          name: 'BRPL 24K Gold Bar (4 × 5g)',
+          owner: getMembers().find(m => /rohit/i.test(m)) || getMembers()[0],
+          category: 'Gold',
+          categoryId: 'cat_investment',
+          invested: 302584,
+          currentValue: 302584,
+          date: '2026-12-25',
+          note: '4 × 5g BRPL 24K (999.9) Gold Bar @ ₹75,646 each • Flipkart',
+          updatedAt: todayISO()
+        });
+        state.db.meta.itemCategories.investments[GOLD_BAR_ID] = 'cat_investment';
+        state.db.meta.itemOwners.investments[GOLD_BAR_ID] = state.db.investments[0].owner;
+      }
+      state.db.meta.seededGoldBar4 = true;
+      return true;
+    }
+
+    async function syncDailyGoldPrice(force = false) {
+      const bar = state.db.investments.find(v => v.id === GOLD_BAR_ID);
+      if (!bar) return;
+      let cache = null;
+      try { cache = JSON.parse(localStorage.getItem(GOLD_CACHE_KEY) || 'null'); } catch (_) {}
+      if (!force && cache && cache.total4INR > 0 && (Date.now() - cache.checkedAt) < 24 * 3600 * 1000) {
+        if (Math.abs(bar.currentValue - cache.total4INR) >= 1) {
+          bar.currentValue = cache.total4INR;
+        }
+        return;
+      }
+      if (!navigator.onLine) return;
+      let barPrice = 0, source = '';
+      const sUrl = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : DEFAULT_SHEETS_URL;
+      if (sUrl) {
+        try {
+          const sep = sUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${sUrl}${sep}action=flipkartPrice&pid=${encodeURIComponent(FLIPKART_GOLD_PID)}&url=${encodeURIComponent(FLIPKART_GOLD_URL)}`, { cache: 'no-store' });
+          const j = await res.json();
+          if (j && j.status === 'ok' && Number(j.price) > 10000) {
+            barPrice = Number(j.price);
+            source = 'Flipkart Live';
+          }
+        } catch (_) {}
+      }
+      if (!(barPrice > 0)) {
+        try {
+          const [gRes, fxRes] = await Promise.all([
+            fetch('https://api.gold-api.com/price/XAU'),
+            (state.ext.portfolio && state.ext.portfolio.usdInrRate > 40)
+              ? Promise.resolve({ json: () => ({ rates: { INR: state.ext.portfolio.usdInrRate } }) })
+              : fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR')
+          ]);
+          const gJson = await gRes.json();
+          const fxJson = await fxRes.json();
+          const xauUsd = Number(gJson && gJson.price) || 0;
+          const usdInr = Number(fxJson && fxJson.rates && fxJson.rates.INR) || 92.89;
+          if (xauUsd > 500 && usdInr > 40) {
+            barPrice = Math.round((xauUsd / 31.1034768) * 5 * usdInr * 1.09);
+            source = '24K Gold (XAU/INR)';
+          }
+        } catch (_) {}
+      }
+      if (barPrice > 10000) {
+        const total4INR = Math.round(barPrice * 4);
+        const nextCache = { pricePerBarINR: barPrice, total4INR, source, checkedAt: Date.now() };
+        try { localStorage.setItem(GOLD_CACHE_KEY, JSON.stringify(nextCache)); } catch (_) {}
+        if (Math.abs(bar.currentValue - total4INR) >= 1) {
+          bar.currentValue = total4INR;
+          bar.updatedAt = todayISO();
+          saveDB();
+        }
+      }
     }
 
     function getSourceAllocations(sourceType, sourceId) {
@@ -1720,13 +1823,16 @@
       const visLoans = getLoans().filter(ln => matchesMember(ln.owner));
       const pfOwner = (state.db.meta && state.db.meta.portfolioOwner) || 'Family / Joint';
       const dp = state.ext.detailedPortfolio;
-      let showStocks = false, usCurrent = 0, usInvested = 0, usGainINR = 0, usGainPct = 0, usHoldingsCount = 0, usRate = 0, usUpdatedAt = '';
+      let showStocks = false, usCurrent = 0, usInvested = 0, usBrokerCash = 0, usGainINR = 0, usGainPct = 0, usHoldingsCount = 0, usRate = 0, usUpdatedAt = '';
       if (dp && Array.isArray(dp.accounts) && dp.accounts.length > 0) {
         const matchedAccts = dp.accounts.filter(a => matchesMember(a.memberName) || matchesMember(a.name));
-        usCurrent = matchedAccts.reduce((s, a) => s + a.currentINR, 0);
-        usInvested = matchedAccts.reduce((s, a) => s + a.investedINR, 0);
-        usGainINR = usCurrent - usInvested;
-        usGainPct = usInvested > 0 ? (usGainINR / usInvested) * 100 : 0;
+        const holdCur = matchedAccts.reduce((s, a) => s + a.currentINR, 0);
+        const holdInv = matchedAccts.reduce((s, a) => s + a.investedINR, 0);
+        usBrokerCash = matchedAccts.reduce((s, a) => s + (a.brokerCashINR || 0), 0);
+        usCurrent = holdCur + usBrokerCash;
+        usInvested = holdInv + usBrokerCash;
+        usGainINR = holdCur - holdInv;
+        usGainPct = holdInv > 0 ? (usGainINR / holdInv) * 100 : 0;
         usRate = dp.usdInrRate || 0;
         usUpdatedAt = dp.updatedAt || '';
         usHoldingsCount = dp.holdings.filter(h => state.memberFilter === 'ALL' || Boolean(h.byMember[state.memberFilter])).length;
@@ -1771,7 +1877,8 @@
       if (coreInvCat && usCurrent > 0) {
         if (dp && Array.isArray(dp.accounts)) {
           dp.accounts.filter(a => matchesMember(a.memberName) || matchesMember(a.name)).forEach(a => {
-            if (a.currentINR > 0) addToCat(coreInvCat.id, { icon: '📈', label: `Stocks — ${a.memberName}`, remark: `${a.gainINR >= 0 ? '+' : ''}${formatINR(a.gainINR)}`, amount: a.currentINR });
+            const totA = a.currentINR + (a.brokerCashINR || 0);
+            if (totA > 0) addToCat(coreInvCat.id, { icon: '📈', label: `Stocks — ${a.memberName}`, remark: a.brokerCashINR > 0 ? `Includes ${formatINR(a.brokerCashINR)} broker cash` : '', amount: totA });
           });
         } else {
           addToCat(coreInvCat.id, { icon: '📈', label: `Stock Portfolio (${pfOwner})`, remark: '', amount: usCurrent });
@@ -1819,7 +1926,7 @@
         }
       });
 
-      return { cashTotal, bankTotal, fdActive, realEstateInvested, realEstateCurrent, otherInvInvested, otherInvCurrent, invInvested, invCurrent, usCurrent, usInvested, usGainINR, usGainPct, usHoldingsCount, usRate, usUpdatedAt, loansOut, netWorth, pendingTransfers, catBreakdown, pfOwner, showStocks };
+      return { cashTotal, bankTotal, fdActive, realEstateInvested, realEstateCurrent, otherInvInvested, otherInvCurrent, invInvested, invCurrent, usCurrent, usInvested, usBrokerCash, usGainINR, usGainPct, usHoldingsCount, usRate, usUpdatedAt, loansOut, netWorth, pendingTransfers, catBreakdown, pfOwner, showStocks };
     }
 
     const VALID_VIEWS = ['dashboard', 'accounts', 'fds', 'investments', 'loans'];
@@ -2207,6 +2314,7 @@
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <span class="badge blue">👤 ${escapeHTML(v.owner || 'Family / Joint')}</span>
                   ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : ''}
+                  ${v.id === GOLD_BAR_ID ? `<a href="${FLIPKART_GOLD_URL}" target="_blank" rel="noopener" class="badge gold" style="text-decoration:none;">🔗 Flipkart 5g × 4</a>` : ''}
                 </div>
                 <div>
                   <div class="item-bal">${formatINR(v.currentValue)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">current</span></div>
@@ -2255,9 +2363,10 @@
           </div>
           ${s.showStocks ? `
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
-              <div><div class="item-sub">Current Value</div><div class="item-bal">${formatINR(s.usCurrent)}</div></div>
+              <div><div class="item-sub">Total (Stocks + Cash)</div><div class="item-bal">${formatINR(s.usCurrent)}</div></div>
               <div><div class="item-sub">Invested</div><div style="font-size:1.05rem;font-weight:800;">${formatINR(s.usInvested)}</div></div>
-              <div><div class="item-sub">Total Gain</div><div class="${s.usGainINR >= 0 ? 'text-green' : 'text-red'}" style="font-size:1.05rem;font-weight:800;">${formatINR(s.usGainINR)} (${s.usGainPct >= 0 ? '+' : ''}${s.usGainPct.toFixed(1)}%)</div></div>
+              <div><div class="item-sub">Broker Cash</div><div style="font-size:1.05rem;font-weight:800;color:#0E7490;">${formatINR(s.usBrokerCash)}</div></div>
+              <div><div class="item-sub">Stock Gain</div><div class="${s.usGainINR >= 0 ? 'text-green' : 'text-red'}" style="font-size:1.05rem;font-weight:800;">${formatINR(s.usGainINR)} (${s.usGainPct >= 0 ? '+' : ''}${s.usGainPct.toFixed(1)}%)</div></div>
             </div>
             <div class="item-sub">USD/INR: ₹${s.usRate ? s.usRate.toFixed(2) : '—'} &bull; Holdings: ${s.usHoldingsCount || '—'}${s.usUpdatedAt ? ` &bull; Updated: ${escapeHTML(s.usUpdatedAt.slice(0, 16).replace('T', ' '))}` : ''}</div>
             ${state.ext.detailedPortfolio ? (() => {
@@ -2270,7 +2379,7 @@
               }).filter(Boolean).sort((a, b) => b.currentINR - a.currentINR);
               return `
                 <div class="slice-chip-row" style="margin-top:4px;">
-                  ${visAccts.map(a => `<span class="slice-chip">👤 ${escapeHTML(a.memberName)}: <strong>${formatINR(a.currentINR)}</strong></span>`).join('')}
+                  ${visAccts.map(a => `<span class="slice-chip">👤 ${escapeHTML(a.memberName)}: <strong>${formatINR(a.currentINR + (a.brokerCashINR || 0))}</strong>${a.brokerCashINR > 0 ? ` (incl. ${formatINR(a.brokerCashINR)} cash)` : ''}</span>`).join('')}
                 </div>
                 <div class="cat-items-list" style="max-height:240px;overflow-y:auto;margin-top:4px;">
                   ${visHoldings.map(h => {
