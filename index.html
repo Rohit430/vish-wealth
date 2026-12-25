@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-25-04" />
+  <meta name="app-build" content="2026-12-25-05" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1538,7 +1538,7 @@
 
       const coreInvCat = cats.find(c => c.isCoreInvestment) || cats[0];
       if (coreInvCat && usCurrent > 0) {
-        addToCat(coreInvCat.id, { icon: '📈', label: `Stock Portfolio (${pfOwner})`, remark: 'Auto-synced live portfolio', amount: usCurrent });
+        addToCat(coreInvCat.id, { icon: '📈', label: `Stock Portfolio (${pfOwner})`, remark: '', amount: usCurrent });
       }
 
       visInvs.forEach(v => {
@@ -1675,7 +1675,6 @@
             <div class="bucket-tile" onclick="navigate('loans')">
               <div class="b-lbl">🤝 Loans Receivable</div>
               <div class="b-val">${formatINR(s.loansOut)}</div>
-              <div class="b-sub">Dad's Business / Family / Out</div>
             </div>
           </div>
         </section>
@@ -1762,8 +1761,7 @@
         <div class="card">
           ${filteredTxs.length === 0 ? `
             <div class="empty-state">
-              <h3>No Money Movements Yet</h3>
-              <p>Use <strong>⇄ Move Money</strong> or accept transfers from VishLedger to see every rupee's origin and destination.</p>
+              <h3 style="margin-bottom:0;">No Money Movements Yet</h3>
             </div>
           ` : `
             <div class="tx-list">
@@ -1848,8 +1846,7 @@
         </div>
         ${totalShown.length === 0 ? `
           <div class="card empty-state">
-            <h3>No Accounts Matching Filter</h3>
-            <p>Add your family cash wallets and bank accounts with owner name, purpose, and category allocations.</p>
+            <h3 style="margin-bottom:12px;">No Accounts Yet</h3>
             <button type="button" class="btn-primary" onclick="openAccountModal()">+ Add First Account</button>
           </div>
         ` : `
@@ -1873,8 +1870,7 @@
         </div>
         ${filtered.length === 0 ? `
           <div class="card empty-state">
-            <h3>No ${escapeHTML(state.fdFilter)} FDs</h3>
-            <p>Create an FD with holder name and funding source so every rupee is accounted for.</p>
+            <h3 style="margin-bottom:12px;">No ${escapeHTML(state.fdFilter)} FDs</h3>
             <button type="button" class="btn-primary" onclick="openFdModal()">+ Add FD</button>
           </div>
         ` : `
@@ -2005,7 +2001,6 @@
           <div class="item-head">
             <div>
               <div class="item-title">📈 Stock Portfolio <span class="badge blue" style="margin-left:4px;">👤 ${escapeHTML(s.pfOwner)}</span></div>
-              <div class="item-sub">Auto-synced summary from <code>allinportfolio.netlify.app</code> Firebase feed</div>
             </div>
             <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="syncAllData(true)">🔄 Refresh</button>
           </div>
@@ -2016,8 +2011,8 @@
               <div><div class="item-sub">Total Gain</div><div class="${pf.gainINR >= 0 ? 'text-green' : 'text-red'}" style="font-size:1.05rem;font-weight:800;">${formatINR(pf.gainINR)} (${pf.gainPct >= 0 ? '+' : ''}${pf.gainPct.toFixed(1)}%)</div></div>
             </div>
             <div class="item-sub">USD/INR: ₹${pf.usdInrRate || '—'} &bull; Holdings: ${pf.holdingsCount || '—'}${pf.updatedAt ? ` &bull; Updated: ${escapeHTML(pf.updatedAt.slice(0, 16).replace('T', ' '))}` : ''}</div>
-          ` : (pf ? `<div class="item-sub">Held under <strong>${escapeHTML(s.pfOwner)}</strong> (switch Member Filter to view).</div>` : `
-            <div class="item-sub">Needs public read access on <code>/publicSummary.json</code> in the portfolio Firebase DB (or update URL in ⚙️ Settings).</div>
+          ` : (pf ? `<div class="item-sub">Held under <strong>${escapeHTML(s.pfOwner)}</strong></div>` : `
+            <div class="item-sub">Not synced yet.</div>
           `)}
         </div>
 
@@ -2027,8 +2022,7 @@
         </div>
         ${realEstateList.length === 0 ? `
           <div class="card empty-state" style="margin-bottom:20px;padding:22px 16px;">
-            <h3>No Real Estate / Land Added</h3>
-            <p>Track plots, flats, shops, or land with property holder name and current market value.</p>
+            <h3 style="margin-bottom:10px;">No Real Estate Added</h3>
             <button type="button" class="btn-primary" onclick="openInvModal(null, 'Real Estate / Land')">+ Add Real Estate</button>
           </div>
         ` : renderAssetCards(realEstateList)}
@@ -2039,8 +2033,7 @@
         </div>
         ${otherAssetList.length === 0 ? `
           <div class="card empty-state" style="padding:22px 16px;">
-            <h3>No Gold, Commodities or Other Assets</h3>
-            <p>Track Gold, Silver, Mutual Funds, Jewellery, or other valuables with owner &amp; current value.</p>
+            <h3 style="margin-bottom:10px;">No Gold or Other Assets</h3>
             <button type="button" class="btn-primary" onclick="openInvModal(null, 'Gold')">+ Add Gold / Other</button>
           </div>
         ` : renderAssetCards(otherAssetList)}
@@ -2069,17 +2062,14 @@
           <div class="card item-card">
             <div class="item-sub">Active Loans Receivable</div>
             <div class="item-bal" style="color:#6D28D9;">${formatINR(activeTotal)}</div>
-            <div class="item-sub">Pending back from Dad's Business, Family &amp; Outside</div>
           </div>
           <div class="card item-card">
             <div class="item-sub">Returned / Repaid So Far</div>
             <div class="item-bal">${formatINR(repaidTotal)}</div>
-            <div class="item-sub">Principal + Interest returned into Accounts</div>
           </div>
           <div class="card item-card">
             <div class="item-sub">Direct Expenses Logged</div>
             <div class="item-bal text-red">${formatINR(expTotal)}</div>
-            <div class="item-sub">${expenses.length} expense transaction${expenses.length === 1 ? '' : 's'}</div>
           </div>
         </div>
 
@@ -2091,8 +2081,7 @@
 
         ${filtered.length === 0 ? `
           <div class="card empty-state" style="margin-bottom:20px;">
-            <h3>No ${escapeHTML(state.loanFilter)} Loans</h3>
-            <p>Track money lent to Dad's business, family members, or outside people — and see exact repayments when money returns to Cash/Bank.</p>
+            <h3 style="margin-bottom:12px;">No ${escapeHTML(state.loanFilter)} Loans</h3>
             <button type="button" class="btn-primary" onclick="openLoanModal()">+ Give First Loan</button>
           </div>
         ` : `
@@ -3192,10 +3181,10 @@
           { k: 'old', l: '☁️ Backup_Old (Previous Cloud)' },
           { k: 'oldOld', l: '☁️ Backup_Old_Old (Older Cloud)' }
         ].filter(s => state.cloudBackups[s.k]);
-        if (slots.length === 0) return '<div style="font-size:0.8rem;color:var(--text-sub);padding:4px 0;">No cloud backups created yet (auto-created on first Google Sheets save).</div>';
+        if (slots.length === 0) return '<div style="font-size:0.8rem;color:var(--text-sub);padding:4px 0;">No cloud backups yet.</div>';
         return slots.map(s => `
           <div class="transfer-row" style="margin-bottom:6px;">
-            <div><strong>${s.l}</strong><div style="font-size:0.72rem;color:var(--text-sub);">Google Sheets Rotating Tab</div></div>
+            <div><strong>${s.l}</strong></div>
             <button type="button" class="btn-gold" style="padding:5px 10px;font-size:0.75rem;" onclick="restoreCloudBackup(${escAttr(s.k)})">Restore</button>
           </div>
         `).join('');
