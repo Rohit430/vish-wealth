@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-25-03" />
+  <meta name="app-build" content="2026-12-25-04" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1073,6 +1073,23 @@
     </div>
   </div>
 
+  <!-- MODAL: DELETE / ACTION CONFIRMATION -->
+  <div id="confirmModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('confirmModal')">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirm Action</h2>
+        <button type="button" onclick="closeModal('confirmModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size:0.88rem;color:var(--text-sub);line-height:1.5;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('confirmModal')">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="btn-danger" style="padding:8px 14px;font-size:0.83rem;">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'vish_wealth_data_v1';
     const BACKUP_RING_KEY = 'vish_wealth_backups_v1';
@@ -1152,6 +1169,24 @@
       el.textContent = msg;
       c.appendChild(el);
       setTimeout(() => el.remove(), 3000);
+    }
+
+    let _confirmCb = null;
+    function openConfirm(title, message, onOk, okLabel = 'Yes, Delete') {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const okBtn = document.getElementById('confirmOkBtn');
+      okBtn.textContent = okLabel;
+      _confirmCb = onOk;
+      okBtn.onclick = () => {
+        closeModal('confirmModal');
+        if (_confirmCb) _confirmCb();
+      };
+      openModal('confirmModal');
+    }
+
+    function isRealEstateAsset(v) {
+      return /land|real estate|property|plot/i.test(String((v && v.category) || ''));
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -1354,16 +1389,21 @@
       } catch (_) {}
     }
 
+    let _pushInFlight = false;
     async function pushToSheets() {
       const url = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : DEFAULT_SHEETS_URL;
       if (!url || !navigator.onLine) return;
+      _pushInFlight = true;
       try {
         await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(state.db)
         });
-      } catch (_) {}
+      } catch (_) {
+      } finally {
+        _pushInFlight = false;
+      }
     }
 
     async function syncAllData(withToast = false) {
@@ -1472,8 +1512,14 @@
       const cashTotal = visAccs.filter(a => a.kind === 'cash').reduce((s, a) => s + a.balance, 0);
       const bankTotal = visAccs.filter(a => a.kind === 'bank').reduce((s, a) => s + a.balance, 0);
       const fdActive = visFds.reduce((s, f) => s + Math.max(0, f.principal - f.withdrawn), 0);
-      const invInvested = visInvs.reduce((s, v) => s + v.invested, 0);
-      const invCurrent = visInvs.reduce((s, v) => s + v.currentValue, 0);
+      const realEstateList = visInvs.filter(isRealEstateAsset);
+      const otherInvList = visInvs.filter(v => !isRealEstateAsset(v));
+      const realEstateInvested = realEstateList.reduce((s, v) => s + v.invested, 0);
+      const realEstateCurrent = realEstateList.reduce((s, v) => s + v.currentValue, 0);
+      const otherInvInvested = otherInvList.reduce((s, v) => s + v.invested, 0);
+      const otherInvCurrent = otherInvList.reduce((s, v) => s + v.currentValue, 0);
+      const invInvested = realEstateInvested + otherInvInvested;
+      const invCurrent = realEstateCurrent + otherInvCurrent;
       const usCurrent = showStocks ? state.ext.portfolio.currentINR : 0;
       const usInvested = showStocks ? state.ext.portfolio.investedINR : 0;
       const loansOut = visLoans.filter(ln => ln.status === 'Active').reduce((s, ln) => s + Math.max(0, ln.principal - ln.repaid), 0);
@@ -1536,7 +1582,7 @@
         }
       });
 
-      return { cashTotal, bankTotal, fdActive, invInvested, invCurrent, usCurrent, usInvested, loansOut, netWorth, pendingTransfers, catBreakdown, pfOwner, showStocks };
+      return { cashTotal, bankTotal, fdActive, realEstateInvested, realEstateCurrent, otherInvInvested, otherInvCurrent, invInvested, invCurrent, usCurrent, usInvested, loansOut, netWorth, pendingTransfers, catBreakdown, pfOwner, showStocks };
     }
 
     function navigate(view) {
@@ -1566,7 +1612,9 @@
         { val: s.cashTotal, color: '#D97706' },
         { val: s.bankTotal, color: '#127B52' },
         { val: s.fdActive, color: '#0E7490' },
-        { val: s.invCurrent + s.usCurrent, color: '#3B82F6' },
+        { val: s.realEstateCurrent, color: '#0F766E' },
+        { val: s.otherInvCurrent, color: '#F59E0B' },
+        { val: s.usCurrent, color: '#3B82F6' },
         { val: s.loansOut, color: '#8B5CF6' }
       ].filter(x => x.val > 0);
 
@@ -1612,8 +1660,12 @@
               <div class="b-val">${formatINR(s.fdActive)}</div>
             </div>
             <div class="bucket-tile" onclick="navigate('investments')">
-              <div class="b-lbl">🪙 Land &amp; Commodities</div>
-              <div class="b-val">${formatINR(s.invCurrent)}</div>
+              <div class="b-lbl">🏡 Real Estate</div>
+              <div class="b-val">${formatINR(s.realEstateCurrent)}</div>
+            </div>
+            <div class="bucket-tile" onclick="navigate('investments')">
+              <div class="b-lbl">🪙 Gold &amp; Other Assets</div>
+              <div class="b-val">${formatINR(s.otherInvCurrent)}</div>
             </div>
             <div class="bucket-tile" onclick="navigate('investments')">
               <div class="b-lbl">📈 Stock Portfolio</div>
@@ -1886,14 +1938,54 @@
       const s = getSummary();
       const pf = state.ext.portfolio;
       const visInvs = state.db.investments.filter(v => matchesMember(v.owner));
+      const realEstateList = visInvs.filter(isRealEstateAsset);
+      const otherAssetList = visInvs.filter(v => !isRealEstateAsset(v));
       const totalInvFundValue = s.invCurrent + s.usCurrent;
       const totalInvFundCost = s.invInvested + s.usInvested;
       const totalInvGain = totalInvFundValue - totalInvFundCost;
+
+      const renderAssetCards = (list) => `
+        <div class="grid-cards">
+          ${list.map(v => {
+            const diff = v.currentValue - v.invested;
+            const cat = getCategoryById(v.categoryId);
+            const ico = isRealEstateAsset(v) ? '🏡' : '🪙';
+            return `
+              <div class="card item-card">
+                <div class="item-head">
+                  <div>
+                    <div class="item-title">${ico} ${escapeHTML(v.name)}</div>
+                    <div class="item-sub">${escapeHTML(v.category)} &bull; ${escapeHTML(formatDate(v.date))}</div>
+                  </div>
+                  <span class="badge ${diff >= 0 ? 'green' : 'red'}">${diff >= 0 ? '+' : ''}${formatINR(diff)}</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="badge blue">👤 ${escapeHTML(v.owner || 'Family / Joint')}</span>
+                  ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : ''}
+                </div>
+                <div>
+                  <div class="item-bal">${formatINR(v.currentValue)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">current</span></div>
+                  <div class="item-sub">Invested: <strong>${formatINR(v.invested)}</strong></div>
+                </div>
+                ${v.note ? `<div class="remark-box">${escapeHTML(v.note)}</div>` : ''}
+                <div class="card-actions">
+                  <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openInvModal(${escAttr(v.id)})">Update Value</button>
+                  <button type="button" class="btn-danger" onclick="deleteInv(${escAttr(v.id)})">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
       return `
         ${renderMemberFilterBar()}
         <div class="section-header">
           <h2 class="section-title">Investment Fund (All Investments)</h2>
-          <button type="button" class="btn-primary" onclick="openInvModal()">+ Add Land / Commodity</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" onclick="openInvModal(null, 'Real Estate / Land')">+ Add Real Estate</button>
+            <button type="button" class="btn-primary" onclick="openInvModal(null, 'Gold')">+ Add Gold / Other</button>
+          </div>
         </div>
 
         <div class="card item-card" style="margin-bottom:16px;background:linear-gradient(135deg,var(--navy-deep) 0%,var(--navy-rich) 100%);color:#fff;border-color:rgba(244,210,126,0.4);">
@@ -1930,47 +2022,28 @@
         </div>
 
         <div class="section-header" style="margin-bottom:10px;">
-          <h3 class="section-title" style="font-size:0.98rem;">Real Estate / Land, Commodities &amp; Other (${visInvs.length})</h3>
+          <h3 class="section-title" style="font-size:0.98rem;">🏡 Real Estate (${realEstateList.length}) &bull; ${formatINR(s.realEstateCurrent)}</h3>
+          <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.75rem;" onclick="openInvModal(null, 'Real Estate / Land')">+ Add Real Estate</button>
         </div>
-        ${visInvs.length === 0 ? `
-          <div class="card empty-state">
-            <h3>No Manual Assets Matching Filter</h3>
-            <p>Add Land / Property, Gold, Silver, Commodities, or Mutual Funds with holder name and funding source.</p>
-            <button type="button" class="btn-primary" onclick="openInvModal()">+ Add Land / Gold / Commodity</button>
+        ${realEstateList.length === 0 ? `
+          <div class="card empty-state" style="margin-bottom:20px;padding:22px 16px;">
+            <h3>No Real Estate / Land Added</h3>
+            <p>Track plots, flats, shops, or land with property holder name and current market value.</p>
+            <button type="button" class="btn-primary" onclick="openInvModal(null, 'Real Estate / Land')">+ Add Real Estate</button>
           </div>
-        ` : `
-          <div class="grid-cards">
-            ${visInvs.map(v => {
-              const diff = v.currentValue - v.invested;
-              const cat = getCategoryById(v.categoryId);
-              const ico = /land|real estate/i.test(v.category) ? '🏡' : '🪙';
-              return `
-                <div class="card item-card">
-                  <div class="item-head">
-                    <div>
-                      <div class="item-title">${ico} ${escapeHTML(v.name)}</div>
-                      <div class="item-sub">${escapeHTML(v.category)} &bull; ${escapeHTML(formatDate(v.date))}</div>
-                    </div>
-                    <span class="badge ${diff >= 0 ? 'green' : 'red'}">${diff >= 0 ? '+' : ''}${formatINR(diff)}</span>
-                  </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <span class="badge blue">👤 ${escapeHTML(v.owner || 'Family / Joint')}</span>
-                    ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : ''}
-                  </div>
-                  <div>
-                    <div class="item-bal">${formatINR(v.currentValue)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">current</span></div>
-                    <div class="item-sub">Invested: <strong>${formatINR(v.invested)}</strong></div>
-                  </div>
-                  ${v.note ? `<div class="remark-box">${escapeHTML(v.note)}</div>` : ''}
-                  <div class="card-actions">
-                    <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openInvModal(${escAttr(v.id)})">Update Value</button>
-                    <button type="button" class="btn-danger" onclick="deleteInv(${escAttr(v.id)})">Delete</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
+        ` : renderAssetCards(realEstateList)}
+
+        <div class="section-header" style="margin-bottom:10px;">
+          <h3 class="section-title" style="font-size:0.98rem;">🪙 Gold, Commodities &amp; Other Assets (${otherAssetList.length}) &bull; ${formatINR(s.otherInvCurrent)}</h3>
+          <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.75rem;" onclick="openInvModal(null, 'Gold')">+ Add Gold / Other</button>
+        </div>
+        ${otherAssetList.length === 0 ? `
+          <div class="card empty-state" style="padding:22px 16px;">
+            <h3>No Gold, Commodities or Other Assets</h3>
+            <p>Track Gold, Silver, Mutual Funds, Jewellery, or other valuables with owner &amp; current value.</p>
+            <button type="button" class="btn-primary" onclick="openInvModal(null, 'Gold')">+ Add Gold / Other</button>
           </div>
-        `}
+        ` : renderAssetCards(otherAssetList)}
       `;
     }
 
@@ -2134,14 +2207,17 @@
     function deleteCategory(id) {
       const cats = getCategories();
       if (cats.length <= 1) { showToast('Keep at least one category.'); return; }
-      state.db.meta.categories = cats.filter(c => c.id !== id);
-      state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => al.categoryId !== id);
-      state.db.accounts.forEach(a => { if (a.categoryId === id) { a.categoryId = ''; state.db.meta.itemCategories.accounts[a.id] = ''; } });
-      state.db.fds.forEach(f => { if (f.categoryId === id) { f.categoryId = ''; state.db.meta.itemCategories.fds[f.id] = ''; } });
-      state.db.investments.forEach(v => { if (v.categoryId === id) { v.categoryId = 'cat_investment'; state.db.meta.itemCategories.investments[v.id] = 'cat_investment'; } });
-      saveDB();
-      render();
-      showToast('Category deleted.');
+      const c = getCategoryById(id);
+      openConfirm('Delete Category', `Delete "${c ? c.name : 'this category'}"? Accounts and FDs under it will become Unassigned.`, () => {
+        state.db.meta.categories = getCategories().filter(x => x.id !== id);
+        state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => al.categoryId !== id);
+        state.db.accounts.forEach(a => { if (a.categoryId === id) { a.categoryId = ''; state.db.meta.itemCategories.accounts[a.id] = ''; } });
+        state.db.fds.forEach(f => { if (f.categoryId === id) { f.categoryId = ''; state.db.meta.itemCategories.fds[f.id] = ''; } });
+        state.db.investments.forEach(v => { if (v.categoryId === id) { v.categoryId = 'cat_investment'; state.db.meta.itemCategories.investments[v.id] = 'cat_investment'; } });
+        saveDB();
+        render();
+        showToast('Category deleted.');
+      });
     }
 
     function openAllocateModal(sourceType, sourceId) {
@@ -2202,11 +2278,13 @@
     }
 
     function removeAllocation(allocId) {
-      const target = (state.db.meta.allocations || []).find(al => al.id === allocId);
-      state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => al.id !== allocId);
-      saveDB();
-      if (target) openAllocateModal(target.sourceType, target.sourceId);
-      render();
+      openConfirm('Remove Allocation', 'Remove this allocated portion from the category?', () => {
+        const target = (state.db.meta.allocations || []).find(al => al.id === allocId);
+        state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => al.id !== allocId);
+        saveDB();
+        if (target) openAllocateModal(target.sourceType, target.sourceId);
+        render();
+      }, 'Yes, Remove');
     }
 
     /* ---------------- SHARED FUNDING SOURCE & LOAN HELPERS ---------------- */
@@ -2350,11 +2428,13 @@
     function removeFamilyMember(name) {
       const ms = getMembers();
       if (ms.length <= 1) return;
-      state.db.meta.members = ms.filter(m => m !== name);
-      if (state.memberFilter === name) state.memberFilter = 'ALL';
-      saveDB();
-      renderMemberModalList();
-      render();
+      openConfirm('Remove Member', `Remove "${name}" from the family member list? Existing records keep their history.`, () => {
+        state.db.meta.members = getMembers().filter(m => m !== name);
+        if (state.memberFilter === name) state.memberFilter = 'ALL';
+        saveDB();
+        renderMemberModalList();
+        render();
+      }, 'Yes, Remove');
     }
 
     /* ---------------- ACCOUNTS CRUD ---------------- */
@@ -2443,11 +2523,14 @@
     }
 
     function deleteAccount(id) {
-      state.db.accounts = state.db.accounts.filter(a => a.id !== id);
-      state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => !(al.sourceType === 'account' && al.sourceId === id));
-      saveDB();
-      render();
-      showToast('Account deleted.');
+      const acc = state.db.accounts.find(a => a.id === id);
+      openConfirm('Delete Account', `Delete "${acc ? acc.name : 'this account'}" (${acc ? formatINR(acc.balance) : ''}) and its category allocations?`, () => {
+        state.db.accounts = state.db.accounts.filter(a => a.id !== id);
+        state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => !(al.sourceType === 'account' && al.sourceId === id));
+        saveDB();
+        render();
+        showToast('Account deleted.');
+      });
     }
 
     /* ---------------- UNIVERSAL MONEY MOVEMENT / SPEND / LOAN ---------------- */
@@ -2761,15 +2844,18 @@
     }
 
     function deleteFd(id) {
-      state.db.fds = state.db.fds.filter(f => f.id !== id);
-      state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => !(al.sourceType === 'fd' && al.sourceId === id));
-      saveDB();
-      render();
-      showToast('FD deleted.');
+      const f = state.db.fds.find(x => x.id === id);
+      openConfirm('Delete Fixed Deposit', `Delete "${f ? `${f.bank} — ${f.purpose}` : 'this FD'}"?`, () => {
+        state.db.fds = state.db.fds.filter(x => x.id !== id);
+        state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => !(al.sourceType === 'fd' && al.sourceId === id));
+        saveDB();
+        render();
+        showToast('FD deleted.');
+      });
     }
 
     /* ---------------- MANUAL INVESTMENTS ---------------- */
-    function openInvModal(id = null) {
+    function openInvModal(id = null, defaultCat = 'Real Estate / Land') {
       const catSel = document.getElementById('invCatId');
       const ownSel = document.getElementById('invOwner');
       const fundWrap = document.getElementById('invFundedWrap');
@@ -2788,11 +2874,11 @@
         document.getElementById('invCurrent').value = v.currentValue;
         document.getElementById('invNote').value = v.note || '';
       } else {
-        document.getElementById('invModalTitle').textContent = 'Add Land / Commodity / Investment';
+        document.getElementById('invModalTitle').textContent = defaultCat === 'Real Estate / Land' ? 'Add Real Estate / Land' : 'Add Gold / Commodity / Asset';
         document.getElementById('invId').value = '';
         document.getElementById('invName').value = '';
         ownSel.innerHTML = ownerOptsHtml(state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]);
-        document.getElementById('invCategory').value = 'Real Estate / Land';
+        document.getElementById('invCategory').value = defaultCat || 'Real Estate / Land';
         catSel.innerHTML = catOptsHtml('cat_investment', false);
         fundWrap.style.display = 'flex';
         document.getElementById('invFundedFrom').innerHTML = buildFundingOptions({ allowOpening: true, openingLabel: 'Pre-existing Asset (Already owned)', allowProfit: true });
@@ -2855,10 +2941,13 @@
     }
 
     function deleteInv(id) {
-      state.db.investments = state.db.investments.filter(v => v.id !== id);
-      saveDB();
-      render();
-      showToast('Asset deleted.');
+      const v = state.db.investments.find(x => x.id === id);
+      openConfirm('Delete Asset', `Delete "${v ? v.name : 'this asset'}" (${v ? formatINR(v.currentValue) : ''})?`, () => {
+        state.db.investments = state.db.investments.filter(x => x.id !== id);
+        saveDB();
+        render();
+        showToast('Asset deleted.');
+      });
     }
 
     /* ---------------- LOANS GIVEN & REPAYMENTS ---------------- */
@@ -2969,23 +3058,28 @@
       const ln = getLoans().find(x => x.id === loanId);
       if (!ln) return;
       const rem = Math.max(0, ln.principal - ln.repaid);
-      ln.status = 'Written Off';
-      logTx({
-        id: genId('tx'), date: todayISO(), kind: 'loan_writeoff', targetId: ln.id, targetType: 'loan',
-        fromLabel: `Loan Receivable — ${ln.borrowerName}`, toLabel: 'Written Off / Gifted', categoryId: '',
-        amount: rem, mode: ln.borrowerGroup, purpose: `Loan Written Off (${ln.borrowerName})`,
-        note: ln.note, extRef: '', createdAt: todayISO()
-      });
-      saveDB();
-      render();
-      showToast('Marked as Written Off.');
+      openConfirm('Write Off Loan', `Mark remaining ${formatINR(rem)} from "${ln.borrowerName}" as Written Off / Gifted?`, () => {
+        ln.status = 'Written Off';
+        logTx({
+          id: genId('tx'), date: todayISO(), kind: 'loan_writeoff', targetId: ln.id, targetType: 'loan',
+          fromLabel: `Loan Receivable — ${ln.borrowerName}`, toLabel: 'Written Off / Gifted', categoryId: '',
+          amount: rem, mode: ln.borrowerGroup, purpose: `Loan Written Off (${ln.borrowerName})`,
+          note: ln.note, extRef: '', createdAt: todayISO()
+        });
+        saveDB();
+        render();
+        showToast('Marked as Written Off.');
+      }, 'Yes, Write Off');
     }
 
     function deleteLoan(loanId) {
-      state.db.meta.loans = getLoans().filter(x => x.id !== loanId);
-      saveDB();
-      render();
-      showToast('Loan deleted.');
+      const ln = getLoans().find(x => x.id === loanId);
+      openConfirm('Delete Loan', `Delete loan record for "${ln ? ln.borrowerName : 'this borrower'}"?`, () => {
+        state.db.meta.loans = getLoans().filter(x => x.id !== loanId);
+        saveDB();
+        render();
+        showToast('Loan deleted.');
+      });
     }
 
     /* ---------------- ACCEPT INCOMING VISHLEDGER PROFIT TRANSFER ---------------- */
@@ -3179,12 +3273,96 @@
       }
     }
 
+    /* ---------------- AUTO UPDATE CHECK & REFRESH (LIKE VISHLEDGER) ---------------- */
+    const APP_BUILD = (document.querySelector('meta[name="app-build"]') || {}).content || '';
+    let _swReg = null;
+    let _updateChecking = false;
+    let _updatePendingReload = false;
+    let _pendingFreshHtml = null;
+
+    function isBusyEditing() {
+      if (document.querySelector('.modal-backdrop.open')) return true;
+      const ae = document.activeElement;
+      return Boolean(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName));
+    }
+
+    async function tryPerformAppReload(freshHtml) {
+      if (!_updatePendingReload) return;
+      if (freshHtml) _pendingFreshHtml = freshHtml;
+      if (isBusyEditing() || _pushInFlight) return;
+      _updatePendingReload = false;
+      const htmlToCache = _pendingFreshHtml;
+      _pendingFreshHtml = null;
+      try {
+        if ('caches' in window && htmlToCache) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.open(k).then(c => Promise.all([
+            c.put('./index.html', new Response(htmlToCache, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })),
+            c.put('./', new Response(htmlToCache, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
+          ]))));
+        }
+      } catch (_) {}
+      showToast('New update found, refreshing...');
+      setTimeout(() => { window.location.reload(); }, 550);
+    }
+
+    async function checkForAppUpdate() {
+      if (_updateChecking || !location.protocol.startsWith('http') || !navigator.onLine) return;
+      _updateChecking = true;
+      try {
+        if (_swReg) _swReg.update().catch(() => {});
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 12000);
+        const res = await fetch('./index.html?_v=' + Date.now(), { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) return;
+        const html = await res.text();
+        const m = html.match(/<meta\s+name=["']app-build["']\s+content=["']([^"']+)["']/i);
+        const remoteBuild = m ? m[1] : '';
+        if (remoteBuild && remoteBuild !== APP_BUILD) {
+          _pendingFreshHtml = html;
+          _updatePendingReload = true;
+          tryPerformAppReload(html);
+        }
+      } catch (_) {
+      } finally {
+        _updateChecking = false;
+      }
+    }
+
+    window.addEventListener('online', () => {
+      syncAllData(false);
+      checkForAppUpdate();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncAllData(false);
+        checkForAppUpdate();
+      }
+    });
+
     loadLocal();
     render();
     syncAllData(false);
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const _hadController = Boolean(navigator.serviceWorker.controller);
+      let _reloadedForSw = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!_hadController || _reloadedForSw || isBusyEditing() || _pushInFlight) return;
+        _reloadedForSw = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        _swReg = reg;
+        reg.update().catch(() => {});
+      }).catch(() => {});
     }
+    setTimeout(checkForAppUpdate, 2500);
+    setInterval(() => {
+      if (_updatePendingReload) tryPerformAppReload(null);
+      if (document.visibilityState === 'visible') checkForAppUpdate();
+    }, 30000);
   </script>
 </body>
 </html>
