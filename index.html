@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-25-02" />
+  <meta name="app-build" content="2026-12-25-03" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -310,6 +310,26 @@
     }
     .filter-pill.active { background: var(--navy-deep); color: #fff; border-color: var(--navy-deep); }
 
+    .member-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 8px 12px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .member-pills { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+    .member-pills::-webkit-scrollbar { display: none; }
+    .member-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--text-sub);
+      white-space: nowrap; flex-shrink: 0; transition: all 0.14s ease;
+    }
+    .member-pill.active { background: var(--navy-deep); color: #FFF9EB; border-color: var(--navy-deep); }
+    .sub-box {
+      padding: 11px 12px; border-radius: var(--radius-sm);
+      background: var(--bg-subtle); border: 1px solid var(--border-strong);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .badge.purple { background: #F5F3FF; color: #6D28D9; border-color: #DDD6FE; }
+
     .empty-state { text-align: center; padding: 32px 18px; color: var(--text-sub); }
     .empty-state h3 { font-size: 0.98rem; color: var(--navy-deep); margin-bottom: 4px; }
     .empty-state p { font-size: 0.83rem; margin-bottom: 14px; }
@@ -405,6 +425,7 @@
       <button class="nav-btn" data-nav="accounts" onclick="navigate('accounts')">Cash &amp; Banks</button>
       <button class="nav-btn" data-nav="fds" onclick="navigate('fds')">FDs &amp; Goals</button>
       <button class="nav-btn" data-nav="investments" onclick="navigate('investments')">Investments</button>
+      <button class="nav-btn" data-nav="loans" onclick="navigate('loans')">Loans &amp; Spends</button>
     </nav>
 
     <div class="header-actions">
@@ -418,20 +439,24 @@
 
   <nav class="mobile-bottom-nav">
     <button class="mobile-tab" data-nav="dashboard" onclick="navigate('dashboard')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
       Overview
     </button>
     <button class="mobile-tab" data-nav="accounts" onclick="navigate('accounts')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle></svg>
-      Cash &amp; Bank
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle></svg>
+      Accounts
     </button>
     <button class="mobile-tab" data-nav="fds" onclick="navigate('fds')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
       FDs
     </button>
     <button class="mobile-tab" data-nav="investments" onclick="navigate('investments')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
       Invest
+    </button>
+    <button class="mobile-tab" data-nav="loans" onclick="navigate('loans')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+      Loans
     </button>
   </nav>
 
@@ -517,6 +542,26 @@
     </div>
   </div>
 
+  <!-- MODAL: MANAGE FAMILY MEMBERS -->
+  <div id="memberModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('memberModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>👤 Family Members</h2>
+        <button type="button" onclick="closeModal('memberModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="memberList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <form onsubmit="addFamilyMember(event)" style="display:flex;gap:8px;padding-top:6px;border-top:1px solid var(--border);">
+          <input type="text" id="newMemberName" class="form-input" placeholder="Add member name (e.g. Mom, Brother's name)" required />
+          <button type="submit" class="btn-primary" style="white-space:nowrap;">+ Add</button>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('memberModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: ADD / EDIT ACCOUNT (CASH OR BANK) -->
   <div id="accountModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('accountModal')">
     <div class="modal-box">
@@ -534,9 +579,15 @@
               <button type="button" id="accKindCash" class="seg-btn" onclick="setAccKind('cash')">💵 Cash Wallet</button>
             </div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="accName">Account / Wallet Name *</label>
-            <input type="text" id="accName" class="form-input" placeholder="e.g. SBI Savings / Home Cash Locker" required />
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="accName">Account / Wallet Name *</label>
+              <input type="text" id="accName" class="form-input" placeholder="e.g. SBI Savings / Home Locker" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="accOwner">Holder / Belongs To *</label>
+              <select id="accOwner" class="form-select"></select>
+            </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
@@ -548,9 +599,13 @@
               <select id="accCatId" class="form-select"></select>
             </div>
           </div>
+          <div class="form-group" id="accFundedWrap">
+            <label class="form-label" for="accFundedFrom">Where Did This Initial Balance Come From?</label>
+            <select id="accFundedFrom" class="form-select"></select>
+          </div>
           <div class="form-group">
             <label class="form-label" for="accNote">Purpose / Remark (Optional)</label>
-            <input type="text" id="accNote" class="form-input" placeholder="What this account is used for, holder name..." />
+            <input type="text" id="accNote" class="form-input" placeholder="What this account is used for..." />
           </div>
         </div>
         <div class="modal-footer">
@@ -561,11 +616,11 @@
     </div>
   </div>
 
-  <!-- MODAL: UNIVERSAL MOVE / TRANSFER / RECORD MONEY -->
+  <!-- MODAL: UNIVERSAL MOVE / SPEND / LOAN MONEY -->
   <div id="transferMoneyModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('transferMoneyModal')">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>⇄ Move / Transfer Money</h2>
+        <h2>⇄ Move / Spend / Loan Money</h2>
         <button type="button" onclick="closeModal('transferMoneyModal')" aria-label="Close">✕</button>
       </div>
       <form onsubmit="saveMoneyTransfer(event)">
@@ -577,6 +632,32 @@
           <div class="form-group">
             <label class="form-label" for="tmTo">Where Money Goes To *</label>
             <select id="tmTo" class="form-select" onchange="onTmToChange(this.value)" required></select>
+          </div>
+          <div id="tmLoanBox" class="sub-box" style="display:none;">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="tmLoanGroup">Loaned To (Type) *</label>
+                <select id="tmLoanGroup" class="form-select" onchange="onLoanGroupChange(this.value, 'tmLoanName')">
+                  <option value="Dad's Business">🏢 Dad's Business (Vish Contractors)</option>
+                  <option value="Family Member">👨‍👩‍👧‍👦 Family Member</option>
+                  <option value="Outside Person">🤝 Outside Person / Friend</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tmLoanName">Borrower Name *</label>
+                <input type="text" id="tmLoanName" class="form-input" value="Sanjay Vishwakarma (Business)" placeholder="Person or Business name" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="tmLoanOwner">From Family Account / Holder</label>
+                <select id="tmLoanOwner" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tmLoanDue">Expected Return Date</label>
+                <input type="date" id="tmLoanDue" class="form-input" />
+              </div>
+            </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
@@ -594,12 +675,12 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="tmRemark">Purpose / Remark *</label>
-            <input type="text" id="tmRemark" class="form-input" placeholder="e.g. From Dad's Borivali excess profit for House Fund..." required />
+            <input type="text" id="tmRemark" class="form-input" placeholder="Why money moved, bill/loan purpose..." required />
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="closeModal('transferMoneyModal')">Cancel</button>
-          <button type="submit" class="btn-gold">Record Movement</button>
+          <button type="submit" class="btn-gold">Confirm Money Flow</button>
         </div>
       </form>
     </div>
@@ -617,9 +698,15 @@
           <input type="hidden" id="fdId" />
           <input type="hidden" id="fdExtRef" />
           <input type="hidden" id="fdFromLabel" />
-          <div class="form-group">
-            <label class="form-label" for="fdPurpose">Assigned Purpose / Future Task *</label>
-            <input type="text" id="fdPurpose" class="form-input" placeholder="e.g. Sister Wedding, House Reserve, Emergency" required />
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="fdPurpose">Assigned Purpose / Future Task *</label>
+              <input type="text" id="fdPurpose" class="form-input" placeholder="e.g. Sister Wedding, House Reserve" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fdOwner">FD Holder / Belongs To *</label>
+              <select id="fdOwner" class="form-select"></select>
+            </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
@@ -630,6 +717,10 @@
               <label class="form-label" for="fdCatId">Category</label>
               <select id="fdCatId" class="form-select"></select>
             </div>
+          </div>
+          <div class="form-group" id="fdFundedWrap">
+            <label class="form-label" for="fdFundedFrom">Funded From (Where FD Money Came From) *</label>
+            <select id="fdFundedFrom" class="form-select"></select>
           </div>
           <div class="form-row-2">
             <div class="form-group">
@@ -664,11 +755,11 @@
     </div>
   </div>
 
-  <!-- MODAL: PARTIAL WITHDRAWAL FROM FD -->
+  <!-- MODAL: BREAK / WITHDRAW FD (ALL MONEY MUST GO SOMEWHERE) -->
   <div id="fdWithdrawModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('fdWithdrawModal')">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>Partial / Full FD Withdrawal</h2>
+        <h2>Break / Withdraw From FD</h2>
         <button type="button" onclick="closeModal('fdWithdrawModal')" aria-label="Close">✕</button>
       </div>
       <form onsubmit="saveFdWithdrawal(event)">
@@ -686,17 +777,33 @@
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="fdwCreditTo">Deposit Withdrawn Money Into</label>
-            <select id="fdwCreditTo" class="form-select"></select>
+            <label class="form-label" for="fdwCreditTo">Where Should This Money Go? *</label>
+            <select id="fdwCreditTo" class="form-select" onchange="onFdwDestChange(this.value)" required></select>
+          </div>
+          <div id="fdwLoanBox" class="sub-box" style="display:none;">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="fdwLoanGroup">Loaned To (Type) *</label>
+                <select id="fdwLoanGroup" class="form-select" onchange="onLoanGroupChange(this.value, 'fdwLoanName')">
+                  <option value="Dad's Business">🏢 Dad's Business (Vish Contractors)</option>
+                  <option value="Family Member">👨‍👩‍👧‍👦 Family Member</option>
+                  <option value="Outside Person">🤝 Outside Person / Friend</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="fdwLoanName">Borrower Name *</label>
+                <input type="text" id="fdwLoanName" class="form-input" value="Sanjay Vishwakarma (Business)" />
+              </div>
+            </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="fdwNote">Withdrawal Reason / Remark *</label>
-            <input type="text" id="fdwNote" class="form-input" placeholder="e.g. Gold token, medical need..." required />
+            <label class="form-label" for="fdwNote">Purpose / Reason *</label>
+            <input type="text" id="fdwNote" class="form-input" placeholder="e.g. Gold token, medical bill, Dad site payment..." required />
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="closeModal('fdWithdrawModal')">Cancel</button>
-          <button type="submit" class="btn-primary">Confirm Withdrawal</button>
+          <button type="submit" class="btn-primary">Confirm Movement</button>
         </div>
       </form>
     </div>
@@ -712,9 +819,15 @@
       <form onsubmit="saveInvestment(event)">
         <div class="modal-body">
           <input type="hidden" id="invId" />
-          <div class="form-group">
-            <label class="form-label" for="invName">Asset Name *</label>
-            <input type="text" id="invName" class="form-input" placeholder="e.g. Karjat Plot, 24K Gold (50g), Silver Bar" required />
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="invName">Asset Name *</label>
+              <input type="text" id="invName" class="form-input" placeholder="e.g. Karjat Plot, 24K Gold (50g)" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="invOwner">In Whose Name (Owner) *</label>
+              <select id="invOwner" class="form-select"></select>
+            </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
@@ -733,6 +846,10 @@
               <select id="invCatId" class="form-select"></select>
             </div>
           </div>
+          <div class="form-group" id="invFundedWrap">
+            <label class="form-label" for="invFundedFrom">Funded From (Where Purchase Money Came From)</label>
+            <select id="invFundedFrom" class="form-select"></select>
+          </div>
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="invInvested">Invested Amount (₹) *</label>
@@ -750,13 +867,119 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="invNote">Remark / Source Note (Optional)</label>
-              <input type="text" id="invNote" class="form-input" placeholder="Location, weight, funded from..." />
+              <input type="text" id="invNote" class="form-input" placeholder="Location, weight, document holder..." />
             </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="closeModal('invModal')">Cancel</button>
           <button type="submit" class="btn-primary">Save Asset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GIVE LOAN / ADVANCE -->
+  <div id="loanModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('loanModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🤝 Give Loan / Business Advance</h2>
+        <button type="button" onclick="closeModal('loanModal')" aria-label="Close">✕</button>
+      </div>
+      <form onsubmit="saveNewLoan(event)">
+        <div class="modal-body">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="lnGroup">Borrower Type *</label>
+              <select id="lnGroup" class="form-select" onchange="onLoanGroupChange(this.value, 'lnBorrowerName')">
+                <option value="Dad's Business">🏢 Dad's Business (Vish Contractors)</option>
+                <option value="Family Member">👨‍👩‍👧‍👦 Family Member</option>
+                <option value="Outside Person">🤝 Outside Person / Friend</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lnBorrowerName">Borrower Name *</label>
+              <input type="text" id="lnBorrowerName" class="form-input" value="Sanjay Vishwakarma (Business)" required />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="lnFundedFrom">Funded From (Money Source) *</label>
+              <select id="lnFundedFrom" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lnOwner">Given By / Family Owner *</label>
+              <select id="lnOwner" class="form-select"></select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="lnAmount">Loan Amount (₹) *</label>
+              <input type="number" id="lnAmount" class="form-input" min="1" step="any" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lnDate">Given Date *</label>
+              <input type="date" id="lnDate" class="form-input" required />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="lnDue">Expected Return Date</label>
+              <input type="date" id="lnDue" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lnNote">Purpose / Remark *</label>
+              <input type="text" id="lnNote" class="form-input" placeholder="Site cash need, medical, business..." required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('loanModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Record Loan Given</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD LOAN REPAYMENT (MUST GO INTO ACCOUNT / CASH / FD) -->
+  <div id="loanRepayModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('loanRepayModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>💵 Record Loan Return / Repayment</h2>
+        <button type="button" onclick="closeModal('loanRepayModal')" aria-label="Close">✕</button>
+      </div>
+      <form onsubmit="saveLoanRepayment(event)">
+        <div class="modal-body">
+          <input type="hidden" id="lrId" />
+          <div id="lrInfo" style="padding:10px 12px;border-radius:10px;background:var(--navy-tint);font-size:0.84rem;font-weight:700;color:var(--navy-deep);"></div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="lrAmount">Principal Returned (₹) *</label>
+              <input type="number" id="lrAmount" class="form-input" min="1" step="any" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lrInterest">Extra Interest Received (₹)</label>
+              <input type="number" id="lrInterest" class="form-input" min="0" step="any" value="0" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="lrToAcc">Deposit Returned Money Into *</label>
+              <select id="lrToAcc" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lrDate">Return Date *</label>
+              <input type="date" id="lrDate" class="form-input" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lrNote">Remark</label>
+            <input type="text" id="lrNote" class="form-input" placeholder="Returned via UPI / Cash..." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('loanRepayModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Confirm Return</button>
         </div>
       </form>
     </div>
@@ -807,15 +1030,22 @@
             <label class="form-label" for="setSheetsUrl">VishWealth Google Sheets Sync URL (/exec)</label>
             <input type="url" id="setSheetsUrl" class="form-input" />
           </div>
-          <div class="form-group">
-            <label class="form-label" for="setPortfolioUrl">Brother's US Portfolio Summary JSON URL</label>
-            <input type="url" id="setPortfolioUrl" class="form-input" />
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="setPortfolioUrl">Stock Portfolio Summary JSON URL</label>
+              <input type="url" id="setPortfolioUrl" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setPortfolioOwner">Stock Portfolio Holder</label>
+              <select id="setPortfolioOwner" class="form-select"></select>
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label" for="setLedgerUrl">VishLedger Sync URL (Dad's Profit Transfers)</label>
             <input type="url" id="setLedgerUrl" class="form-input" />
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;">
+            <button type="button" class="btn-secondary" onclick="openMemberModal()">👤 Family Members</button>
             <button type="button" class="btn-secondary" onclick="copyFinanceCodeGs()">📋 Copy Code.gs</button>
             <button type="button" class="btn-secondary" onclick="exportAllJson()">📦 Export JSON</button>
           </div>
@@ -828,15 +1058,16 @@
     </div>
   </div>
 
-  <!-- MODAL: 3-VERSION BACKUPS -->
+  <!-- MODAL: 3-VERSION BACKUPS (CLOUD SHEETS + DEVICE) -->
   <div id="backupModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('backupModal')">
     <div class="modal-box">
       <div class="modal-header">
         <h2>🛡️ 3-Version DB Backups</h2>
         <button type="button" onclick="closeModal('backupModal')" aria-label="Close">✕</button>
       </div>
-      <div class="modal-body" id="backupListBody" style="max-height:360px;overflow-y:auto;"></div>
+      <div class="modal-body" id="backupListBody" style="max-height:420px;overflow-y:auto;"></div>
       <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="fetchCloudBackups(true)">☁️ Refresh Cloud Backups</button>
         <button type="button" class="btn-secondary" onclick="closeModal('backupModal')">Close</button>
       </div>
     </div>
@@ -850,16 +1081,20 @@
     const DEFAULT_VISHLEDGER_URL = 'https://script.google.com/macros/s/AKfycbyaJ8GYSz9qPIpR4G_f0-h5ig6JfO4DdghQFkpuzGkgzaRd6pfd_fZbOvCUw8Y15Gx0/exec';
 
     const DEFAULT_CATEGORIES = [
-      { id: 'cat_investment', name: 'Investment Fund', icon: '📈', color: '#1D4ED8', desc: 'Stocks (Bhai), Land / Real Estate, Gold & Commodities', isCoreInvestment: true },
+      { id: 'cat_investment', name: 'Investment Fund', icon: '📈', color: '#1D4ED8', desc: 'Stocks, Land / Real Estate, Gold & Commodities', isCoreInvestment: true },
       { id: 'cat_emergency', name: 'Emergency Fund', icon: '🛡️', color: '#D97706', desc: 'Urgent medical & rainy-day safety reserve' },
       { id: 'cat_savings', name: 'Savings Fund', icon: '🏦', color: '#127B52', desc: 'Bank accounts, FDs & family goals' }
     ];
+    const DEFAULT_MEMBERS = ['Sanjay Vishwakarma', 'Rohit Vishwakarma', 'Family / Joint'];
 
     let state = {
       view: 'dashboard',
+      memberFilter: 'ALL',
       fdFilter: 'Active',
+      loanFilter: 'Active',
       txFilter: 'all',
       accKind: 'bank',
+      cloudBackups: null,
       db: {
         accounts: [],
         fds: [],
@@ -868,8 +1103,12 @@
         meta: {
           sheetsUrl: DEFAULT_SHEETS_URL,
           portfolioUrl: DEFAULT_PORTFOLIO_URL,
+          portfolioOwner: 'Family / Joint',
           vishLedgerUrl: DEFAULT_VISHLEDGER_URL,
           acceptedTransferIds: {},
+          members: DEFAULT_MEMBERS.slice(),
+          itemOwners: { accounts: {}, fds: {}, investments: {} },
+          loans: [],
           categories: DEFAULT_CATEGORIES.map(c => Object.assign({}, c)),
           itemCategories: { accounts: {}, fds: {}, investments: {} },
           allocations: [],
@@ -922,10 +1161,19 @@
       const r = (raw && typeof raw === 'object') ? raw : {};
       const m = (r.meta && typeof r.meta === 'object') ? r.meta : {};
       const ic = (m.itemCategories && typeof m.itemCategories === 'object') ? m.itemCategories : {};
+      const io = (m.itemOwners && typeof m.itemOwners === 'object') ? m.itemOwners : {};
       const accCats = (ic.accounts && typeof ic.accounts === 'object') ? Object.assign({}, ic.accounts) : {};
       const fdCats = (ic.fds && typeof ic.fds === 'object') ? Object.assign({}, ic.fds) : {};
       const invCats = (ic.investments && typeof ic.investments === 'object') ? Object.assign({}, ic.investments) : {};
+      const accOwners = (io.accounts && typeof io.accounts === 'object') ? Object.assign({}, io.accounts) : {};
+      const fdOwners = (io.fds && typeof io.fds === 'object') ? Object.assign({}, io.fds) : {};
+      const invOwners = (io.investments && typeof io.investments === 'object') ? Object.assign({}, io.investments) : {};
       const txEx = (m.txExtras && typeof m.txExtras === 'object') ? Object.assign({}, m.txExtras) : {};
+
+      const membersRaw = Array.isArray(m.members) && m.members.length > 0 ? m.members : DEFAULT_MEMBERS;
+      const members = Array.from(new Set(membersRaw.map(x => String(x || '').trim()).filter(Boolean)));
+      if (members.length === 0) members.push(...DEFAULT_MEMBERS);
+      const defaultOwner = members[0] || 'Family / Joint';
 
       const catsRaw = Array.isArray(m.categories) && m.categories.length > 0 ? m.categories : DEFAULT_CATEGORIES;
       const categories = catsRaw.map(c => ({
@@ -940,16 +1188,20 @@
       const accounts = Array.isArray(r.accounts) ? r.accounts.map(a => {
         const id = String(a.id || genId('acc'));
         const cid = String(a.categoryId || accCats[id] || '');
+        const owner = String(a.owner || accOwners[id] || defaultOwner);
         if (cid) accCats[id] = cid;
-        return { id, name: String(a.name || ''), kind: a.kind === 'cash' ? 'cash' : 'bank', balance: Number(a.balance) || 0, categoryId: cid, note: String(a.note || ''), updatedAt: String(a.updatedAt || todayISO()) };
+        accOwners[id] = owner;
+        return { id, name: String(a.name || ''), kind: a.kind === 'cash' ? 'cash' : 'bank', owner, balance: Number(a.balance) || 0, categoryId: cid, note: String(a.note || ''), updatedAt: String(a.updatedAt || todayISO()) };
       }) : [];
 
       const fds = Array.isArray(r.fds) ? r.fds.map(f => {
         const id = String(f.id || genId('fd'));
         const cid = String(f.categoryId || fdCats[id] || 'cat_savings');
+        const owner = String(f.owner || fdOwners[id] || defaultOwner);
         if (cid) fdCats[id] = cid;
+        fdOwners[id] = owner;
         return {
-          id, bank: String(f.bank || ''), purpose: String(f.purpose || ''),
+          id, bank: String(f.bank || ''), purpose: String(f.purpose || ''), owner,
           principal: Number(f.principal) || 0, withdrawn: Number(f.withdrawn) || 0, rate: Number(f.rate) || 0,
           startDate: String(f.startDate || todayISO()), maturityDate: String(f.maturityDate || ''),
           status: f.status === 'Closed' ? 'Closed' : 'Active', categoryId: cid, note: String(f.note || ''), createdAt: String(f.createdAt || todayISO())
@@ -959,11 +1211,33 @@
       const investments = Array.isArray(r.investments) ? r.investments.map(v => {
         const id = String(v.id || genId('inv'));
         const cid = String(v.categoryId || invCats[id] || 'cat_investment');
+        const owner = String(v.owner || invOwners[id] || defaultOwner);
         if (cid) invCats[id] = cid;
+        invOwners[id] = owner;
         return {
-          id, name: String(v.name || ''), category: String(v.category || 'Gold'), categoryId: cid,
+          id, name: String(v.name || ''), category: String(v.category || 'Gold'), owner, categoryId: cid,
           invested: Number(v.invested) || 0, currentValue: Number(v.currentValue) || 0,
           date: String(v.date || todayISO()), note: String(v.note || ''), updatedAt: String(v.updatedAt || todayISO())
+        };
+      }) : [];
+
+      const loans = Array.isArray(m.loans) ? m.loans.map(ln => {
+        const principal = Math.max(0, Number(ln && ln.principal) || 0);
+        const repaid = Math.max(0, Number(ln && ln.repaid) || 0);
+        return {
+          id: String((ln && ln.id) || genId('ln')),
+          borrowerGroup: String((ln && ln.borrowerGroup) || "Dad's Business"),
+          borrowerName: String((ln && ln.borrowerName) || 'Sanjay Vishwakarma'),
+          owner: String((ln && ln.owner) || defaultOwner),
+          fromLabel: String((ln && ln.fromLabel) || ''),
+          principal,
+          repaid,
+          interestEarned: Math.max(0, Number(ln && ln.interestEarned) || 0),
+          date: String((ln && ln.date) || todayISO()),
+          dueDate: String((ln && ln.dueDate) || ''),
+          status: (ln && (ln.status === 'Settled' || ln.status === 'Written Off')) ? ln.status : ((principal - repaid) <= 0.01 ? 'Settled' : 'Active'),
+          note: String((ln && ln.note) || ''),
+          createdAt: String((ln && ln.createdAt) || todayISO())
         };
       }) : [];
 
@@ -997,14 +1271,53 @@
         meta: {
           sheetsUrl: String(m.sheetsUrl || DEFAULT_SHEETS_URL).trim(),
           portfolioUrl: String(m.portfolioUrl || DEFAULT_PORTFOLIO_URL).trim(),
+          portfolioOwner: String(m.portfolioOwner || 'Family / Joint'),
           vishLedgerUrl: String(m.vishLedgerUrl || DEFAULT_VISHLEDGER_URL).trim(),
           acceptedTransferIds: (m.acceptedTransferIds && typeof m.acceptedTransferIds === 'object') ? Object.assign({}, m.acceptedTransferIds) : {},
+          members,
+          itemOwners: { accounts: accOwners, fds: fdOwners, investments: invOwners },
+          loans,
           categories,
           itemCategories: { accounts: accCats, fds: fdCats, investments: invCats },
           allocations,
           txExtras: txEx
         }
       };
+    }
+
+    function getMembers() {
+      const m = state.db.meta && Array.isArray(state.db.meta.members) ? state.db.meta.members : DEFAULT_MEMBERS;
+      return m.length > 0 ? m : DEFAULT_MEMBERS;
+    }
+
+    function ownerOptsHtml(selected) {
+      const ms = getMembers();
+      const sel = (selected && ms.includes(selected)) ? selected : ms[0];
+      return ms.map(name => `<option value="${escapeHTML(name)}" ${sel === name ? 'selected' : ''}>${escapeHTML(name)}</option>`).join('');
+    }
+
+    function matchesMember(ownerName) {
+      return state.memberFilter === 'ALL' || (ownerName || '') === state.memberFilter;
+    }
+
+    function getLoans() {
+      return (state.db.meta && Array.isArray(state.db.meta.loans)) ? state.db.meta.loans : [];
+    }
+
+    function renderMemberFilterBar() {
+      const ms = getMembers();
+      return `
+        <div class="member-bar">
+          <div class="member-pills">
+            <span style="font-size:0.74rem;font-weight:800;color:var(--text-muted);margin-right:2px;white-space:nowrap;">👤 Member:</span>
+            <button type="button" class="member-pill ${state.memberFilter === 'ALL' ? 'active' : ''}" onclick="state.memberFilter='ALL';render();">All Family</button>
+            ${ms.map(name => `
+              <button type="button" class="member-pill ${state.memberFilter === name ? 'active' : ''}" onclick="state.memberFilter=${escAttr(name)};render();">${escapeHTML(name)}</button>
+            `).join('')}
+          </div>
+          <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:0.73rem;" onclick="openMemberModal()">+ Members</button>
+        </div>
+      `;
     }
 
     function getCategories() {
@@ -1149,14 +1462,22 @@
     }
 
     function getSummary() {
-      const cashTotal = state.db.accounts.filter(a => a.kind === 'cash').reduce((s, a) => s + a.balance, 0);
-      const bankTotal = state.db.accounts.filter(a => a.kind === 'bank').reduce((s, a) => s + a.balance, 0);
-      const fdActive = state.db.fds.reduce((s, f) => s + Math.max(0, f.principal - f.withdrawn), 0);
-      const invInvested = state.db.investments.reduce((s, v) => s + v.invested, 0);
-      const invCurrent = state.db.investments.reduce((s, v) => s + v.currentValue, 0);
-      const usCurrent = state.ext.portfolio ? state.ext.portfolio.currentINR : 0;
-      const usInvested = state.ext.portfolio ? state.ext.portfolio.investedINR : 0;
-      const netWorth = cashTotal + bankTotal + fdActive + invCurrent + usCurrent;
+      const visAccs = state.db.accounts.filter(a => matchesMember(a.owner));
+      const visFds = state.db.fds.filter(f => matchesMember(f.owner));
+      const visInvs = state.db.investments.filter(v => matchesMember(v.owner));
+      const visLoans = getLoans().filter(ln => matchesMember(ln.owner));
+      const pfOwner = (state.db.meta && state.db.meta.portfolioOwner) || 'Family / Joint';
+      const showStocks = Boolean(state.ext.portfolio && matchesMember(pfOwner));
+
+      const cashTotal = visAccs.filter(a => a.kind === 'cash').reduce((s, a) => s + a.balance, 0);
+      const bankTotal = visAccs.filter(a => a.kind === 'bank').reduce((s, a) => s + a.balance, 0);
+      const fdActive = visFds.reduce((s, f) => s + Math.max(0, f.principal - f.withdrawn), 0);
+      const invInvested = visInvs.reduce((s, v) => s + v.invested, 0);
+      const invCurrent = visInvs.reduce((s, v) => s + v.currentValue, 0);
+      const usCurrent = showStocks ? state.ext.portfolio.currentINR : 0;
+      const usInvested = showStocks ? state.ext.portfolio.investedINR : 0;
+      const loansOut = visLoans.filter(ln => ln.status === 'Active').reduce((s, ln) => s + Math.max(0, ln.principal - ln.repaid), 0);
+      const netWorth = cashTotal + bankTotal + fdActive + invCurrent + usCurrent + loansOut;
       const accepted = (state.db.meta && state.db.meta.acceptedTransferIds) || {};
       const pendingTransfers = (state.ext.ledgerTransfers || []).filter(t => !accepted[t.id]);
 
@@ -1171,33 +1492,33 @@
 
       const coreInvCat = cats.find(c => c.isCoreInvestment) || cats[0];
       if (coreInvCat && usCurrent > 0) {
-        addToCat(coreInvCat.id, { icon: '📈', label: 'US Stocks (allinportfolio)', remark: 'Auto-synced live portfolio', amount: usCurrent });
+        addToCat(coreInvCat.id, { icon: '📈', label: `Stock Portfolio (${pfOwner})`, remark: 'Auto-synced live portfolio', amount: usCurrent });
       }
 
-      state.db.investments.forEach(v => {
+      visInvs.forEach(v => {
         const cid = v.categoryId || (coreInvCat ? coreInvCat.id : '');
         if (catBreakdown[cid]) {
-          addToCat(cid, { icon: '🪙', label: `${v.name} (${v.category})`, remark: v.note, amount: v.currentValue });
+          addToCat(cid, { icon: '🪙', label: `${v.name} (${v.category})`, remark: `${v.owner}${v.note ? ' • ' + v.note : ''}`, amount: v.currentValue });
         }
       });
 
-      state.db.accounts.forEach(a => {
+      visAccs.forEach(a => {
         const slices = getSourceAllocations('account', a.id);
         let carved = 0;
         slices.forEach(sl => {
           const take = Math.min(sl.amount, Math.max(0, a.balance - carved));
           if (take > 0 && catBreakdown[sl.categoryId]) {
             carved += take;
-            addToCat(sl.categoryId, { icon: a.kind === 'cash' ? '💵' : '🏦', label: `${a.name} (Portion)`, remark: sl.remark, amount: take });
+            addToCat(sl.categoryId, { icon: a.kind === 'cash' ? '💵' : '🏦', label: `${a.name} (Portion)`, remark: `${a.owner}${sl.remark ? ' • ' + sl.remark : ''}`, amount: take });
           }
         });
         const rem = Math.max(0, a.balance - carved);
         if (rem > 0 && a.categoryId && catBreakdown[a.categoryId]) {
-          addToCat(a.categoryId, { icon: a.kind === 'cash' ? '💵' : '🏦', label: a.name + (carved > 0 ? ' (Balance)' : ''), remark: a.note, amount: rem });
+          addToCat(a.categoryId, { icon: a.kind === 'cash' ? '💵' : '🏦', label: a.name + (carved > 0 ? ' (Balance)' : ''), remark: `${a.owner}${a.note ? ' • ' + a.note : ''}`, amount: rem });
         }
       });
 
-      state.db.fds.forEach(f => {
+      visFds.forEach(f => {
         const activeRem = Math.max(0, f.principal - f.withdrawn);
         if (activeRem <= 0) return;
         const slices = getSourceAllocations('fd', f.id);
@@ -1206,16 +1527,16 @@
           const take = Math.min(sl.amount, Math.max(0, activeRem - carved));
           if (take > 0 && catBreakdown[sl.categoryId]) {
             carved += take;
-            addToCat(sl.categoryId, { icon: '📜', label: `${f.bank} (Portion)`, remark: sl.remark || f.purpose, amount: take });
+            addToCat(sl.categoryId, { icon: '📜', label: `${f.bank} (Portion)`, remark: `${f.owner} • ${sl.remark || f.purpose}`, amount: take });
           }
         });
         const rem = Math.max(0, activeRem - carved);
         if (rem > 0 && f.categoryId && catBreakdown[f.categoryId]) {
-          addToCat(f.categoryId, { icon: '📜', label: `${f.bank} — ${f.purpose}`, remark: f.note, amount: rem });
+          addToCat(f.categoryId, { icon: '📜', label: `${f.bank} — ${f.purpose}`, remark: `${f.owner}${f.note ? ' • ' + f.note : ''}`, amount: rem });
         }
       });
 
-      return { cashTotal, bankTotal, fdActive, invInvested, invCurrent, usCurrent, usInvested, netWorth, pendingTransfers, catBreakdown };
+      return { cashTotal, bankTotal, fdActive, invInvested, invCurrent, usCurrent, usInvested, loansOut, netWorth, pendingTransfers, catBreakdown, pfOwner, showStocks };
     }
 
     function navigate(view) {
@@ -1233,6 +1554,7 @@
       else if (state.view === 'accounts') app.innerHTML = renderAccountsView();
       else if (state.view === 'fds') app.innerHTML = renderFdsView();
       else if (state.view === 'investments') app.innerHTML = renderInvestmentsView();
+      else if (state.view === 'loans') app.innerHTML = renderLoansView();
     }
 
     function renderDashboard() {
@@ -1244,22 +1566,25 @@
         { val: s.cashTotal, color: '#D97706' },
         { val: s.bankTotal, color: '#127B52' },
         { val: s.fdActive, color: '#0E7490' },
-        { val: s.invCurrent + s.usCurrent, color: '#3B82F6' }
+        { val: s.invCurrent + s.usCurrent, color: '#3B82F6' },
+        { val: s.loansOut, color: '#8B5CF6' }
       ].filter(x => x.val > 0);
 
       const allTxs = state.db.transactions.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
       const filteredTxs = allTxs.filter(tx => {
         if (state.txFilter === 'dad') return tx.kind === 'from_vishledger' || /dad/i.test(tx.fromLabel || '');
-        if (state.txFilter === 'moves') return tx.kind === 'transfer' || tx.kind === 'move' || tx.kind === 'fd_create';
-        if (state.txFilter === 'fdw') return tx.kind === 'fd_withdraw';
+        if (state.txFilter === 'moves') return ['transfer', 'move', 'fd_create', 'fd_withdraw', 'asset_buy'].includes(tx.kind);
+        if (state.txFilter === 'loans') return tx.kind === 'loan_given' || tx.kind === 'loan_repay' || tx.kind === 'loan_writeoff';
+        if (state.txFilter === 'expenses') return tx.kind === 'expense' || tx.kind === 'withdraw';
         return true;
       });
 
       return `
+        ${renderMemberFilterBar()}
         <section class="hero-card">
           <div class="hero-top">
             <div>
-              <div class="hero-lbl">Total Family Net Worth</div>
+              <div class="hero-lbl">${state.memberFilter === 'ALL' ? 'Total Family Net Worth' : `${escapeHTML(state.memberFilter)} — Net Holdings`}</div>
               <div class="hero-val">${formatINR(s.netWorth)}</div>
             </div>
             <div class="hero-actions">
@@ -1291,16 +1616,21 @@
               <div class="b-val">${formatINR(s.invCurrent)}</div>
             </div>
             <div class="bucket-tile" onclick="navigate('investments')">
-              <div class="b-lbl">📈 Bhai's Stock App</div>
-              <div class="b-val">${pf ? formatINR(pf.currentINR) : '—'}</div>
-              <div class="b-sub">${pf ? `${pf.gainPct >= 0 ? '+' : ''}${pf.gainPct.toFixed(1)}% (${formatINR(pf.gainINR)})` : 'Waiting /publicSummary.json'}</div>
+              <div class="b-lbl">📈 Stock Portfolio</div>
+              <div class="b-val">${s.showStocks ? formatINR(pf.currentINR) : (pf ? 'Filtered' : '—')}</div>
+              <div class="b-sub">${s.showStocks ? `${pf.gainPct >= 0 ? '+' : ''}${pf.gainPct.toFixed(1)}% (${formatINR(pf.gainINR)})` : escapeHTML(s.pfOwner)}</div>
+            </div>
+            <div class="bucket-tile" onclick="navigate('loans')">
+              <div class="b-lbl">🤝 Loans Receivable</div>
+              <div class="b-val">${formatINR(s.loansOut)}</div>
+              <div class="b-sub">Dad's Business / Family / Out</div>
             </div>
           </div>
         </section>
 
         ${s.pendingTransfers.length > 0 ? `
           <div class="transfer-banner">
-            <div style="font-size:0.88rem;font-weight:800;color:#7A530B;">🔔 Incoming From Dad's Excess Profit (VishLedger) (${s.pendingTransfers.length})</div>
+            <div style="font-size:0.88rem;font-weight:800;color:#7A530B;">🔔 Incoming From Dad's Business Profit (VishLedger) (${s.pendingTransfers.length})</div>
             ${s.pendingTransfers.map(t => `
               <div class="transfer-row">
                 <div>
@@ -1364,15 +1694,16 @@
         <!-- MONEY TRAIL & PROVENANCE -->
         <div class="section-header">
           <h2 class="section-title">Money Trail &amp; Transfers (${filteredTxs.length})</h2>
-          <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:0.78rem;" onclick="openTransferMoneyModal()">⇄ New Transfer</button>
+          <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:0.78rem;" onclick="openTransferMoneyModal()">⇄ New Movement</button>
         </div>
 
         <div class="pills-row">
           ${[
             { k: 'all', l: `All (${allTxs.length})` },
             { k: 'dad', l: `From Dad's Profit (${allTxs.filter(t => t.kind === 'from_vishledger' || /dad/i.test(t.fromLabel || '')).length})` },
-            { k: 'moves', l: `Moves & FDs (${allTxs.filter(t => t.kind === 'transfer' || t.kind === 'move' || t.kind === 'fd_create').length})` },
-            { k: 'fdw', l: `FD Withdrawals (${allTxs.filter(t => t.kind === 'fd_withdraw').length})` }
+            { k: 'moves', l: `Moves, FDs & Assets (${allTxs.filter(t => ['transfer', 'move', 'fd_create', 'fd_withdraw', 'asset_buy'].includes(t.kind)).length})` },
+            { k: 'loans', l: `Loans (${allTxs.filter(t => ['loan_given', 'loan_repay', 'loan_writeoff'].includes(t.kind)).length})` },
+            { k: 'expenses', l: `Expenses (${allTxs.filter(t => t.kind === 'expense' || t.kind === 'withdraw').length})` }
           ].map(p => `<button type="button" class="filter-pill ${state.txFilter === p.k ? 'active' : ''}" onclick="state.txFilter=${escAttr(p.k)};render();">${p.l}</button>`).join('')}
         </div>
 
@@ -1384,11 +1715,12 @@
             </div>
           ` : `
             <div class="tx-list">
-              ${filteredTxs.slice(0, 20).map(tx => {
+              ${filteredTxs.slice(0, 25).map(tx => {
                 const catObj = tx.categoryId ? getCategoryById(tx.categoryId) : null;
                 const trail = (tx.fromLabel || tx.toLabel)
                   ? `<div class="trail-pill">From: <strong>${escapeHTML(tx.fromLabel || '—')}</strong> &rarr; To: <strong>${escapeHTML(tx.toLabel || tx.mode || '—')}</strong></div>`
                   : '';
+                const isOut = ['expense', 'withdraw', 'loan_writeoff'].includes(tx.kind);
                 return `
                   <div class="tx-row">
                     <div>
@@ -1399,7 +1731,7 @@
                       ${trail}
                       <div style="font-size:0.74rem;color:var(--text-sub);margin-top:3px;">${escapeHTML(formatDate(tx.date))}${tx.note ? ' &bull; ' + escapeHTML(tx.note) : ''}</div>
                     </div>
-                    <strong class="${tx.kind === 'fd_withdraw' || tx.kind === 'withdraw' ? 'text-red' : 'text-green'}">${formatINR(tx.amount)}</strong>
+                    <strong class="${isOut ? 'text-red' : 'text-green'}">${isOut ? '−' : ''}${formatINR(tx.amount)}</strong>
                   </div>
                 `;
               }).join('')}
@@ -1410,8 +1742,8 @@
     }
 
     function renderAccountsView() {
-      const cashList = state.db.accounts.filter(a => a.kind === 'cash');
-      const bankList = state.db.accounts.filter(a => a.kind === 'bank');
+      const cashList = state.db.accounts.filter(a => a.kind === 'cash' && matchesMember(a.owner));
+      const bankList = state.db.accounts.filter(a => a.kind === 'bank' && matchesMember(a.owner));
       const renderAccCard = (a) => {
         const cat = getCategoryById(a.categoryId);
         const slices = getSourceAllocations('account', a.id);
@@ -1423,6 +1755,7 @@
               <div>
                 <div class="item-title">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)}</div>
                 <div class="item-sub" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
+                  <span class="badge blue">👤 ${escapeHTML(a.owner || 'Family / Joint')}</span>
                   ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : '<span class="badge">Unassigned</span>'}
                 </div>
               </div>
@@ -1442,7 +1775,7 @@
               </div>
             ` : ''}
             <div class="card-actions">
-              <button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.75rem;" onclick="openTransferMoneyModal(${escAttr('acc:' + a.id)})">⇄ Move / Add</button>
+              <button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.75rem;" onclick="openTransferMoneyModal(${escAttr('acc:' + a.id)})">⇄ Move / Spend / Loan</button>
               <button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('account', ${escAttr(a.id)})">🎯 Allocate</button>
               <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openAccountModal(${escAttr(a.id)})">Edit</button>
               <button type="button" class="btn-danger" onclick="deleteAccount(${escAttr(a.id)})">Delete</button>
@@ -1451,31 +1784,34 @@
         `;
       };
 
+      const totalShown = [...cashList, ...bankList];
       return `
+        ${renderMemberFilterBar()}
         <div class="section-header">
-          <h2 class="section-title">Cash &amp; Bank Accounts</h2>
+          <h2 class="section-title">Cash &amp; Bank Accounts (${totalShown.length})</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn-gold" style="padding:7px 12px;font-size:0.79rem;" onclick="openTransferMoneyModal()">⇄ Move Money</button>
             <button type="button" class="btn-primary" onclick="openAccountModal()">+ Add Cash / Bank</button>
           </div>
         </div>
-        ${state.db.accounts.length === 0 ? `
+        ${totalShown.length === 0 ? `
           <div class="card empty-state">
-            <h3>No Cash or Bank Accounts Yet</h3>
-            <p>Add your family cash wallets and bank accounts, write their purpose, and split portions into Categories.</p>
+            <h3>No Accounts Matching Filter</h3>
+            <p>Add your family cash wallets and bank accounts with owner name, purpose, and category allocations.</p>
             <button type="button" class="btn-primary" onclick="openAccountModal()">+ Add First Account</button>
           </div>
         ` : `
-          <div class="grid-cards">${[...cashList, ...bankList].map(renderAccCard).join('')}</div>
+          <div class="grid-cards">${totalShown.map(renderAccCard).join('')}</div>
         `}
       `;
     }
 
     function renderFdsView() {
-      const filtered = state.db.fds.filter(f => state.fdFilter === 'All' || f.status === state.fdFilter);
+      const filtered = state.db.fds.filter(f => (state.fdFilter === 'All' || f.status === state.fdFilter) && matchesMember(f.owner));
       return `
+        ${renderMemberFilterBar()}
         <div class="section-header">
-          <h2 class="section-title">Fixed Deposits &amp; Goals</h2>
+          <h2 class="section-title">Fixed Deposits &amp; Goals (${filtered.length})</h2>
           <button type="button" class="btn-primary" onclick="openFdModal()">+ Add FD / Reserve</button>
         </div>
         <div class="pills-row">
@@ -1486,7 +1822,7 @@
         ${filtered.length === 0 ? `
           <div class="card empty-state">
             <h3>No ${escapeHTML(state.fdFilter)} FDs</h3>
-            <p>Create an FD or assigned profit reserve and allocate its balance under Categories with a purpose.</p>
+            <p>Create an FD with holder name and funding source so every rupee is accounted for.</p>
             <button type="button" class="btn-primary" onclick="openFdModal()">+ Add FD</button>
           </div>
         ` : `
@@ -1506,6 +1842,7 @@
                     <span class="badge ${f.status === 'Active' ? 'green' : 'red'}">${escapeHTML(f.status)}</span>
                   </div>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="badge blue">👤 ${escapeHTML(f.owner || 'Family / Joint')}</span>
                     ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : ''}
                   </div>
                   <div>
@@ -1527,12 +1864,12 @@
                   ` : ''}
                   ${fdWithdrawals.length > 0 ? `
                     <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:0.73rem;">
-                      <strong>Withdrawals:</strong>
-                      ${fdWithdrawals.slice(0, 3).map(w => `<div>• ${escapeHTML(formatDate(w.date))}: <strong class="text-red">${formatINR(w.amount)}</strong> (${escapeHTML(w.note || w.purpose)})</div>`).join('')}
+                      <strong>Withdrawals / Breaks:</strong>
+                      ${fdWithdrawals.slice(0, 3).map(w => `<div>• ${escapeHTML(formatDate(w.date))}: <strong class="text-red">${formatINR(w.amount)}</strong> &rarr; ${escapeHTML(w.toLabel || w.note)}</div>`).join('')}
                     </div>
                   ` : ''}
                   <div class="card-actions">
-                    ${rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openFdWithdrawModal(${escAttr(f.id)})">− Partial Withdraw</button>` : ''}
+                    ${rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openFdWithdrawModal(${escAttr(f.id)})">− Break / Withdraw</button>` : ''}
                     ${rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯 Allocate</button>` : ''}
                     <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openFdModal(${escAttr(f.id)})">Edit</button>
                     <button type="button" class="btn-danger" onclick="deleteFd(${escAttr(f.id)})">Delete</button>
@@ -1548,10 +1885,12 @@
     function renderInvestmentsView() {
       const s = getSummary();
       const pf = state.ext.portfolio;
+      const visInvs = state.db.investments.filter(v => matchesMember(v.owner));
       const totalInvFundValue = s.invCurrent + s.usCurrent;
       const totalInvFundCost = s.invInvested + s.usInvested;
       const totalInvGain = totalInvFundValue - totalInvFundCost;
       return `
+        ${renderMemberFilterBar()}
         <div class="section-header">
           <h2 class="section-title">Investment Fund (All Investments)</h2>
           <button type="button" class="btn-primary" onclick="openInvModal()">+ Add Land / Commodity</button>
@@ -1573,35 +1912,35 @@
         <div class="card item-card" style="margin-bottom:18px;border-color:var(--gold-border);background:linear-gradient(135deg,#FFFFFF 0%,#FEF9EC 100%);">
           <div class="item-head">
             <div>
-              <div class="item-title">📈 Stock Portfolio (Pulled From Bhai's Website)</div>
-              <div class="item-sub">Live summary from <code>allinportfolio.netlify.app</code> Firebase feed</div>
+              <div class="item-title">📈 Stock Portfolio <span class="badge blue" style="margin-left:4px;">👤 ${escapeHTML(s.pfOwner)}</span></div>
+              <div class="item-sub">Auto-synced summary from <code>allinportfolio.netlify.app</code> Firebase feed</div>
             </div>
             <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="syncAllData(true)">🔄 Refresh</button>
           </div>
-          ${pf ? `
+          ${s.showStocks ? `
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
               <div><div class="item-sub">Current Value</div><div class="item-bal">${formatINR(pf.currentINR)}</div></div>
               <div><div class="item-sub">Invested</div><div style="font-size:1.05rem;font-weight:800;">${formatINR(pf.investedINR)}</div></div>
               <div><div class="item-sub">Total Gain</div><div class="${pf.gainINR >= 0 ? 'text-green' : 'text-red'}" style="font-size:1.05rem;font-weight:800;">${formatINR(pf.gainINR)} (${pf.gainPct >= 0 ? '+' : ''}${pf.gainPct.toFixed(1)}%)</div></div>
             </div>
             <div class="item-sub">USD/INR: ₹${pf.usdInrRate || '—'} &bull; Holdings: ${pf.holdingsCount || '—'}${pf.updatedAt ? ` &bull; Updated: ${escapeHTML(pf.updatedAt.slice(0, 16).replace('T', ' '))}` : ''}</div>
-          ` : `
-            <div class="item-sub">Waiting for Bhai's <code>/publicSummary.json</code> in Firebase (or update its URL in ⚙️ Settings).</div>
-          `}
+          ` : (pf ? `<div class="item-sub">Held under <strong>${escapeHTML(s.pfOwner)}</strong> (switch Member Filter to view).</div>` : `
+            <div class="item-sub">Needs public read access on <code>/publicSummary.json</code> in the portfolio Firebase DB (or update URL in ⚙️ Settings).</div>
+          `)}
         </div>
 
         <div class="section-header" style="margin-bottom:10px;">
-          <h3 class="section-title" style="font-size:0.98rem;">Real Estate / Land, Commodities &amp; Other (${state.db.investments.length})</h3>
+          <h3 class="section-title" style="font-size:0.98rem;">Real Estate / Land, Commodities &amp; Other (${visInvs.length})</h3>
         </div>
-        ${state.db.investments.length === 0 ? `
+        ${visInvs.length === 0 ? `
           <div class="card empty-state">
-            <h3>No Manual Investments Yet</h3>
-            <p>Add Land / Real Estate, Gold, Silver, Commodities, or Mutual Funds with their Invested &amp; Current Value.</p>
+            <h3>No Manual Assets Matching Filter</h3>
+            <p>Add Land / Property, Gold, Silver, Commodities, or Mutual Funds with holder name and funding source.</p>
             <button type="button" class="btn-primary" onclick="openInvModal()">+ Add Land / Gold / Commodity</button>
           </div>
         ` : `
           <div class="grid-cards">
-            ${state.db.investments.map(v => {
+            ${visInvs.map(v => {
               const diff = v.currentValue - v.invested;
               const cat = getCategoryById(v.categoryId);
               const ico = /land|real estate/i.test(v.category) ? '🏡' : '🪙';
@@ -1614,7 +1953,10 @@
                     </div>
                     <span class="badge ${diff >= 0 ? 'green' : 'red'}">${diff >= 0 ? '+' : ''}${formatINR(diff)}</span>
                   </div>
-                  ${cat ? `<div><span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span></div>` : ''}
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="badge blue">👤 ${escapeHTML(v.owner || 'Family / Joint')}</span>
+                    ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : ''}
+                  </div>
                   <div>
                     <div class="item-bal">${formatINR(v.currentValue)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">current</span></div>
                     <div class="item-sub">Invested: <strong>${formatINR(v.invested)}</strong></div>
@@ -1629,6 +1971,110 @@
             }).join('')}
           </div>
         `}
+      `;
+    }
+
+    function renderLoansView() {
+      const allLoans = getLoans().filter(ln => matchesMember(ln.owner));
+      const filtered = allLoans.filter(ln => state.loanFilter === 'All' || ln.status === state.loanFilter);
+      const activeTotal = allLoans.filter(ln => ln.status === 'Active').reduce((s, ln) => s + Math.max(0, ln.principal - ln.repaid), 0);
+      const repaidTotal = allLoans.reduce((s, ln) => s + ln.repaid + ln.interestEarned, 0);
+      const expenses = state.db.transactions.filter(tx => tx.kind === 'expense' || tx.kind === 'withdraw');
+      const expTotal = expenses.reduce((s, tx) => s + tx.amount, 0);
+
+      return `
+        ${renderMemberFilterBar()}
+        <div class="section-header">
+          <h2 class="section-title">Loans Given &amp; Direct Expenses</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-gold" style="padding:7px 12px;font-size:0.79rem;" onclick="openTransferMoneyModal(null, 'ext:expense')">🧾 Log Direct Expense</button>
+            <button type="button" class="btn-primary" onclick="openLoanModal()">+ Give Loan / Advance</button>
+          </div>
+        </div>
+
+        <div class="grid-cards" style="margin-bottom:16px;">
+          <div class="card item-card">
+            <div class="item-sub">Active Loans Receivable</div>
+            <div class="item-bal" style="color:#6D28D9;">${formatINR(activeTotal)}</div>
+            <div class="item-sub">Pending back from Dad's Business, Family &amp; Outside</div>
+          </div>
+          <div class="card item-card">
+            <div class="item-sub">Returned / Repaid So Far</div>
+            <div class="item-bal">${formatINR(repaidTotal)}</div>
+            <div class="item-sub">Principal + Interest returned into Accounts</div>
+          </div>
+          <div class="card item-card">
+            <div class="item-sub">Direct Expenses Logged</div>
+            <div class="item-bal text-red">${formatINR(expTotal)}</div>
+            <div class="item-sub">${expenses.length} expense transaction${expenses.length === 1 ? '' : 's'}</div>
+          </div>
+        </div>
+
+        <div class="pills-row">
+          ${['Active', 'Settled', 'Written Off', 'All'].map(st => `
+            <button type="button" class="filter-pill ${state.loanFilter === st ? 'active' : ''}" onclick="state.loanFilter=${escAttr(st)};render();">${st}</button>
+          `).join('')}
+        </div>
+
+        ${filtered.length === 0 ? `
+          <div class="card empty-state" style="margin-bottom:20px;">
+            <h3>No ${escapeHTML(state.loanFilter)} Loans</h3>
+            <p>Track money lent to Dad's business, family members, or outside people — and see exact repayments when money returns to Cash/Bank.</p>
+            <button type="button" class="btn-primary" onclick="openLoanModal()">+ Give First Loan</button>
+          </div>
+        ` : `
+          <div class="grid-cards" style="margin-bottom:22px;">
+            ${filtered.map(ln => {
+              const rem = Math.max(0, ln.principal - ln.repaid);
+              const badgeCls = ln.status === 'Active' ? 'purple' : (ln.status === 'Settled' ? 'green' : 'red');
+              return `
+                <div class="card item-card">
+                  <div class="item-head">
+                    <div>
+                      <div class="item-title">🤝 ${escapeHTML(ln.borrowerName)}</div>
+                      <div class="item-sub">${escapeHTML(ln.borrowerGroup)} &bull; ${escapeHTML(formatDate(ln.date))}${ln.dueDate ? ` &bull; Due ${escapeHTML(formatDate(ln.dueDate))}` : ''}</div>
+                    </div>
+                    <span class="badge ${badgeCls}">${escapeHTML(ln.status)}</span>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="badge blue">👤 Given by ${escapeHTML(ln.owner)}</span>
+                    ${ln.fromLabel ? `<span class="badge">From: ${escapeHTML(ln.fromLabel)}</span>` : ''}
+                  </div>
+                  <div>
+                    <div class="item-bal" style="color:${ln.status === 'Active' ? '#6D28D9' : 'var(--green)'};">${formatINR(rem)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">remaining</span></div>
+                    <div class="item-sub">Original: <strong>${formatINR(ln.principal)}</strong> &bull; Returned: <strong>${formatINR(ln.repaid)}</strong>${ln.interestEarned > 0 ? ` (+${formatINR(ln.interestEarned)} int)` : ''}</div>
+                  </div>
+                  ${ln.note ? `<div class="remark-box">${escapeHTML(ln.note)}</div>` : ''}
+                  <div class="card-actions">
+                    ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openLoanRepayModal(${escAttr(ln.id)})">💵 Record Return</button>` : ''}
+                    ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="writeOffLoan(${escAttr(ln.id)})">Write Off</button>` : ''}
+                    <button type="button" class="btn-danger" onclick="deleteLoan(${escAttr(ln.id)})">Delete</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+
+        <div class="section-header" style="margin-bottom:10px;">
+          <h3 class="section-title" style="font-size:0.98rem;">Recent Direct Expenses (${expenses.length})</h3>
+        </div>
+        <div class="card">
+          ${expenses.length === 0 ? `<div class="empty-state"><p style="margin:0;">No direct expenses recorded yet.</p></div>` : `
+            <div class="tx-list">
+              ${expenses.slice(0, 15).map(tx => `
+                <div class="tx-row">
+                  <div>
+                    <div style="font-size:0.86rem;font-weight:700;color:var(--navy-deep);">${escapeHTML(tx.purpose || tx.note || 'Direct Expense')}</div>
+                    <div class="trail-pill">From: <strong>${escapeHTML(tx.fromLabel || '—')}</strong> &rarr; To: <strong>${escapeHTML(tx.toLabel || 'Direct Expense')}</strong></div>
+                    <div style="font-size:0.74rem;color:var(--text-sub);margin-top:3px;">${escapeHTML(formatDate(tx.date))}${tx.note ? ' &bull; ' + escapeHTML(tx.note) : ''}</div>
+                  </div>
+                  <strong class="text-red">−${formatINR(tx.amount)}</strong>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
       `;
     }
 
@@ -1763,6 +2209,154 @@
       render();
     }
 
+    /* ---------------- SHARED FUNDING SOURCE & LOAN HELPERS ---------------- */
+    function buildFundingOptions(opts = {}) {
+      const { allowOpening = false, openingLabel = 'Pre-existing / Opening Balance', allowProfit = false, allowIncome = false, allowLoans = false } = opts;
+      const list = [];
+      if (allowOpening) list.push(`<option value="opening">📌 ${escapeHTML(openingLabel)}</option>`);
+      if (allowProfit) list.push(`<option value="ext:dad_profit">💼 Dad's Business Profit (VishLedger)</option>`);
+      if (allowIncome) list.push(`<option value="ext:other_income">➕ External Income / Gift / Interest</option>`);
+      state.db.accounts.forEach(a => {
+        list.push(`<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)} • ${formatINR(a.balance)})</option>`);
+      });
+      state.db.fds.filter(f => f.status === 'Active' && (f.principal - f.withdrawn) > 0).forEach(f => {
+        list.push(`<option value="fd:${escapeHTML(f.id)}">📜 ${escapeHTML(f.bank)} — ${escapeHTML(f.purpose)} (${formatINR(f.principal - f.withdrawn)})</option>`);
+      });
+      if (allowLoans) {
+        getLoans().filter(ln => ln.status === 'Active' && (ln.principal - ln.repaid) > 0).forEach(ln => {
+          list.push(`<option value="loan:${escapeHTML(ln.id)}">🤝 Loan Return: ${escapeHTML(ln.borrowerName)} (${formatINR(ln.principal - ln.repaid)} due)</option>`);
+        });
+      }
+      return list.join('');
+    }
+
+    function deductFundingSource(fromVal, amt, defaultLabel = 'Opening Balance') {
+      if (!fromVal || fromVal === 'opening') {
+        return { ok: true, fromLabel: defaultLabel, kind: 'opening', ownerHint: getMembers()[0] };
+      }
+      if (fromVal === 'ext:dad_profit') {
+        return { ok: true, fromLabel: "Dad's Business Profit (VishLedger)", kind: 'from_vishledger', ownerHint: getMembers()[0] };
+      }
+      if (fromVal === 'ext:other_income') {
+        return { ok: true, fromLabel: 'External Income / Gift', kind: 'inflow', ownerHint: getMembers()[0] };
+      }
+      if (fromVal.startsWith('acc:')) {
+        const src = state.db.accounts.find(a => a.id === fromVal.slice(4));
+        if (!src) { showToast('Source account not found.'); return { ok: false }; }
+        if (amt > src.balance + 0.01) { showToast(`Insufficient balance in ${src.name} (${formatINR(src.balance)}).`); return { ok: false }; }
+        src.balance -= amt;
+        src.updatedAt = todayISO();
+        return { ok: true, fromLabel: src.name, kind: 'transfer', ownerHint: src.owner };
+      }
+      if (fromVal.startsWith('fd:')) {
+        const f = state.db.fds.find(x => x.id === fromVal.slice(3));
+        if (!f) { showToast('Source FD not found.'); return { ok: false }; }
+        const rem = Math.max(0, f.principal - f.withdrawn);
+        if (amt > rem + 0.01) { showToast(`FD only has ${formatINR(rem)} remaining.`); return { ok: false }; }
+        f.withdrawn += amt;
+        if (f.principal - f.withdrawn <= 0.005) { f.withdrawn = f.principal; f.status = 'Closed'; }
+        return { ok: true, fromLabel: `${f.bank} (${f.purpose})`, kind: 'fd_withdraw', targetFdId: f.id, ownerHint: f.owner };
+      }
+      if (fromVal.startsWith('loan:')) {
+        const ln = getLoans().find(x => x.id === fromVal.slice(5));
+        if (!ln) { showToast('Loan not found.'); return { ok: false }; }
+        const rem = Math.max(0, ln.principal - ln.repaid);
+        if (amt > rem + 0.01) { showToast(`Loan only has ${formatINR(rem)} pending.`); return { ok: false }; }
+        ln.repaid += amt;
+        if (ln.principal - ln.repaid <= 0.005) { ln.repaid = ln.principal; ln.status = 'Settled'; }
+        return { ok: true, fromLabel: `Loan Return — ${ln.borrowerName}`, kind: 'loan_repay', targetLoanId: ln.id, ownerHint: ln.owner };
+      }
+      return { ok: false };
+    }
+
+    function onLoanGroupChange(group, inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      if (group === "Dad's Business") el.value = 'Sanjay Vishwakarma (Business)';
+      else if (el.value === 'Sanjay Vishwakarma (Business)') el.value = '';
+    }
+
+    function createLoanRecord({ borrowerGroup, borrowerName, owner, fromLabel, principal, date, dueDate, note }) {
+      if (!Array.isArray(state.db.meta.loans)) state.db.meta.loans = [];
+      const loan = {
+        id: genId('ln'),
+        borrowerGroup: borrowerGroup || "Dad's Business",
+        borrowerName: borrowerName || 'Sanjay Vishwakarma (Business)',
+        owner: owner || getMembers()[0],
+        fromLabel: fromLabel || '',
+        principal,
+        repaid: 0,
+        interestEarned: 0,
+        date: date || todayISO(),
+        dueDate: dueDate || '',
+        status: 'Active',
+        note: note || '',
+        createdAt: todayISO()
+      };
+      state.db.meta.loans.unshift(loan);
+      return loan;
+    }
+
+    /* ---------------- FAMILY MEMBERS CRUD ---------------- */
+    function openMemberModal() {
+      renderMemberModalList();
+      document.getElementById('newMemberName').value = '';
+      openModal('memberModal');
+    }
+
+    function renderMemberModalList() {
+      const ms = getMembers();
+      document.getElementById('memberList').innerHTML = ms.map(name => `
+        <div class="transfer-row" style="padding:8px 10px;">
+          <strong style="font-size:0.86rem;color:var(--navy-deep);">👤 ${escapeHTML(name)}</strong>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-secondary" style="padding:4px 9px;font-size:0.72rem;" onclick="renameFamilyMember(${escAttr(name)})">Rename</button>
+            ${ms.length > 1 ? `<button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.72rem;" onclick="removeFamilyMember(${escAttr(name)})">Remove</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addFamilyMember(e) {
+      e.preventDefault();
+      const name = document.getElementById('newMemberName').value.trim();
+      if (!name) return;
+      const ms = getMembers().slice();
+      if (!ms.includes(name)) ms.push(name);
+      state.db.meta.members = ms;
+      document.getElementById('newMemberName').value = '';
+      saveDB();
+      renderMemberModalList();
+      render();
+      showToast(`Added ${name}.`);
+    }
+
+    function renameFamilyMember(oldName) {
+      const next = (window.prompt(`Rename "${oldName}" to:`, oldName) || '').trim();
+      if (!next || next === oldName) return;
+      state.db.meta.members = getMembers().map(m => m === oldName ? next : m);
+      state.db.accounts.forEach(a => { if (a.owner === oldName) { a.owner = next; state.db.meta.itemOwners.accounts[a.id] = next; } });
+      state.db.fds.forEach(f => { if (f.owner === oldName) { f.owner = next; state.db.meta.itemOwners.fds[f.id] = next; } });
+      state.db.investments.forEach(v => { if (v.owner === oldName) { v.owner = next; state.db.meta.itemOwners.investments[v.id] = next; } });
+      getLoans().forEach(ln => { if (ln.owner === oldName) ln.owner = next; });
+      if (state.db.meta.portfolioOwner === oldName) state.db.meta.portfolioOwner = next;
+      if (state.memberFilter === oldName) state.memberFilter = next;
+      saveDB();
+      renderMemberModalList();
+      render();
+      showToast(`Renamed to ${next}.`);
+    }
+
+    function removeFamilyMember(name) {
+      const ms = getMembers();
+      if (ms.length <= 1) return;
+      state.db.meta.members = ms.filter(m => m !== name);
+      if (state.memberFilter === name) state.memberFilter = 'ALL';
+      saveDB();
+      renderMemberModalList();
+      render();
+    }
+
     /* ---------------- ACCOUNTS CRUD ---------------- */
     function setAccKind(kind) {
       state.accKind = kind === 'cash' ? 'cash' : 'bank';
@@ -1772,6 +2366,8 @@
 
     function openAccountModal(id = null) {
       const catSel = document.getElementById('accCatId');
+      const ownSel = document.getElementById('accOwner');
+      const fundWrap = document.getElementById('accFundedWrap');
       if (id) {
         const a = state.db.accounts.find(x => x.id === id);
         if (!a) return;
@@ -1779,16 +2375,21 @@
         document.getElementById('accId').value = a.id;
         setAccKind(a.kind);
         document.getElementById('accName').value = a.name;
+        ownSel.innerHTML = ownerOptsHtml(a.owner);
         document.getElementById('accBalance').value = a.balance;
         catSel.innerHTML = catOptsHtml(a.categoryId || '', true);
+        fundWrap.style.display = 'none';
         document.getElementById('accNote').value = a.note;
       } else {
         document.getElementById('accModalTitle').textContent = 'Add Cash / Bank Account';
         document.getElementById('accId').value = '';
         setAccKind('bank');
         document.getElementById('accName').value = '';
+        ownSel.innerHTML = ownerOptsHtml(state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]);
         document.getElementById('accBalance').value = '';
         catSel.innerHTML = catOptsHtml('cat_savings', true);
+        fundWrap.style.display = 'flex';
+        document.getElementById('accFundedFrom').innerHTML = buildFundingOptions({ allowOpening: true, openingLabel: 'Pre-existing / Opening Balance', allowIncome: true });
         document.getElementById('accNote').value = '';
       }
       openModal('accountModal');
@@ -1798,21 +2399,42 @@
       e.preventDefault();
       const id = document.getElementById('accId').value;
       const cid = document.getElementById('accCatId').value;
+      const owner = document.getElementById('accOwner').value || getMembers()[0];
+      const bal = parseFloat(document.getElementById('accBalance').value) || 0;
+      let ded = null;
+      if (!id && bal > 0) {
+        const fromVal = document.getElementById('accFundedFrom').value || 'opening';
+        ded = deductFundingSource(fromVal, bal, 'Opening Balance');
+        if (!ded.ok) return;
+      }
       const payload = {
         id: id || genId('acc'),
         name: document.getElementById('accName').value.trim(),
         kind: state.accKind,
-        balance: parseFloat(document.getElementById('accBalance').value) || 0,
+        owner,
+        balance: bal,
         categoryId: cid,
         note: document.getElementById('accNote').value.trim(),
         updatedAt: todayISO()
       };
       state.db.meta.itemCategories.accounts[payload.id] = cid;
+      state.db.meta.itemOwners.accounts[payload.id] = owner;
       if (id) {
         const i = state.db.accounts.findIndex(x => x.id === id);
         if (i >= 0) state.db.accounts[i] = payload;
       } else {
         state.db.accounts.unshift(payload);
+        if (bal > 0 && ded) {
+          logTx({
+            id: genId('tx'), date: todayISO(),
+            kind: ded.kind === 'opening' ? 'move' : ded.kind,
+            targetId: payload.id, targetType: 'account',
+            fromLabel: ded.fromLabel, toLabel: payload.name,
+            categoryId: cid, amount: bal, mode: payload.name,
+            purpose: ded.kind === 'opening' ? `Initial balance (${owner})` : `Funded ${payload.name}`,
+            note: payload.note || owner, extRef: '', createdAt: todayISO()
+          });
+        }
       }
       saveDB();
       closeModal('accountModal');
@@ -1828,35 +2450,38 @@
       showToast('Account deleted.');
     }
 
-    /* ---------------- UNIVERSAL MONEY TRANSFER & PROVENANCE ---------------- */
-    function openTransferMoneyModal(preFrom = null) {
-      const fromOpts = [
-        `<option value="ext:dad_profit">💼 Dad's Excess Profit (VishLedger)</option>`,
-        `<option value="ext:other_income">➕ External / Family Inflow</option>`,
-        ...state.db.accounts.map(a => `<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${formatINR(a.balance)})</option>`),
-        ...state.db.fds.filter(f => f.status === 'Active' && (f.principal - f.withdrawn) > 0).map(f => `<option value="fd:${escapeHTML(f.id)}">📜 ${escapeHTML(f.bank)} — ${escapeHTML(f.purpose)} (${formatINR(f.principal - f.withdrawn)})</option>`)
-      ];
-      const toOpts = [
-        ...state.db.accounts.map(a => `<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)}</option>`),
-        `<option value="new_fd">📜 Create New FD / Assigned Reserve</option>`,
-        ...state.db.investments.map(v => `<option value="inv:${escapeHTML(v.id)}">🪙 ${escapeHTML(v.name)} (${escapeHTML(v.category)})</option>`),
-        `<option value="ext:spend">📤 External Spend / Outflow</option>`
-      ];
+    /* ---------------- UNIVERSAL MONEY MOVEMENT / SPEND / LOAN ---------------- */
+    function openTransferMoneyModal(preFrom = null, preTo = null) {
       const fromEl = document.getElementById('tmFrom');
       const toEl = document.getElementById('tmTo');
-      fromEl.innerHTML = fromOpts.join('');
+      fromEl.innerHTML = buildFundingOptions({ allowOpening: false, allowProfit: true, allowIncome: true, allowLoans: true });
+      const toOpts = [
+        ...state.db.accounts.map(a => `<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`),
+        `<option value="new_fd">📜 Create New FD / Assigned Reserve</option>`,
+        ...state.db.investments.map(v => `<option value="inv:${escapeHTML(v.id)}">🪙 ${escapeHTML(v.name)} (${escapeHTML(v.category)})</option>`),
+        `<option value="loan:give">🤝 Give Loan / Advance (Dad's Business / Family / Outside)</option>`,
+        `<option value="ext:expense">🧾 Direct Family Expense / Spending</option>`
+      ];
       toEl.innerHTML = toOpts.join('');
       if (preFrom) fromEl.value = preFrom;
+      if (preTo) toEl.value = preTo;
       document.getElementById('tmAmount').value = '';
       document.getElementById('tmDate').value = todayISO();
       document.getElementById('tmCatId').innerHTML = catOptsHtml('', true);
+      document.getElementById('tmLoanOwner').innerHTML = ownerOptsHtml(state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]);
+      document.getElementById('tmLoanGroup').value = "Dad's Business";
+      document.getElementById('tmLoanName').value = 'Sanjay Vishwakarma (Business)';
+      document.getElementById('tmLoanDue').value = '';
       document.getElementById('tmRemark').value = '';
+      onTmToChange(toEl.value);
       openModal('transferMoneyModal');
     }
 
     function onTmToChange(val) {
       const catEl = document.getElementById('tmCatId');
+      const loanBox = document.getElementById('tmLoanBox');
       if (val && val.startsWith('inv:')) catEl.value = 'cat_investment';
+      loanBox.style.display = (val === 'loan:give') ? 'flex' : 'none';
     }
 
     function logTx(txObj) {
@@ -1877,35 +2502,19 @@
       if (!(amt > 0)) return;
       if (fromVal === toVal) { showToast('Source and destination must be different.'); return; }
 
-      let fromLabel = "Dad's Excess Profit";
-      if (fromVal === 'ext:other_income') fromLabel = 'External Inflow';
-      else if (fromVal.startsWith('acc:')) {
-        const srcAcc = state.db.accounts.find(a => a.id === fromVal.slice(4));
-        if (!srcAcc) return;
-        srcAcc.balance -= amt;
-        srcAcc.updatedAt = todayISO();
-        fromLabel = srcAcc.name;
-      } else if (fromVal.startsWith('fd:')) {
-        const srcFd = state.db.fds.find(f => f.id === fromVal.slice(3));
-        if (!srcFd) return;
-        const rem = Math.max(0, srcFd.principal - srcFd.withdrawn);
-        if (amt > rem + 0.01) { showToast(`FD only has ${formatINR(rem)} remaining.`); return; }
-        srcFd.withdrawn += amt;
-        if (srcFd.principal - srcFd.withdrawn <= 0.005) { srcFd.withdrawn = srcFd.principal; srcFd.status = 'Closed'; }
-        fromLabel = `${srcFd.bank} (${srcFd.purpose})`;
-      }
-
       if (toVal === 'new_fd') {
-        if (fromVal.startsWith('acc:') || fromVal.startsWith('fd:')) saveDB();
         closeModal('transferMoneyModal');
-        openFdModal(null, { amount: amt, date: dt, purpose: remark, categoryId: catId || 'cat_savings', fromLabel });
+        openFdModal(null, { amount: amt, date: dt, purpose: remark, categoryId: catId || 'cat_savings', fundedFrom: fromVal });
         return;
       }
 
-      let toLabel = 'External Spend';
+      const ded = deductFundingSource(fromVal, amt);
+      if (!ded.ok) return;
+
+      let toLabel = 'Direct Expense';
       let targetId = '';
-      let targetType = 'external';
-      let kind = fromVal.startsWith('fd:') ? 'fd_withdraw' : (fromVal === 'ext:dad_profit' ? 'from_vishledger' : 'transfer');
+      let targetType = 'expense';
+      let kind = ded.kind;
 
       if (toVal.startsWith('acc:')) {
         const dstAcc = state.db.accounts.find(a => a.id === toVal.slice(4));
@@ -1915,6 +2524,7 @@
         toLabel = dstAcc.name;
         targetId = dstAcc.id;
         targetType = 'account';
+        if (ded.kind === 'inflow') kind = 'move';
       } else if (toVal.startsWith('inv:')) {
         const dstInv = state.db.investments.find(v => v.id === toVal.slice(4));
         if (!dstInv) return;
@@ -1924,21 +2534,33 @@
         toLabel = dstInv.name;
         targetId = dstInv.id;
         targetType = 'investment';
+        kind = 'asset_buy';
+      } else if (toVal === 'loan:give') {
+        const borrowerGroup = document.getElementById('tmLoanGroup').value;
+        const borrowerName = document.getElementById('tmLoanName').value.trim() || borrowerGroup;
+        const owner = document.getElementById('tmLoanOwner').value || ded.ownerHint || getMembers()[0];
+        const dueDate = document.getElementById('tmLoanDue').value || '';
+        const ln = createLoanRecord({ borrowerGroup, borrowerName, owner, fromLabel: ded.fromLabel, principal: amt, date: dt, dueDate, note: remark });
+        toLabel = `Loan: ${ln.borrowerName}`;
+        targetId = ln.id;
+        targetType = 'loan';
+        kind = 'loan_given';
       } else {
-        kind = fromVal.startsWith('fd:') ? 'fd_withdraw' : 'withdraw';
+        toLabel = `Direct Expense (${remark})`;
+        kind = 'expense';
       }
 
       logTx({
         id: genId('tx'),
         date: dt,
         kind,
-        targetId: fromVal.startsWith('fd:') ? fromVal.slice(3) : targetId,
+        targetId: ded.targetFdId || ded.targetLoanId || targetId,
         targetType,
-        fromLabel,
+        fromLabel: ded.fromLabel,
         toLabel,
         categoryId: catId,
         amount: amt,
-        mode: `${fromLabel} → ${toLabel}`,
+        mode: `${ded.fromLabel} → ${toLabel}`,
         purpose: remark,
         note: remark,
         extRef: '',
@@ -1948,12 +2570,15 @@
       saveDB();
       closeModal('transferMoneyModal');
       render();
-      showToast(`Recorded: ${fromLabel} → ${toLabel}`);
+      showToast(`Confirmed: ${ded.fromLabel} → ${toLabel}`);
     }
 
-    /* ---------------- FDs CRUD & WITHDRAWAL ---------------- */
+    /* ---------------- FDs CRUD & STRICT BREAK / WITHDRAWAL ---------------- */
     function openFdModal(id = null, pre = null) {
       const catSel = document.getElementById('fdCatId');
+      const ownSel = document.getElementById('fdOwner');
+      const fundWrap = document.getElementById('fdFundedWrap');
+      const fundSel = document.getElementById('fdFundedFrom');
       if (id) {
         const f = state.db.fds.find(x => x.id === id);
         if (!f) return;
@@ -1962,8 +2587,10 @@
         document.getElementById('fdExtRef').value = '';
         document.getElementById('fdFromLabel').value = '';
         document.getElementById('fdPurpose').value = f.purpose;
+        ownSel.innerHTML = ownerOptsHtml(f.owner);
         document.getElementById('fdBank').value = f.bank;
         catSel.innerHTML = catOptsHtml(f.categoryId || 'cat_savings', true);
+        fundWrap.style.display = 'none';
         document.getElementById('fdPrincipal').value = f.principal;
         document.getElementById('fdRate').value = f.rate || '';
         document.getElementById('fdStartDate').value = f.startDate;
@@ -1973,10 +2600,18 @@
         document.getElementById('fdModalTitle').textContent = 'Add Fixed Deposit / Reserve';
         document.getElementById('fdId').value = '';
         document.getElementById('fdExtRef').value = pre && pre.extRef ? pre.extRef : '';
-        document.getElementById('fdFromLabel').value = pre && pre.fromLabel ? pre.fromLabel : 'Manual / Own Funds';
+        document.getElementById('fdFromLabel').value = pre && pre.fromLabel ? pre.fromLabel : '';
         document.getElementById('fdPurpose').value = pre && pre.purpose ? pre.purpose : '';
+        ownSel.innerHTML = ownerOptsHtml((pre && pre.owner) || (state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]));
         document.getElementById('fdBank').value = '';
         catSel.innerHTML = catOptsHtml((pre && pre.categoryId) || 'cat_savings', true);
+        fundSel.innerHTML = buildFundingOptions({ allowOpening: true, openingLabel: 'Pre-existing FD (Held before app)', allowProfit: true, allowIncome: true, allowLoans: true });
+        if (pre && pre.fundedFrom) {
+          fundSel.value = pre.fundedFrom;
+          fundWrap.style.display = pre.extRef ? 'none' : 'flex';
+        } else {
+          fundWrap.style.display = 'flex';
+        }
         document.getElementById('fdPrincipal').value = pre && pre.amount ? pre.amount : '';
         document.getElementById('fdRate').value = '';
         document.getElementById('fdStartDate').value = (pre && pre.date) || todayISO();
@@ -1990,14 +2625,27 @@
       e.preventDefault();
       const id = document.getElementById('fdId').value;
       const extRef = document.getElementById('fdExtRef').value;
-      const fromLabel = document.getElementById('fdFromLabel').value || 'Manual / Own Funds';
       const existing = id ? state.db.fds.find(x => x.id === id) : null;
       const principal = parseFloat(document.getElementById('fdPrincipal').value) || 0;
       const withdrawn = existing ? existing.withdrawn : 0;
       const cid = document.getElementById('fdCatId').value;
+      const owner = document.getElementById('fdOwner').value || getMembers()[0];
+
+      let ded = null;
+      if (!id) {
+        if (extRef) {
+          ded = { ok: true, fromLabel: document.getElementById('fdFromLabel').value || "Dad's Business Profit (VishLedger)", kind: 'from_vishledger' };
+        } else {
+          const fromVal = document.getElementById('fdFundedFrom').value || 'opening';
+          ded = deductFundingSource(fromVal, principal, 'Pre-existing FD');
+          if (!ded.ok) return;
+        }
+      }
+
       const payload = {
         id: id || genId('fd'),
         purpose: document.getElementById('fdPurpose').value.trim(),
+        owner,
         bank: document.getElementById('fdBank').value.trim(),
         categoryId: cid,
         principal,
@@ -2010,6 +2658,7 @@
         createdAt: existing ? existing.createdAt : todayISO()
       };
       state.db.meta.itemCategories.fds[payload.id] = cid;
+      state.db.meta.itemOwners.fds[payload.id] = owner;
       if (id) {
         const i = state.db.fds.findIndex(x => x.id === id);
         if (i >= 0) state.db.fds[i] = payload;
@@ -2017,11 +2666,11 @@
         state.db.fds.unshift(payload);
         logTx({
           id: genId('tx'), date: payload.startDate,
-          kind: extRef ? 'from_vishledger' : 'fd_create',
-          targetId: payload.id, targetType: 'fd',
-          fromLabel, toLabel: `${payload.bank} (${payload.purpose})`,
+          kind: ded.kind === 'from_vishledger' ? 'from_vishledger' : (ded.kind === 'fd_withdraw' ? 'fd_withdraw' : 'fd_create'),
+          targetId: ded.targetFdId || payload.id, targetType: 'fd',
+          fromLabel: ded.fromLabel, toLabel: `${payload.bank} (${payload.purpose})`,
           categoryId: cid, amount: payload.principal,
-          mode: payload.bank, purpose: payload.purpose, note: payload.note || payload.bank,
+          mode: payload.bank, purpose: payload.purpose, note: payload.note || `${ded.fromLabel} → ${payload.bank}`,
           extRef, createdAt: todayISO()
         });
         if (extRef) state.db.meta.acceptedTransferIds[extRef] = true;
@@ -2037,15 +2686,27 @@
       if (!f) return;
       const rem = Math.max(0, f.principal - f.withdrawn);
       document.getElementById('fdwId').value = f.id;
-      document.getElementById('fdwInfo').textContent = `${f.purpose} (${f.bank}) • Remaining: ${formatINR(rem)}`;
+      document.getElementById('fdwInfo').textContent = `${f.purpose} (${f.bank}) • Owner: ${f.owner} • Active: ${formatINR(rem)}`;
       document.getElementById('fdwAmount').value = '';
       document.getElementById('fdwAmount').max = rem;
       document.getElementById('fdwDate').value = todayISO();
       document.getElementById('fdwNote').value = '';
-      document.getElementById('fdwCreditTo').innerHTML =
-        `<option value="">— Spent directly (Do not add to Cash/Bank) —</option>` +
-        state.db.accounts.map(a => `<option value="${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)}</option>`).join('');
+      document.getElementById('fdwLoanGroup').value = "Dad's Business";
+      document.getElementById('fdwLoanName').value = 'Sanjay Vishwakarma (Business)';
+      document.getElementById('fdwLoanBox').style.display = 'none';
+      const opts = [
+        ...state.db.accounts.map(a => `<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} Deposit into ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`),
+        `<option value="new_fd">📜 Reinvest into New FD</option>`,
+        ...state.db.investments.map(v => `<option value="inv:${escapeHTML(v.id)}">🪙 Put into ${escapeHTML(v.name)} (${escapeHTML(v.category)})</option>`),
+        `<option value="loan">🤝 Loan / Give to Dad's Business / Family / Outside</option>`,
+        `<option value="expense">🧾 Direct Family Expense / Spend</option>`
+      ];
+      document.getElementById('fdwCreditTo').innerHTML = opts.join('');
       openModal('fdWithdrawModal');
+    }
+
+    function onFdwDestChange(val) {
+      document.getElementById('fdwLoanBox').style.display = (val === 'loan') ? 'flex' : 'none';
     }
 
     function saveFdWithdrawal(e) {
@@ -2058,24 +2719,45 @@
       if (!(amt > 0) || amt > rem + 0.001) { showToast(`Enter amount up to ${formatINR(rem)}.`); return; }
       const dt = document.getElementById('fdwDate').value || todayISO();
       const note = document.getElementById('fdwNote').value.trim();
-      const toAccId = document.getElementById('fdwCreditTo').value;
+      const destVal = document.getElementById('fdwCreditTo').value;
+
+      if (destVal === 'new_fd') {
+        closeModal('fdWithdrawModal');
+        openFdModal(null, { amount: amt, date: dt, purpose: note, categoryId: f.categoryId, owner: f.owner, fundedFrom: 'fd:' + f.id });
+        return;
+      }
 
       f.withdrawn += amt;
       if (f.principal - f.withdrawn <= 0.005) { f.withdrawn = f.principal; f.status = 'Closed'; }
-      let toLabel = 'Spent Directly';
-      if (toAccId) {
-        const acc = state.db.accounts.find(a => a.id === toAccId);
+
+      let toLabel = 'Direct Expense';
+      let kind = 'fd_withdraw';
+      if (destVal.startsWith('acc:')) {
+        const acc = state.db.accounts.find(a => a.id === destVal.slice(4));
         if (acc) { acc.balance += amt; acc.updatedAt = todayISO(); toLabel = acc.name; }
+      } else if (destVal.startsWith('inv:')) {
+        const inv = state.db.investments.find(v => v.id === destVal.slice(4));
+        if (inv) { inv.invested += amt; inv.currentValue += amt; inv.updatedAt = todayISO(); toLabel = inv.name; }
+      } else if (destVal === 'loan') {
+        const borrowerGroup = document.getElementById('fdwLoanGroup').value;
+        const borrowerName = document.getElementById('fdwLoanName').value.trim() || borrowerGroup;
+        const ln = createLoanRecord({ borrowerGroup, borrowerName, owner: f.owner, fromLabel: `${f.bank} (${f.purpose})`, principal: amt, date: dt, dueDate: '', note });
+        toLabel = `Loan: ${ln.borrowerName}`;
+        kind = 'loan_given';
+      } else {
+        toLabel = `Direct Expense (${note})`;
+        kind = 'expense';
       }
+
       logTx({
-        id: genId('tx'), date: dt, kind: 'fd_withdraw', targetId: f.id, targetType: 'fd',
+        id: genId('tx'), date: dt, kind, targetId: f.id, targetType: 'fd',
         fromLabel: `${f.bank} (${f.purpose})`, toLabel, categoryId: f.categoryId || '',
         amount: amt, mode: f.bank, purpose: f.purpose, note, extRef: '', createdAt: todayISO()
       });
       saveDB();
       closeModal('fdWithdrawModal');
       render();
-      showToast('Partial withdrawal recorded.');
+      showToast(`Moved ${formatINR(amt)} → ${toLabel}`);
     }
 
     function deleteFd(id) {
@@ -2089,14 +2771,18 @@
     /* ---------------- MANUAL INVESTMENTS ---------------- */
     function openInvModal(id = null) {
       const catSel = document.getElementById('invCatId');
+      const ownSel = document.getElementById('invOwner');
+      const fundWrap = document.getElementById('invFundedWrap');
       if (id) {
         const v = state.db.investments.find(x => x.id === id);
         if (!v) return;
         document.getElementById('invModalTitle').textContent = 'Edit Asset';
         document.getElementById('invId').value = v.id;
         document.getElementById('invName').value = v.name;
+        ownSel.innerHTML = ownerOptsHtml(v.owner);
         document.getElementById('invCategory').value = v.category;
         catSel.innerHTML = catOptsHtml(v.categoryId || 'cat_investment', false);
+        fundWrap.style.display = 'none';
         document.getElementById('invDate').value = v.date;
         document.getElementById('invInvested').value = v.invested;
         document.getElementById('invCurrent').value = v.currentValue;
@@ -2105,8 +2791,11 @@
         document.getElementById('invModalTitle').textContent = 'Add Land / Commodity / Investment';
         document.getElementById('invId').value = '';
         document.getElementById('invName').value = '';
+        ownSel.innerHTML = ownerOptsHtml(state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]);
         document.getElementById('invCategory').value = 'Real Estate / Land';
         catSel.innerHTML = catOptsHtml('cat_investment', false);
+        fundWrap.style.display = 'flex';
+        document.getElementById('invFundedFrom').innerHTML = buildFundingOptions({ allowOpening: true, openingLabel: 'Pre-existing Asset (Already owned)', allowProfit: true });
         document.getElementById('invDate').value = todayISO();
         document.getElementById('invInvested').value = '';
         document.getElementById('invCurrent').value = '';
@@ -2119,23 +2808,45 @@
       e.preventDefault();
       const id = document.getElementById('invId').value;
       const cid = document.getElementById('invCatId').value || 'cat_investment';
+      const owner = document.getElementById('invOwner').value || getMembers()[0];
+      const invested = parseFloat(document.getElementById('invInvested').value) || 0;
+      const currentValue = parseFloat(document.getElementById('invCurrent').value) || 0;
+      const dt = document.getElementById('invDate').value || todayISO();
+
+      let ded = null;
+      if (!id && invested > 0) {
+        const fromVal = document.getElementById('invFundedFrom').value || 'opening';
+        ded = deductFundingSource(fromVal, invested, 'Pre-existing Asset');
+        if (!ded.ok) return;
+      }
+
       const payload = {
         id: id || genId('inv'),
         name: document.getElementById('invName').value.trim(),
+        owner,
         category: document.getElementById('invCategory').value,
         categoryId: cid,
-        date: document.getElementById('invDate').value || todayISO(),
-        invested: parseFloat(document.getElementById('invInvested').value) || 0,
-        currentValue: parseFloat(document.getElementById('invCurrent').value) || 0,
+        date: dt,
+        invested,
+        currentValue,
         note: document.getElementById('invNote').value.trim(),
         updatedAt: todayISO()
       };
       state.db.meta.itemCategories.investments[payload.id] = cid;
+      state.db.meta.itemOwners.investments[payload.id] = owner;
       if (id) {
         const i = state.db.investments.findIndex(x => x.id === id);
         if (i >= 0) state.db.investments[i] = payload;
       } else {
         state.db.investments.unshift(payload);
+        if (ded && ded.kind !== 'opening' && invested > 0) {
+          logTx({
+            id: genId('tx'), date: dt, kind: 'asset_buy', targetId: payload.id, targetType: 'investment',
+            fromLabel: ded.fromLabel, toLabel: `${payload.name} (${payload.category})`, categoryId: cid,
+            amount: invested, mode: payload.category, purpose: `Bought ${payload.name}`,
+            note: payload.note || owner, extRef: '', createdAt: todayISO()
+          });
+        }
       }
       saveDB();
       closeModal('invModal');
@@ -2150,17 +2861,144 @@
       showToast('Asset deleted.');
     }
 
-    /* ---------------- ACCEPT INCOMING VISHLEDGER TRANSFER ---------------- */
+    /* ---------------- LOANS GIVEN & REPAYMENTS ---------------- */
+    function openLoanModal() {
+      document.getElementById('lnGroup').value = "Dad's Business";
+      document.getElementById('lnBorrowerName').value = 'Sanjay Vishwakarma (Business)';
+      document.getElementById('lnFundedFrom').innerHTML = buildFundingOptions({ allowOpening: true, openingLabel: 'Pre-existing Loan (Given earlier)', allowIncome: false });
+      document.getElementById('lnOwner').innerHTML = ownerOptsHtml(state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]);
+      document.getElementById('lnAmount').value = '';
+      document.getElementById('lnDate').value = todayISO();
+      document.getElementById('lnDue').value = '';
+      document.getElementById('lnNote').value = '';
+      openModal('loanModal');
+    }
+
+    function saveNewLoan(e) {
+      e.preventDefault();
+      const borrowerGroup = document.getElementById('lnGroup').value;
+      const borrowerName = document.getElementById('lnBorrowerName').value.trim() || borrowerGroup;
+      const fromVal = document.getElementById('lnFundedFrom').value || 'opening';
+      const owner = document.getElementById('lnOwner').value || getMembers()[0];
+      const amt = parseFloat(document.getElementById('lnAmount').value);
+      const dt = document.getElementById('lnDate').value || todayISO();
+      const dueDate = document.getElementById('lnDue').value || '';
+      const note = document.getElementById('lnNote').value.trim();
+      if (!(amt > 0)) return;
+
+      const ded = deductFundingSource(fromVal, amt, 'Pre-existing Loan');
+      if (!ded.ok) return;
+
+      const ln = createLoanRecord({ borrowerGroup, borrowerName, owner, fromLabel: ded.fromLabel, principal: amt, date: dt, dueDate, note });
+      logTx({
+        id: genId('tx'), date: dt, kind: 'loan_given', targetId: ln.id, targetType: 'loan',
+        fromLabel: ded.fromLabel, toLabel: `Loan: ${ln.borrowerName}`, categoryId: '',
+        amount: amt, mode: borrowerGroup, purpose: `Loan to ${ln.borrowerName}`, note, extRef: '', createdAt: todayISO()
+      });
+      saveDB();
+      closeModal('loanModal');
+      render();
+      showToast(`Loan recorded: ${formatINR(amt)} → ${ln.borrowerName}`);
+    }
+
+    function openLoanRepayModal(loanId) {
+      const ln = getLoans().find(x => x.id === loanId);
+      if (!ln) return;
+      const rem = Math.max(0, ln.principal - ln.repaid);
+      const accOpts = [
+        ...state.db.accounts.map(a => `<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`),
+        `<option value="new_fd">📜 Put Directly into New FD</option>`
+      ];
+      if (state.db.accounts.length === 0) {
+        showToast('Add a Cash Wallet or Bank Account first so returned money has a place to go.');
+        return;
+      }
+      document.getElementById('lrId').value = ln.id;
+      document.getElementById('lrInfo').textContent = `${ln.borrowerName} (${ln.borrowerGroup}) • Pending Return: ${formatINR(rem)}`;
+      document.getElementById('lrAmount').value = rem;
+      document.getElementById('lrAmount').max = rem;
+      document.getElementById('lrInterest').value = '0';
+      document.getElementById('lrToAcc').innerHTML = accOpts.join('');
+      document.getElementById('lrDate').value = todayISO();
+      document.getElementById('lrNote').value = '';
+      openModal('loanRepayModal');
+    }
+
+    function saveLoanRepayment(e) {
+      e.preventDefault();
+      const loanId = document.getElementById('lrId').value;
+      const ln = getLoans().find(x => x.id === loanId);
+      if (!ln) return;
+      const rem = Math.max(0, ln.principal - ln.repaid);
+      const amt = parseFloat(document.getElementById('lrAmount').value);
+      const interest = Math.max(0, parseFloat(document.getElementById('lrInterest').value) || 0);
+      const destVal = document.getElementById('lrToAcc').value;
+      const dt = document.getElementById('lrDate').value || todayISO();
+      const note = document.getElementById('lrNote').value.trim();
+
+      if (!(amt > 0) || amt > rem + 0.01) { showToast(`Principal return must be up to ${formatINR(rem)}.`); return; }
+
+      if (destVal === 'new_fd') {
+        closeModal('loanRepayModal');
+        openFdModal(null, { amount: amt + interest, date: dt, purpose: `Returned from ${ln.borrowerName}`, owner: ln.owner, fundedFrom: 'loan:' + ln.id });
+        return;
+      }
+
+      const acc = state.db.accounts.find(a => a.id === destVal.slice(4));
+      if (!acc) return;
+      ln.repaid += amt;
+      ln.interestEarned += interest;
+      if (ln.principal - ln.repaid <= 0.005) { ln.repaid = ln.principal; ln.status = 'Settled'; }
+      acc.balance += (amt + interest);
+      acc.updatedAt = todayISO();
+
+      logTx({
+        id: genId('tx'), date: dt, kind: 'loan_repay', targetId: ln.id, targetType: 'loan',
+        fromLabel: `Loan Return — ${ln.borrowerName}`, toLabel: acc.name, categoryId: acc.categoryId || '',
+        amount: amt + interest, mode: acc.name,
+        purpose: interest > 0 ? `Loan Return + ₹${interest} Interest` : `Loan Return (${ln.borrowerName})`,
+        note: note || ln.note, extRef: '', createdAt: todayISO()
+      });
+      saveDB();
+      closeModal('loanRepayModal');
+      render();
+      showToast(`Returned ${formatINR(amt + interest)} → ${acc.name}`);
+    }
+
+    function writeOffLoan(loanId) {
+      const ln = getLoans().find(x => x.id === loanId);
+      if (!ln) return;
+      const rem = Math.max(0, ln.principal - ln.repaid);
+      ln.status = 'Written Off';
+      logTx({
+        id: genId('tx'), date: todayISO(), kind: 'loan_writeoff', targetId: ln.id, targetType: 'loan',
+        fromLabel: `Loan Receivable — ${ln.borrowerName}`, toLabel: 'Written Off / Gifted', categoryId: '',
+        amount: rem, mode: ln.borrowerGroup, purpose: `Loan Written Off (${ln.borrowerName})`,
+        note: ln.note, extRef: '', createdAt: todayISO()
+      });
+      saveDB();
+      render();
+      showToast('Marked as Written Off.');
+    }
+
+    function deleteLoan(loanId) {
+      state.db.meta.loans = getLoans().filter(x => x.id !== loanId);
+      saveDB();
+      render();
+      showToast('Loan deleted.');
+    }
+
+    /* ---------------- ACCEPT INCOMING VISHLEDGER PROFIT TRANSFER ---------------- */
     function openAssignTransferModal(txId) {
       const t = (state.ext.ledgerTransfers || []).find(x => x.id === txId);
       if (!t) return;
       document.getElementById('astTxId').value = t.id;
       document.getElementById('astSummary').innerHTML = `<strong>${formatINR(t.amount)}</strong> (${escapeHTML(t.mode || t.category)})<br>${escapeHTML(t.note || '')}`;
-      document.getElementById('astPurpose').value = t.note || "Dad's Excess Profit";
+      document.getElementById('astPurpose').value = t.note || "Dad's Business Profit";
       document.getElementById('astCatId').innerHTML = catOptsHtml('cat_savings', true);
       document.getElementById('astTarget').innerHTML =
         `<option value="__NEW_FD__">📜 Create New FD / Assigned Goal</option>` +
-        state.db.accounts.map(a => `<option value="${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)}</option>`).join('');
+        state.db.accounts.map(a => `<option value="${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`).join('');
       openModal('assignTransferModal');
     }
 
@@ -2175,7 +3013,7 @@
       closeModal('assignTransferModal');
 
       if (target === '__NEW_FD__') {
-        openFdModal(null, { extRef: t.id, amount: t.amount, date: t.date, purpose, categoryId: catId, fromLabel: "Dad's Excess Profit (VishLedger)" });
+        openFdModal(null, { extRef: t.id, amount: t.amount, date: t.date, purpose, categoryId: catId, fromLabel: "Dad's Business Profit (VishLedger)" });
         return;
       }
       const acc = state.db.accounts.find(a => a.id === target);
@@ -2189,7 +3027,7 @@
         kind: 'from_vishledger',
         targetId: acc.id,
         targetType: 'account',
-        fromLabel: "Dad's Excess Profit (VishLedger)",
+        fromLabel: "Dad's Business Profit (VishLedger)",
         toLabel: acc.name,
         categoryId: catId,
         amount: t.amount,
@@ -2208,6 +3046,7 @@
       const m = state.db.meta || {};
       document.getElementById('setSheetsUrl').value = m.sheetsUrl || DEFAULT_SHEETS_URL;
       document.getElementById('setPortfolioUrl').value = m.portfolioUrl || DEFAULT_PORTFOLIO_URL;
+      document.getElementById('setPortfolioOwner').innerHTML = ownerOptsHtml(m.portfolioOwner || 'Family / Joint');
       document.getElementById('setLedgerUrl').value = m.vishLedgerUrl || DEFAULT_VISHLEDGER_URL;
       openModal('settingsModal');
     }
@@ -2216,6 +3055,7 @@
       e.preventDefault();
       state.db.meta.sheetsUrl = document.getElementById('setSheetsUrl').value.trim() || DEFAULT_SHEETS_URL;
       state.db.meta.portfolioUrl = document.getElementById('setPortfolioUrl').value.trim() || DEFAULT_PORTFOLIO_URL;
+      state.db.meta.portfolioOwner = document.getElementById('setPortfolioOwner').value || 'Family / Joint';
       state.db.meta.vishLedgerUrl = document.getElementById('setLedgerUrl').value.trim() || DEFAULT_VISHLEDGER_URL;
       saveDB();
       closeModal('settingsModal');
@@ -2245,19 +3085,72 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function openBackupModal() {
+    function renderBackupList() {
       let ring = [];
       try { ring = JSON.parse(localStorage.getItem(BACKUP_RING_KEY) || '[]'); } catch (_) {}
       const labels = ['Current / Latest', 'Previous (Old)', 'Older (Old Old)'];
-      document.getElementById('backupListBody').innerHTML = ring.length === 0
-        ? '<p style="color:var(--text-sub);font-size:0.84rem;">No snapshots yet.</p>'
-        : ring.map((b, i) => `
-            <div class="transfer-row" style="margin-bottom:8px;">
-              <div><strong>${labels[i] || 'Snapshot'}</strong><div style="font-size:0.74rem;color:var(--text-sub);">${escapeHTML(b.at)}</div></div>
-              <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.76rem;" onclick="restoreBackup(${i})">Restore</button>
-            </div>
-          `).join('');
+      const cloudHtml = (() => {
+        if (state.cloudBackups === 'loading') return '<div style="font-size:0.8rem;color:var(--text-sub);padding:6px 0;">Loading Google Sheets backups...</div>';
+        if (state.cloudBackups === 'error') return '<div style="font-size:0.8rem;color:var(--red);padding:6px 0;">Could not load Google Sheets backups right now.</div>';
+        if (!state.cloudBackups) return '';
+        const slots = [
+          { k: 'latest', l: '☁️ Backup_New (Latest Cloud)' },
+          { k: 'old', l: '☁️ Backup_Old (Previous Cloud)' },
+          { k: 'oldOld', l: '☁️ Backup_Old_Old (Older Cloud)' }
+        ].filter(s => state.cloudBackups[s.k]);
+        if (slots.length === 0) return '<div style="font-size:0.8rem;color:var(--text-sub);padding:4px 0;">No cloud backups created yet (auto-created on first Google Sheets save).</div>';
+        return slots.map(s => `
+          <div class="transfer-row" style="margin-bottom:6px;">
+            <div><strong>${s.l}</strong><div style="font-size:0.72rem;color:var(--text-sub);">Google Sheets Rotating Tab</div></div>
+            <button type="button" class="btn-gold" style="padding:5px 10px;font-size:0.75rem;" onclick="restoreCloudBackup(${escAttr(s.k)})">Restore</button>
+          </div>
+        `).join('');
+      })();
+
+      document.getElementById('backupListBody').innerHTML = `
+        <div style="font-size:0.77rem;font-weight:800;color:var(--navy-deep);margin-bottom:6px;">☁️ GOOGLE SHEETS 3-VERSION BACKUPS</div>
+        ${cloudHtml}
+        <div style="font-size:0.77rem;font-weight:800;color:var(--navy-deep);margin:12px 0 6px;">📱 DEVICE 3-VERSION BACKUPS</div>
+        ${ring.length === 0
+          ? '<p style="color:var(--text-sub);font-size:0.8rem;">No device snapshots yet.</p>'
+          : ring.map((b, i) => `
+              <div class="transfer-row" style="margin-bottom:6px;">
+                <div><strong>${labels[i] || 'Snapshot'}</strong><div style="font-size:0.72rem;color:var(--text-sub);">${escapeHTML(b.at)}</div></div>
+                <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.75rem;" onclick="restoreBackup(${i})">Restore</button>
+              </div>
+            `).join('')}
+      `;
+    }
+
+    async function fetchCloudBackups(withToast = false) {
+      const url = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : DEFAULT_SHEETS_URL;
+      if (!url || !navigator.onLine) return;
+      state.cloudBackups = 'loading';
+      renderBackupList();
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getBackups' })
+        });
+        const json = await res.json();
+        if (json && json.status === 'ok' && json.backups) {
+          state.cloudBackups = json.backups;
+          if (withToast) showToast('Cloud backups refreshed.');
+        } else {
+          state.cloudBackups = 'error';
+        }
+      } catch (_) {
+        state.cloudBackups = 'error';
+      }
+      renderBackupList();
+    }
+
+    function openBackupModal() {
+      state.cloudBackups = null;
+      renderBackupList();
       openModal('backupModal');
+      fetchCloudBackups(false);
     }
 
     function restoreBackup(idx) {
@@ -2268,8 +3161,22 @@
         saveDB();
         closeModal('backupModal');
         render();
-        showToast('Backup restored.');
+        showToast('Device backup restored.');
       } catch (_) {}
+    }
+
+    function restoreCloudBackup(key) {
+      try {
+        if (!state.cloudBackups || !state.cloudBackups[key]) return;
+        const parsed = JSON.parse(state.cloudBackups[key]);
+        state.db = normalizeDB(parsed);
+        saveDB();
+        closeModal('backupModal');
+        render();
+        showToast('Google Sheets cloud backup restored!');
+      } catch (_) {
+        showToast('Failed to parse cloud backup.');
+      }
     }
 
     loadLocal();
