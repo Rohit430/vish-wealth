@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-01" />
+  <meta name="app-build" content="2026-12-26-02" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -439,6 +441,23 @@
     }
     .pin-key:active { background: rgba(244, 210, 126, 0.3); transform: scale(0.96); }
     .pin-key.muted { font-size: 0.85rem; color: #C1D1EA; }
+    .pin-bio-btn {
+      margin-top: 12px; width: 100%; padding: 10px 14px; border-radius: 12px;
+      background: rgba(200, 148, 42, 0.22); border: 1px solid rgba(244, 210, 126, 0.55);
+      color: #FFF9EB; font-size: 0.83rem; font-weight: 700; display: none;
+      align-items: center; justify-content: center; gap: 6px;
+    }
+    #privacyCurtain {
+      position: fixed; inset: 0; z-index: 9998;
+      background: linear-gradient(145deg, #0B1933 0%, #16305E 100%);
+      display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+      color: #FFF9EB; font-weight: 800; font-size: 1.05rem;
+    }
+    body.privacy-shield #privacyCurtain { display: flex; }
+    body.privacy-masked .hero-val,
+    body.privacy-masked .b-val,
+    body.privacy-masked .cat-total,
+    body.privacy-masked .item-bal { filter: blur(9px); user-select: none; }
 
     @media (min-width: 1024px) {
       .top-nav { display: grid; grid-template-columns: 1fr auto 1fr; }
@@ -488,7 +507,14 @@
         <button type="button" class="pin-key" onclick="pinPress('0')">0</button>
         <button type="button" class="pin-key muted" onclick="pinBackspace()" aria-label="Backspace">⌫</button>
       </div>
+      <button type="button" id="pinBioBtn" class="pin-bio-btn" onclick="unlockWithBiometrics()">👆 Unlock with Biometrics</button>
     </div>
+  </div>
+  <div id="privacyCurtain" aria-hidden="true">
+    <div style="width:48px;height:48px;border-radius:13px;overflow:hidden;border:1.5px solid rgba(244,210,126,0.6);">
+      <img src="./icons/icon.svg" alt="VishWealth" style="width:100%;height:100%;display:block;" />
+    </div>
+    <div>VishWealth Protected</div>
   </div>
   <script>try{if(sessionStorage.getItem('vish_wealth_unlocked_v1')==='1')document.body.classList.remove('app-locked');}catch(_){}</script>
   <header class="top-nav">
@@ -1140,6 +1166,15 @@
               <button type="button" id="setPfLogoutBtn" class="btn-danger" style="padding:6px 12px;font-size:0.76rem;display:none;" onclick="disconnectPortfolioAuth()">Sign Out</button>
             </div>
           </div>
+          <div class="sub-box">
+            <div style="font-size:0.78rem;font-weight:800;color:var(--navy-deep);">🛡️ Bank-Level Security</div>
+            <div style="font-size:0.74rem;color:var(--text-sub);">Auto-locks after 2m idle or 30s in background. 5 wrong PINs trigger cooldown.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="setBioBtn" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;" onclick="toggleBiometrics()">👆 Enable Biometrics</button>
+              <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;" onclick="changeAppPin()">🔑 Change PIN</button>
+              <button type="button" id="setInstantLockBtn" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;" onclick="toggleInstantLock()"></button>
+            </div>
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;">
             <button type="button" class="btn-secondary" onclick="closeModal('settingsModal');syncAllData(true);">🔄 Sync Now</button>
             <button type="button" class="btn-secondary" onclick="closeModal('settingsModal');openBackupModal();">🛡️ Backups</button>
@@ -1419,6 +1454,8 @@
             ? { email: String(m.portfolioAuth.email || ''), uid: String(m.portfolioAuth.uid), refreshToken: String(m.portfolioAuth.refreshToken) }
             : null,
           seededGoldBar4: Boolean(m.seededGoldBar4),
+          pinHash: (typeof m.pinHash === 'string' && /^[0-9a-f]{64}$/i.test(m.pinHash)) ? m.pinHash.toLowerCase() : '',
+          instantLock: Boolean(m.instantLock),
           vishLedgerUrl: String(m.vishLedgerUrl || DEFAULT_VISHLEDGER_URL).trim(),
           acceptedTransferIds: (m.acceptedTransferIds && typeof m.acceptedTransferIds === 'object') ? Object.assign({}, m.acceptedTransferIds) : {},
           members,
@@ -2093,6 +2130,7 @@
               <div class="hero-val">${formatINR(s.netWorth)}</div>
             </div>
             <div class="hero-actions">
+              <button type="button" class="pill-action" style="padding:7px 11px;" onclick="togglePrivacyMask()" title="Hide / Show Amounts">${document.body.classList.contains('privacy-masked') ? '🙈 Show' : '👁️ Hide'}</button>
               <button type="button" class="btn-gold" style="padding:7px 13px;font-size:0.79rem;" onclick="openTransferMoneyModal()">⇄ Move Money</button>
             </div>
           </div>
@@ -3657,6 +3695,8 @@
         connBtn.style.display = 'inline-flex';
         outBtn.style.display = 'none';
       }
+      document.getElementById('setBioBtn').textContent = isBioEnabled() ? '👆 Biometrics: ON (Tap to Off)' : '👆 Enable Biometrics';
+      document.getElementById('setInstantLockBtn').textContent = (m.instantLock ? '⚡ Lock on Switch: ON' : '⚡ Lock on Switch: 30s');
       openModal('settingsModal');
     }
 
@@ -3845,12 +3885,70 @@
       }
     }
 
-    /* ---------------- SECURITY PIN GATE ---------------- */
+    /* ---------------- BANK-GRADE SECURITY ENGINE ---------------- */
     const PIN_SESSION_KEY = 'vish_wealth_unlocked_v1';
+    const PIN_GUARD_KEY = 'vish_wealth_pin_guard_v1';
+    const PIN_HASH_CACHE_KEY = 'vish_wealth_pin_hash_v1';
+    const PIN_BIO_KEY = 'vish_wealth_bio_cred_v1';
     const PIN_SALT = 'vw_pin_salt_2026:';
     const PIN_HASH_HEX = '53dd7cb85bf13903b4242b8bbd981016be034d367387fb659d990646e40e41b6';
+    const IDLE_LOCK_MS = 120000;
+    const BG_LOCK_MS = 30000;
     let _pinBuf = '';
     let _appStarted = false;
+    let _idleTimer = null;
+    let _bgHiddenAt = 0;
+    let _lockCountdownTimer = null;
+
+    function getActivePinHash() {
+      const mHash = state.db && state.db.meta && state.db.meta.pinHash;
+      if (mHash && /^[0-9a-f]{64}$/i.test(mHash)) return mHash.toLowerCase();
+      try {
+        const c = localStorage.getItem(PIN_HASH_CACHE_KEY);
+        if (c && /^[0-9a-f]{64}$/i.test(c)) return c.toLowerCase();
+      } catch (_) {}
+      return PIN_HASH_HEX;
+    }
+
+    async function sha256Pin(pin) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(PIN_SALT + pin));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return '';
+    }
+
+    function getPinGuard() {
+      try { return JSON.parse(localStorage.getItem(PIN_GUARD_KEY) || '{}') || {}; } catch (_) { return {}; }
+    }
+    function savePinGuard(g) {
+      try { localStorage.setItem(PIN_GUARD_KEY, JSON.stringify(g)); } catch (_) {}
+    }
+
+    function checkCooldownUI() {
+      const g = getPinGuard();
+      const remMs = (g.lockedUntil || 0) - Date.now();
+      const errEl = document.getElementById('pinErr');
+      if (remMs > 0) {
+        const s = Math.ceil(remMs / 1000);
+        const mm = String(Math.floor(s / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        errEl.textContent = `Too many failed attempts. Locked for ${mm}:${ss}`;
+        if (!_lockCountdownTimer) {
+          _lockCountdownTimer = setInterval(() => {
+            if (((getPinGuard().lockedUntil || 0) - Date.now()) <= 0) {
+              clearInterval(_lockCountdownTimer);
+              _lockCountdownTimer = null;
+              document.getElementById('pinErr').textContent = '';
+            } else {
+              checkCooldownUI();
+            }
+          }, 1000);
+        }
+        return true;
+      }
+      return false;
+    }
 
     function updatePinDots() {
       const dots = document.querySelectorAll('#pinDots .pin-dot');
@@ -3859,19 +3957,27 @@
 
     async function verifyPinInput(pin) {
       try {
-        if (window.crypto && crypto.subtle) {
-          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(PIN_SALT + pin));
-          const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-          return hex === PIN_HASH_HEX;
-        }
+        const hex = await sha256Pin(pin);
+        if (hex) return hex === getActivePinHash();
       } catch (_) {}
       let h = 2166136261;
       for (let i = 0; i < pin.length; i++) { h ^= pin.charCodeAt(i); h = Math.imul(h, 16777619); }
-      return (h >>> 0) === 3500450763;
+      return (h >>> 0) === 3500450763 && getActivePinHash() === PIN_HASH_HEX;
+    }
+
+    function completeUnlock() {
+      _pinBuf = '';
+      updatePinDots();
+      savePinGuard({ fails: 0, lockedUntil: 0 });
+      try { sessionStorage.setItem(PIN_SESSION_KEY, '1'); } catch (_) {}
+      document.body.classList.remove('app-locked');
+      document.body.classList.remove('privacy-shield');
+      bootUnlockedApp();
+      resetIdleTimer();
     }
 
     function pinPress(digit) {
-      if (_pinBuf.length >= 6) return;
+      if (checkCooldownUI() || _pinBuf.length >= 6) return;
       document.getElementById('pinErr').textContent = '';
       _pinBuf += String(digit);
       updatePinDots();
@@ -3879,15 +3985,16 @@
         const entered = _pinBuf;
         verifyPinInput(entered).then(ok => {
           if (ok) {
-            _pinBuf = '';
-            updatePinDots();
-            try { sessionStorage.setItem(PIN_SESSION_KEY, '1'); } catch (_) {}
-            document.body.classList.remove('app-locked');
-            bootUnlockedApp();
+            completeUnlock();
           } else {
             _pinBuf = '';
             updatePinDots();
-            document.getElementById('pinErr').textContent = 'Incorrect PIN. Try again.';
+            const g = getPinGuard();
+            const fails = (g.fails || 0) + 1;
+            const lockSec = fails >= 10 ? 300 : (fails >= 5 ? 60 : 0);
+            savePinGuard({ fails, lockedUntil: lockSec ? (Date.now() + lockSec * 1000) : 0 });
+            if (lockSec) checkCooldownUI();
+            else document.getElementById('pinErr').textContent = `Incorrect PIN (${Math.max(0, 5 - fails)} tries left).`;
             const card = document.getElementById('pinCard');
             card.classList.remove('shake');
             void card.offsetWidth;
@@ -3912,11 +4019,127 @@
 
     function lockApp() {
       try { sessionStorage.removeItem(PIN_SESSION_KEY); } catch (_) {}
+      if (_idleTimer) { clearTimeout(_idleTimer); _idleTimer = null; }
       _pinBuf = '';
       updatePinDots();
+      document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
+      const appEl = document.getElementById('app');
+      if (appEl) appEl.innerHTML = '';
+      state.ext.detailedPortfolio = null;
+      _appStarted = false;
       document.getElementById('pinErr').textContent = '';
+      document.body.classList.remove('privacy-shield');
       document.body.classList.add('app-locked');
+      updateBiometricLockUI();
+      checkCooldownUI();
     }
+
+    function resetIdleTimer() {
+      if (_idleTimer) clearTimeout(_idleTimer);
+      if (document.body.classList.contains('app-locked')) return;
+      _idleTimer = setTimeout(() => {
+        if (!document.body.classList.contains('app-locked')) lockApp();
+      }, IDLE_LOCK_MS);
+    }
+
+    function togglePrivacyMask() {
+      document.body.classList.toggle('privacy-masked');
+      render();
+    }
+
+    function isBioEnabled() {
+      try { return Boolean(localStorage.getItem(PIN_BIO_KEY)); } catch (_) { return false; }
+    }
+
+    function updateBiometricLockUI() {
+      const btn = document.getElementById('pinBioBtn');
+      if (btn) btn.style.display = (isBioEnabled() && window.PublicKeyCredential) ? 'inline-flex' : 'none';
+    }
+
+    async function toggleBiometrics() {
+      if (!window.PublicKeyCredential) { showToast('Biometrics not supported on this browser.'); return; }
+      if (isBioEnabled()) {
+        localStorage.removeItem(PIN_BIO_KEY);
+        updateBiometricLockUI();
+        openSettingsModal();
+        showToast('Biometric unlock disabled.');
+        return;
+      }
+      try {
+        const chal = crypto.getRandomValues(new Uint8Array(32));
+        const userId = crypto.getRandomValues(new Uint8Array(16));
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: chal,
+            rp: { name: 'VishWealth' },
+            user: { id: userId, name: 'VishWealth Owner', displayName: 'VishWealth Owner' },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+            timeout: 60000
+          }
+        });
+        if (!cred || !cred.rawId) throw new Error('Cancelled');
+        const idB64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        localStorage.setItem(PIN_BIO_KEY, idB64);
+        updateBiometricLockUI();
+        openSettingsModal();
+        showToast('Biometric unlock enabled on this device!');
+      } catch (err) {
+        showToast('Could not enable biometrics: ' + (err.message || err));
+      }
+    }
+
+    async function unlockWithBiometrics() {
+      try {
+        const idB64 = localStorage.getItem(PIN_BIO_KEY);
+        if (!idB64 || !window.PublicKeyCredential) return;
+        const rawId = Uint8Array.from(atob(idB64), c => c.charCodeAt(0));
+        const chal = crypto.getRandomValues(new Uint8Array(32));
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge: chal,
+            allowCredentials: [{ id: rawId, type: 'public-key' }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+        if (assertion) completeUnlock();
+      } catch (_) {
+        document.getElementById('pinErr').textContent = 'Biometric check failed. Enter PIN.';
+      }
+    }
+
+    async function changeAppPin() {
+      const cur = (window.prompt('Enter current 6-digit PIN:') || '').trim();
+      if (!cur) return;
+      if (!(await verifyPinInput(cur))) { showToast('Current PIN incorrect.'); return; }
+      const next = (window.prompt('Enter NEW 6-digit PIN (numbers only):') || '').trim();
+      if (!/^\d{6}$/.test(next)) { showToast('PIN must be exactly 6 digits.'); return; }
+      const hex = await sha256Pin(next);
+      if (!hex) { showToast('Browser crypto unavailable.'); return; }
+      state.db.meta.pinHash = hex;
+      try { localStorage.setItem(PIN_HASH_CACHE_KEY, hex); } catch (_) {}
+      saveDB();
+      showToast('PIN updated across all devices!');
+    }
+
+    function toggleInstantLock() {
+      state.db.meta.instantLock = !state.db.meta.instantLock;
+      saveDB();
+      openSettingsModal();
+      showToast(state.db.meta.instantLock ? 'Instant lock on app switch enabled.' : '30s background lock enabled.');
+    }
+
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => {
+      document.addEventListener(ev, resetIdleTimer, { passive: true });
+    });
+
+    window.addEventListener('blur', () => {
+      if (!document.body.classList.contains('app-locked')) document.body.classList.add('privacy-shield');
+    });
+    window.addEventListener('focus', () => {
+      document.body.classList.remove('privacy-shield');
+    });
 
     document.addEventListener('keydown', (e) => {
       if (!document.body.classList.contains('app-locked')) return;
@@ -3933,6 +4156,9 @@
       }
       _appStarted = true;
       loadLocal();
+      if (state.db.meta && state.db.meta.pinHash) {
+        try { localStorage.setItem(PIN_HASH_CACHE_KEY, state.db.meta.pinHash); } catch (_) {}
+      }
       state.view = getHashView();
       try { history.replaceState({ view: state.view }, '', '#' + state.view); } catch (_) {}
       render();
@@ -3945,7 +4171,18 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'hidden') {
+        _bgHiddenAt = Date.now();
+        if (!document.body.classList.contains('app-locked')) document.body.classList.add('privacy-shield');
+      } else if (document.visibilityState === 'visible') {
+        document.body.classList.remove('privacy-shield');
+        const bgTime = _bgHiddenAt ? (Date.now() - _bgHiddenAt) : 0;
+        const limit = (state.db.meta && state.db.meta.instantLock) ? 0 : BG_LOCK_MS;
+        if (_appStarted && _bgHiddenAt && bgTime >= limit) {
+          lockApp();
+          return;
+        }
+        _bgHiddenAt = 0;
         if (_appStarted) syncAllData(false);
         checkForAppUpdate();
       }
@@ -3958,9 +4195,12 @@
       navigate(v, true);
     });
 
+    updateBiometricLockUI();
+    checkCooldownUI();
     if (sessionStorage.getItem(PIN_SESSION_KEY) === '1') {
       document.body.classList.remove('app-locked');
       bootUnlockedApp();
+      resetIdleTimer();
     }
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
