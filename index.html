@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-04" />
+  <meta name="app-build" content="2026-12-26-05" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -637,7 +637,7 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="alAmount">Amount (₹) *</label>
-              <input type="number" id="alAmount" class="form-input" min="1" step="any" required />
+              <input type="text" inputmode="decimal" id="alAmount" class="form-input amt-input" required />
             </div>
           </div>
           <div class="form-group">
@@ -703,7 +703,7 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="accBalance">Current Balance (₹) *</label>
-              <input type="number" id="accBalance" class="form-input" min="0" step="any" required />
+              <input type="text" inputmode="decimal" id="accBalance" class="form-input amt-input" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="accCatId">Default Category</label>
@@ -773,7 +773,7 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="tmAmount">Amount (₹) *</label>
-              <input type="number" id="tmAmount" class="form-input" min="1" step="any" required />
+              <input type="text" inputmode="decimal" id="tmAmount" class="form-input amt-input" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="tmDate">Date *</label>
@@ -836,7 +836,7 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="fdPrincipal">Principal Amount (₹) *</label>
-              <input type="number" id="fdPrincipal" class="form-input" min="1" step="any" required />
+              <input type="text" inputmode="decimal" id="fdPrincipal" class="form-input amt-input" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="fdRate">Interest % (Optional)</label>
@@ -880,7 +880,7 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="fdwAmount">Withdraw Amount (₹) *</label>
-              <input type="number" id="fdwAmount" class="form-input" min="1" step="any" required />
+              <input type="text" inputmode="decimal" id="fdwAmount" class="form-input amt-input" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="fdwDate">Date *</label>
@@ -964,11 +964,11 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="invInvested">Invested Amount (₹) *</label>
-              <input type="number" id="invInvested" class="form-input" min="0" step="any" required />
+              <input type="text" inputmode="decimal" id="invInvested" class="form-input amt-input" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="invCurrent">Current Value (₹) *</label>
-              <input type="number" id="invCurrent" class="form-input" min="0" step="any" required />
+              <input type="text" inputmode="decimal" id="invCurrent" class="form-input amt-input" required />
             </div>
           </div>
           <div class="form-row-2">
@@ -1026,7 +1026,7 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="lnAmount">Loan Amount (₹) *</label>
-              <input type="number" id="lnAmount" class="form-input" min="1" step="any" required />
+              <input type="text" inputmode="decimal" id="lnAmount" class="form-input amt-input" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="lnDate">Given Date *</label>
@@ -1066,11 +1066,11 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="lrAmount">Principal Returned (₹) *</label>
-              <input type="number" id="lrAmount" class="form-input" min="1" step="any" required />
+              <input type="text" inputmode="decimal" id="lrAmount" class="form-input amt-input" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="lrInterest">Extra Interest Received (₹)</label>
-              <input type="number" id="lrInterest" class="form-input" min="0" step="any" value="0" />
+              <input type="text" inputmode="decimal" id="lrInterest" class="form-input amt-input" value="0" />
             </div>
           </div>
           <div class="form-row-2">
@@ -1159,6 +1159,10 @@
             <div style="font-size:0.78rem;font-weight:800;color:var(--navy-deep);">📈 Detailed Stock Account Sync (Per-Person &amp; Stocks)</div>
             <div id="setPfAuthStatus" style="font-size:0.75rem;color:var(--text-sub);">Not connected on this device.</div>
             <div class="form-row-2" id="setPfCredRow">
+              <div class="form-group" style="grid-column:1/-1;">
+                <label class="form-label" for="setPfApiKey">Firebase Web API Key</label>
+                <input type="password" id="setPfApiKey" class="form-input" placeholder="Paste Firebase API key" autocomplete="off" />
+              </div>
               <div class="form-group">
                 <label class="form-label" for="setPfEmail">Portfolio Login Email</label>
                 <input type="email" id="setPfEmail" class="form-input" placeholder="Email" autocomplete="off" />
@@ -1245,7 +1249,7 @@
     ];
     const DEFAULT_MEMBERS = ['Sanjay Vishwakarma', 'Rohit Vishwakarma', 'Roshan Vishwakarma', 'Family / Joint'];
     const PF_AUTH_KEY = 'vish_wealth_pf_auth_v1';
-    const PF_FIREBASE_API_KEY = 'AIzaSyBLC166JYrb4qPJt1_-0AwQta3xGVhYtgg';
+    const PF_API_CACHE_KEY = 'vish_wealth_pf_apikey_v1';
     const PF_FIREBASE_DB_URL = 'https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app';
     const PF_FINNHUB_KEY = 'dbjo941r01qonjmfsoogdbjo941r01qonjmfsop0';
     const GOLD_CACHE_KEY = 'vish_wealth_gold_cache_v1';
@@ -1303,6 +1307,34 @@
       const formatted = abs.toLocaleString('en-IN', { maximumFractionDigits: 0 });
       return (num < 0 ? '−₹' : '₹') + formatted;
     };
+    const parseNum = (val) => parseFloat(String(val || '').replace(/,/g, '').trim()) || 0;
+    const formatIndianInputStr = (raw) => {
+      const cleaned = String(raw || '').replace(/[^\d.]/g, '');
+      if (!cleaned) return '';
+      const dotIdx = cleaned.indexOf('.');
+      const intPart = (dotIdx >= 0 ? cleaned.slice(0, dotIdx) : cleaned).replace(/^0+(?=\d)/, '');
+      const decPart = dotIdx >= 0 ? cleaned.slice(dotIdx + 1).replace(/\./g, '') : null;
+      const formattedInt = intPart ? Number(intPart).toLocaleString('en-IN') : (decPart !== null ? '0' : '');
+      return decPart !== null ? `${formattedInt}.${decPart}` : formattedInt;
+    };
+    const setAmtInput = (id, val) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (val === '' || val === null || val === undefined) { el.value = ''; return; }
+      el.value = formatIndianInputStr(String(val));
+    };
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (!el || !el.classList || !el.classList.contains('amt-input')) return;
+      const raw = el.value;
+      const next = formatIndianInputStr(raw);
+      if (next !== raw) {
+        const fromEnd = raw.length - (el.selectionStart || 0);
+        el.value = next;
+        const pos = Math.max(0, next.length - fromEnd);
+        try { el.setSelectionRange(pos, pos); } catch (_) {}
+      }
+    });
     const formatDate = (iso) => {
       if (!iso) return '—';
       const p = String(iso).slice(0, 10).split('-');
@@ -1395,9 +1427,9 @@
 
       const investments = Array.isArray(r.investments) ? r.investments.map(v => {
         const id = String(v.id || genId('inv'));
-        const cid = String(v.categoryId || invCats[id] || 'cat_investment');
+        const cid = (v.categoryId !== undefined) ? String(v.categoryId || '') : (invCats[id] !== undefined ? String(invCats[id] || '') : '');
         const owner = String(v.owner || invOwners[id] || defaultOwner);
-        if (cid) invCats[id] = cid;
+        invCats[id] = cid;
         invOwners[id] = owner;
         return {
           id, name: String(v.name || ''), category: String(v.category || 'Gold'), owner, categoryId: cid,
@@ -1460,6 +1492,7 @@
           portfolioAuth: (m.portfolioAuth && typeof m.portfolioAuth === 'object' && m.portfolioAuth.refreshToken && m.portfolioAuth.uid)
             ? { email: String(m.portfolioAuth.email || ''), uid: String(m.portfolioAuth.uid), refreshToken: String(m.portfolioAuth.refreshToken) }
             : null,
+          portfolioApiKey: String(m.portfolioApiKey || '').trim(),
           seededGoldBar4: Boolean(m.seededGoldBar4),
           pinHash: (typeof m.pinHash === 'string' && /^[0-9a-f]{64}$/i.test(m.pinHash)) ? m.pinHash.toLowerCase() : '',
           instantLock: Boolean(m.instantLock),
@@ -1682,8 +1715,19 @@
       return active;
     }
 
+    function getPortfolioApiKey() {
+      const mKey = (state.db.meta && state.db.meta.portfolioApiKey) ? state.db.meta.portfolioApiKey.trim() : '';
+      if (mKey) {
+        try { localStorage.setItem(PF_API_CACHE_KEY, mKey); } catch (_) {}
+        return mKey;
+      }
+      try { return (localStorage.getItem(PF_API_CACHE_KEY) || '').trim(); } catch (_) { return ''; }
+    }
+
     async function refreshPortfolioIdToken(auth) {
-      const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(PF_FIREBASE_API_KEY)}`, {
+      const apiKey = getPortfolioApiKey();
+      if (!apiKey) throw new Error('Missing Firebase API Key in Settings');
+      const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(auth.refreshToken)}`
@@ -1697,11 +1741,12 @@
     }
 
     async function connectPortfolioAuth() {
+      const apiKey = (document.getElementById('setPfApiKey').value || '').trim() || getPortfolioApiKey();
       const email = document.getElementById('setPfEmail').value.trim();
       const password = document.getElementById('setPfPass').value;
-      if (!email || !password) { showToast('Enter portfolio email and password.'); return; }
+      if (!apiKey || !email || !password) { showToast('Enter Firebase API key, email and password.'); return; }
       try {
-        const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(PF_FIREBASE_API_KEY)}`, {
+        const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password, returnSecureToken: true })
@@ -1710,7 +1755,9 @@
         if (!r.ok || !j.idToken) throw new Error((j.error && j.error.message) || 'Sign in failed');
         const authObj = { email, uid: j.localId, refreshToken: j.refreshToken };
         localStorage.setItem(PF_AUTH_KEY, JSON.stringify(authObj));
+        localStorage.setItem(PF_API_CACHE_KEY, apiKey);
         if (!state.db.meta) state.db.meta = {};
+        state.db.meta.portfolioApiKey = apiKey;
         state.db.meta.portfolioAuth = authObj;
         saveDB();
         document.getElementById('setPfPass').value = '';
@@ -1887,14 +1934,14 @@
           name: 'BRPL 24K Gold Bar (4 × 5g)',
           owner: getMembers().find(m => /rohit/i.test(m)) || getMembers()[0],
           category: 'Gold',
-          categoryId: 'cat_investment',
+          categoryId: '',
           invested: 302584,
           currentValue: 302584,
           date: '2026-12-25',
           note: '4 × 5g BRPL 24K (999.9) Gold Bar @ ₹75,646 each • Flipkart',
           updatedAt: todayISO()
         });
-        state.db.meta.itemCategories.investments[GOLD_BAR_ID] = 'cat_investment';
+        state.db.meta.itemCategories.investments[GOLD_BAR_ID] = '';
         state.db.meta.itemOwners.investments[GOLD_BAR_ID] = state.db.investments[0].owner;
       }
       state.db.meta.seededGoldBar4 = true;
@@ -2019,6 +2066,10 @@
       };
 
       const coreInvCat = cats.find(c => c.isCoreInvestment) || cats[0];
+      const assignedInvList = coreInvCat ? visInvs.filter(v => v.categoryId === coreInvCat.id) : [];
+      const assignedInvInvested = assignedInvList.reduce((s, v) => s + v.invested, 0);
+      const assignedInvCurrent = assignedInvList.reduce((s, v) => s + v.currentValue, 0);
+
       if (coreInvCat && usCurrent > 0) {
         if (dp && Array.isArray(dp.accounts)) {
           dp.accounts.filter(a => matchesMember(a.memberName) || matchesMember(a.name)).forEach(a => {
@@ -2031,9 +2082,8 @@
       }
 
       visInvs.forEach(v => {
-        const cid = v.categoryId || (coreInvCat ? coreInvCat.id : '');
-        if (catBreakdown[cid]) {
-          addToCat(cid, { icon: '🪙', label: `${v.name} (${v.category})`, remark: `${v.owner}${v.note ? ' • ' + v.note : ''}`, amount: v.currentValue });
+        if (v.categoryId && catBreakdown[v.categoryId]) {
+          addToCat(v.categoryId, { icon: isRealEstateAsset(v) ? '🏡' : '🪙', label: `${v.name} (${v.category})`, remark: `${v.owner}${v.note ? ' • ' + v.note : ''}`, amount: v.currentValue });
         }
       });
 
@@ -2071,7 +2121,7 @@
         }
       });
 
-      return { cashTotal, bankTotal, fdActive, realEstateInvested, realEstateCurrent, otherInvInvested, otherInvCurrent, invInvested, invCurrent, usCurrent, usInvested, usBrokerCash, usGainINR, usGainPct, usHoldingsCount, usRate, usUpdatedAt, loansOut, netWorth, pendingTransfers, catBreakdown, pfOwner, showStocks };
+      return { cashTotal, bankTotal, fdActive, realEstateInvested, realEstateCurrent, otherInvInvested, otherInvCurrent, assignedInvInvested, assignedInvCurrent, invInvested, invCurrent, usCurrent, usInvested, usBrokerCash, usGainINR, usGainPct, usHoldingsCount, usRate, usUpdatedAt, loansOut, netWorth, pendingTransfers, catBreakdown, pfOwner, showStocks };
     }
 
     const VALID_VIEWS = ['dashboard', 'accounts', 'fds', 'investments', 'loans'];
@@ -2478,8 +2528,8 @@
       const visInvs = state.db.investments.filter(v => matchesMember(v.owner));
       const realEstateList = visInvs.filter(isRealEstateAsset);
       const otherAssetList = visInvs.filter(v => !isRealEstateAsset(v));
-      const totalInvFundValue = s.invCurrent + s.usCurrent;
-      const totalInvFundCost = s.invInvested + s.usInvested;
+      const totalInvFundValue = s.assignedInvCurrent + s.usCurrent;
+      const totalInvFundCost = s.assignedInvInvested + s.usInvested;
       const totalInvGain = totalInvFundValue - totalInvFundCost;
 
       const renderAssetCards = (list) => `
@@ -2499,7 +2549,7 @@
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <span class="badge blue">👤 ${escapeHTML(v.owner || 'Family / Joint')}</span>
-                  ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : ''}
+                  ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : '<span class="badge">Plain Asset</span>'}
                   ${v.id === GOLD_BAR_ID ? `<a href="${FLIPKART_GOLD_URL}" target="_blank" rel="noopener" class="badge gold" style="text-decoration:none;">🔗 Flipkart 5g × 4</a>` : ''}
                 </div>
                 <div>
@@ -2720,8 +2770,8 @@
     }
 
     /* ---------------- CATEGORIES CRUD & PORTION ALLOCATIONS ---------------- */
-    function catOptsHtml(selectedId, allowNone = false) {
-      const noneOpt = allowNone ? `<option value="" ${!selectedId ? 'selected' : ''}>— Unassigned —</option>` : '';
+    function catOptsHtml(selectedId, allowNone = false, noneLabel = '— Unassigned —') {
+      const noneOpt = allowNone ? `<option value="" ${!selectedId ? 'selected' : ''}>${escapeHTML(noneLabel)}</option>` : '';
       return noneOpt + getCategories().map(c => `<option value="${escapeHTML(c.id)}" ${selectedId === c.id ? 'selected' : ''}>${escapeHTML(c.icon)} ${escapeHTML(c.name)}</option>`).join('');
     }
 
@@ -2823,7 +2873,7 @@
       const sourceType = document.getElementById('alSourceType').value;
       const sourceId = document.getElementById('alSourceId').value;
       const categoryId = document.getElementById('alCatId').value;
-      const amount = parseFloat(document.getElementById('alAmount').value);
+      const amount = parseNum(document.getElementById('alAmount').value);
       const remark = document.getElementById('alRemark').value.trim();
 
       const src = sourceType === 'fd'
@@ -3024,7 +3074,7 @@
         setAccKind(a.kind);
         document.getElementById('accName').value = a.name;
         ownSel.innerHTML = ownerOptsHtml(a.owner);
-        document.getElementById('accBalance').value = a.balance;
+        setAmtInput('accBalance', a.balance);
         catSel.innerHTML = catOptsHtml(a.categoryId || '', true);
         fundWrap.style.display = 'none';
         document.getElementById('accNote').value = a.note;
@@ -3048,7 +3098,7 @@
       const id = document.getElementById('accId').value;
       const cid = document.getElementById('accCatId').value;
       const owner = document.getElementById('accOwner').value || getMembers()[0];
-      const bal = parseFloat(document.getElementById('accBalance').value) || 0;
+      const bal = parseNum(document.getElementById('accBalance').value);
       let ded = null;
       if (!id && bal > 0) {
         const fromVal = document.getElementById('accFundedFrom').value || 'opening';
@@ -3156,7 +3206,7 @@
       e.preventDefault();
       const fromVal = document.getElementById('tmFrom').value;
       const toVal = document.getElementById('tmTo').value;
-      const amt = parseFloat(document.getElementById('tmAmount').value);
+      const amt = parseNum(document.getElementById('tmAmount').value);
       const dt = document.getElementById('tmDate').value || todayISO();
       const catId = document.getElementById('tmCatId').value;
       const remark = document.getElementById('tmRemark').value.trim();
@@ -3253,7 +3303,7 @@
         document.getElementById('fdBank').value = f.bank;
         catSel.innerHTML = catOptsHtml(f.categoryId || 'cat_savings', true);
         fundWrap.style.display = 'none';
-        document.getElementById('fdPrincipal').value = f.principal;
+        setAmtInput('fdPrincipal', f.principal);
         document.getElementById('fdRate').value = f.rate || '';
         document.getElementById('fdStartDate').value = f.startDate;
         document.getElementById('fdMaturityDate').value = f.maturityDate || '';
@@ -3274,7 +3324,7 @@
         } else {
           fundWrap.style.display = 'flex';
         }
-        document.getElementById('fdPrincipal').value = pre && pre.amount ? pre.amount : '';
+        setAmtInput('fdPrincipal', pre && pre.amount ? pre.amount : '');
         document.getElementById('fdRate').value = '';
         document.getElementById('fdStartDate').value = (pre && pre.date) || todayISO();
         document.getElementById('fdMaturityDate').value = '';
@@ -3288,7 +3338,7 @@
       const id = document.getElementById('fdId').value;
       const extRef = document.getElementById('fdExtRef').value;
       const existing = id ? state.db.fds.find(x => x.id === id) : null;
-      const principal = parseFloat(document.getElementById('fdPrincipal').value) || 0;
+      const principal = parseNum(document.getElementById('fdPrincipal').value);
       const withdrawn = existing ? existing.withdrawn : 0;
       const cid = document.getElementById('fdCatId').value;
       const owner = document.getElementById('fdOwner').value || getMembers()[0];
@@ -3377,7 +3427,7 @@
       const f = state.db.fds.find(x => x.id === fdId);
       if (!f) return;
       const rem = Math.max(0, f.principal - f.withdrawn);
-      const amt = parseFloat(document.getElementById('fdwAmount').value);
+      const amt = parseNum(document.getElementById('fdwAmount').value);
       if (!(amt > 0) || amt > rem + 0.001) { showToast(`Enter amount up to ${formatINR(rem)}.`); return; }
       const dt = document.getElementById('fdwDate').value || todayISO();
       const note = document.getElementById('fdwNote').value.trim();
@@ -3446,11 +3496,11 @@
         document.getElementById('invName').value = v.name;
         ownSel.innerHTML = ownerOptsHtml(v.owner);
         document.getElementById('invCategory').value = v.category;
-        catSel.innerHTML = catOptsHtml(v.categoryId || 'cat_investment', false);
+        catSel.innerHTML = catOptsHtml(v.categoryId || '', true, '— Plain Asset (Not in Investment Fund) —');
         fundWrap.style.display = 'none';
         document.getElementById('invDate').value = v.date;
-        document.getElementById('invInvested').value = v.invested;
-        document.getElementById('invCurrent').value = v.currentValue;
+        setAmtInput('invInvested', v.invested);
+        setAmtInput('invCurrent', v.currentValue);
         document.getElementById('invNote').value = v.note || '';
       } else {
         document.getElementById('invModalTitle').textContent = defaultCat === 'Real Estate / Land' ? 'Add Real Estate / Land' : 'Add Gold / Commodity / Asset';
@@ -3458,12 +3508,12 @@
         document.getElementById('invName').value = '';
         ownSel.innerHTML = ownerOptsHtml(state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]);
         document.getElementById('invCategory').value = defaultCat || 'Real Estate / Land';
-        catSel.innerHTML = catOptsHtml('cat_investment', false);
+        catSel.innerHTML = catOptsHtml('', true, '— Plain Asset (Not in Investment Fund) —');
         fundWrap.style.display = 'flex';
         document.getElementById('invFundedFrom').innerHTML = buildFundingOptions({ allowOpening: true, openingLabel: 'Pre-existing Asset (Already owned)', allowProfit: true });
         document.getElementById('invDate').value = todayISO();
-        document.getElementById('invInvested').value = '';
-        document.getElementById('invCurrent').value = '';
+        setAmtInput('invInvested', '');
+        setAmtInput('invCurrent', '');
         document.getElementById('invNote').value = '';
       }
       openModal('invModal');
@@ -3472,10 +3522,10 @@
     function saveInvestment(e) {
       e.preventDefault();
       const id = document.getElementById('invId').value;
-      const cid = document.getElementById('invCatId').value || 'cat_investment';
+      const cid = document.getElementById('invCatId').value || '';
       const owner = document.getElementById('invOwner').value || getMembers()[0];
-      const invested = parseFloat(document.getElementById('invInvested').value) || 0;
-      const currentValue = parseFloat(document.getElementById('invCurrent').value) || 0;
+      const invested = parseNum(document.getElementById('invInvested').value);
+      const currentValue = parseNum(document.getElementById('invCurrent').value);
       const dt = document.getElementById('invDate').value || todayISO();
 
       let ded = null;
@@ -3548,7 +3598,7 @@
       const borrowerName = document.getElementById('lnBorrowerName').value.trim() || borrowerGroup;
       const fromVal = document.getElementById('lnFundedFrom').value || 'opening';
       const owner = document.getElementById('lnOwner').value || getMembers()[0];
-      const amt = parseFloat(document.getElementById('lnAmount').value);
+      const amt = parseNum(document.getElementById('lnAmount').value);
       const dt = document.getElementById('lnDate').value || todayISO();
       const dueDate = document.getElementById('lnDue').value || '';
       const note = document.getElementById('lnNote').value.trim();
@@ -3583,9 +3633,8 @@
       }
       document.getElementById('lrId').value = ln.id;
       document.getElementById('lrInfo').textContent = `${ln.borrowerName} (${ln.borrowerGroup}) • Pending Return: ${formatINR(rem)}`;
-      document.getElementById('lrAmount').value = rem;
-      document.getElementById('lrAmount').max = rem;
-      document.getElementById('lrInterest').value = '0';
+      setAmtInput('lrAmount', rem);
+      setAmtInput('lrInterest', '0');
       document.getElementById('lrToAcc').innerHTML = accOpts.join('');
       document.getElementById('lrDate').value = todayISO();
       document.getElementById('lrNote').value = '';
@@ -3598,8 +3647,8 @@
       const ln = getLoans().find(x => x.id === loanId);
       if (!ln) return;
       const rem = Math.max(0, ln.principal - ln.repaid);
-      const amt = parseFloat(document.getElementById('lrAmount').value);
-      const interest = Math.max(0, parseFloat(document.getElementById('lrInterest').value) || 0);
+      const amt = parseNum(document.getElementById('lrAmount').value);
+      const interest = Math.max(0, parseNum(document.getElementById('lrInterest').value));
       const destVal = document.getElementById('lrToAcc').value;
       const dt = document.getElementById('lrDate').value || todayISO();
       const note = document.getElementById('lrNote').value.trim();
@@ -3733,6 +3782,7 @@
         outBtn.style.display = 'inline-flex';
       } else {
         statusEl.textContent = 'Not connected on this device.';
+        document.getElementById('setPfApiKey').value = getPortfolioApiKey();
         document.getElementById('setPfEmail').value = '';
         document.getElementById('setPfPass').value = '';
         credRow.style.display = 'grid';
