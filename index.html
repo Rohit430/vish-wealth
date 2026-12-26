@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-07" />
+  <meta name="app-build" content="2026-12-26-08" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -510,14 +510,15 @@
     }
     #syncMiniPopup.show { display: inline-flex; animation: syncPopIn 0.18s ease-out; }
     #syncMiniPopup.done { background: rgba(18, 123, 82, 0.95); border-color: rgba(167, 243, 208, 0.5); }
+    #syncMiniPopup.warn { background: rgba(180, 83, 9, 0.96); border-color: rgba(253, 230, 138, 0.65); }
     .sync-spin {
       width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0;
       border: 2px solid rgba(244, 210, 126, 0.35); border-top-color: #F4D27E;
       animation: syncSpin 0.7s linear infinite;
     }
-    #syncMiniPopup.done .sync-spin { display: none; }
+    #syncMiniPopup.done .sync-spin, #syncMiniPopup.warn .sync-spin { display: none; }
     .sync-done-ico { display: none; font-size: 0.85rem; line-height: 1; }
-    #syncMiniPopup.done .sync-done-ico { display: inline; }
+    #syncMiniPopup.done .sync-done-ico, #syncMiniPopup.warn .sync-done-ico { display: inline; }
     #syncMiniPopup button {
       background: none; border: none; color: rgba(255,249,235,0.75);
       font-size: 0.9rem; line-height: 1; padding: 0 2px; cursor: pointer;
@@ -1277,6 +1278,7 @@
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" id="setPfConnectBtn" class="btn-primary" style="padding:6px 12px;font-size:0.76rem;" onclick="connectPortfolioAuth()">🔑 Connect &amp; Sync Stocks</button>
+              <button type="button" id="setPfSaveKeyBtn" class="btn-gold" style="padding:6px 12px;font-size:0.76rem;display:none;" onclick="savePortfolioApiKeyOnly()">💾 Save API Key &amp; Sync</button>
               <button type="button" id="setPfLogoutBtn" class="btn-danger" style="padding:6px 12px;font-size:0.76rem;display:none;" onclick="disconnectPortfolioAuth()">Sign Out</button>
             </div>
           </div>
@@ -1394,6 +1396,8 @@
         portfolio: null,
         portfolioStatus: 'idle',
         detailedPortfolio: null,
+        detailedStatus: 'idle',
+        detailedError: '',
         ledgerTransfers: [],
         ledgerStatus: 'idle'
       }
@@ -1676,16 +1680,20 @@
     }
 
     let _syncPopupTimer = null;
-    function showSyncPopup(text, done = false) {
+    function showSyncPopup(text, mode = 'loading') {
       const el = document.getElementById('syncMiniPopup');
       const txt = document.getElementById('syncMiniText');
+      const ico = el ? el.querySelector('.sync-done-ico') : null;
       if (!el || !txt) return;
       if (_syncPopupTimer) { clearTimeout(_syncPopupTimer); _syncPopupTimer = null; }
+      const resolved = mode === true ? 'done' : (mode === false ? 'loading' : mode);
       txt.textContent = text;
-      el.classList.toggle('done', !!done);
+      el.classList.toggle('done', resolved === 'done');
+      el.classList.toggle('warn', resolved === 'warn');
+      if (ico) ico.textContent = resolved === 'warn' ? '⚠' : '✓';
       el.classList.add('show');
-      if (done) {
-        _syncPopupTimer = setTimeout(() => { el.classList.remove('show'); }, 1800);
+      if (resolved === 'done' || resolved === 'warn') {
+        _syncPopupTimer = setTimeout(() => { el.classList.remove('show'); }, resolved === 'warn' ? 4500 : 1800);
       }
     }
     function hideSyncPopup() {
@@ -1844,7 +1852,13 @@
 
       await Promise.all([sheetsJob, summaryJob, ledgerJob]);
       const seededNow = ensureSeededGoldBars();
-      if (seededNow) saveDB();
+      let dbDirty = seededNow;
+      const cachedApiKey = (() => { try { return (localStorage.getItem(PF_API_CACHE_KEY) || '').trim(); } catch (_) { return ''; } })();
+      if (cachedApiKey && state.db.meta && !state.db.meta.portfolioApiKey) {
+        state.db.meta.portfolioApiKey = cachedApiKey;
+        dbDirty = true;
+      }
+      if (dbDirty) saveDB();
       const newAuthUid = (getPortfolioAuth() || {}).uid || '';
       if (newAuthUid && newAuthUid !== prevAuthUid) {
         await syncDetailedPortfolio({ livePrices: true, showPopup: true });
@@ -1853,8 +1867,14 @@
       }
       await goldJob;
       render();
-      showSyncPopup('All accounts & prices synced', true);
-      if (withToast) showToast('Synced live data!');
+      if (getPortfolioAuth() && state.ext.detailedStatus === 'missing_key') {
+        showSyncPopup('Firebase API Key needed in Settings for stocks', 'warn');
+      } else if (getPortfolioAuth() && state.ext.detailedStatus === 'error') {
+        showSyncPopup('Stock sync error — check Settings', 'warn');
+      } else {
+        showSyncPopup('All accounts & prices synced', 'done');
+      }
+      if (withToast) showToast(state.ext.detailedStatus === 'missing_key' ? 'Add Firebase API Key in Settings to sync stocks.' : 'Synced live data!');
     }
 
     function mapPortfolioAccountToMember(acctName) {
@@ -2061,15 +2081,44 @@
       }
     }
 
+    async function savePortfolioApiKeyOnly() {
+      const apiKey = (document.getElementById('setPfApiKey').value || '').trim();
+      if (!apiKey) { showToast('Paste your Firebase Web API Key first.'); return; }
+      try { localStorage.setItem(PF_API_CACHE_KEY, apiKey); } catch (_) {}
+      if (!state.db.meta) state.db.meta = {};
+      state.db.meta.portfolioApiKey = apiKey;
+      saveDB();
+      showSyncPopup('Connecting to Investment account…');
+      await syncDetailedPortfolio({ livePrices: true, showPopup: true });
+      render();
+      openSettingsModal();
+      if (state.ext.detailedStatus === 'ok') {
+        showSyncPopup('Stocks & API key synced across devices', 'done');
+        showToast('API Key saved & stocks synced!');
+      } else {
+        showSyncPopup(state.ext.detailedError || 'Check API Key', 'warn');
+        showToast('Sync failed: ' + (state.ext.detailedError || 'Check API Key'));
+      }
+    }
+
     async function syncDetailedPortfolio(opts = {}) {
       const { livePrices = true, showPopup = false } = opts;
       const auth = getPortfolioAuth();
       if (!auth || !auth.refreshToken || !auth.uid || !navigator.onLine) return;
+      if (!getPortfolioApiKey()) {
+        state.ext.detailedStatus = 'missing_key';
+        state.ext.detailedError = 'Firebase API Key missing on this device';
+        return;
+      }
       try {
         if (showPopup) showSyncPopup('Fetching Investment holdings…');
         const idToken = await refreshPortfolioIdToken(auth);
         const res = await fetch(`${PF_FIREBASE_DB_URL}/portfolios/${encodeURIComponent(auth.uid)}.json?auth=${encodeURIComponent(idToken)}`, { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) {
+          state.ext.detailedStatus = 'error';
+          state.ext.detailedError = 'HTTP ' + res.status;
+          return;
+        }
         const remote = await res.json();
         const parsed = (remote && remote.json) ? JSON.parse(remote.json) : remote;
         if (!parsed || typeof parsed !== 'object') return;
@@ -2136,9 +2185,14 @@
 
         await Promise.all([...quoteJobs, fxJob]);
         state.ext.detailedPortfolio = buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, liveMap, rate);
+        state.ext.detailedStatus = 'ok';
+        state.ext.detailedError = '';
         saveExtCache();
         render();
-      } catch (_) {}
+      } catch (err) {
+        state.ext.detailedStatus = 'error';
+        state.ext.detailedError = (err && err.message) ? err.message : 'Sync failed';
+      }
     }
 
     function ensureSeededGoldBars() {
@@ -2852,7 +2906,22 @@
                   }).join('')}
                 </div>
               `;
-            })() : `<div><button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.73rem;" onclick="openSettingsModal()">🔑 Connect Account for Per-Person &amp; Stock Breakdown</button></div>`}
+            })() : (() => {
+              const pfAuth = getPortfolioAuth();
+              if (pfAuth && pfAuth.uid && state.ext.detailedStatus === 'missing_key') {
+                return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.35);font-size:0.75rem;">
+                  <span>⚠️ Linked (<strong>${escapeHTML(pfAuth.email || 'Account')}</strong>) — add Firebase API Key once to load per-person stocks.</span>
+                  <button type="button" class="btn-gold" style="padding:5px 10px;font-size:0.73rem;" onclick="openSettingsModal()">🔑 Add API Key</button>
+                </div>`;
+              }
+              if (pfAuth && pfAuth.uid && state.ext.detailedStatus === 'error') {
+                return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(185,28,28,0.1);border:1px solid rgba(185,28,28,0.3);font-size:0.75rem;">
+                  <span>⚠️ Stock sync error: ${escapeHTML(state.ext.detailedError || 'Check Settings')}</span>
+                  <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.73rem;" onclick="openSettingsModal()">⚙️ Settings</button>
+                </div>`;
+              }
+              return `<div><button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.73rem;" onclick="openSettingsModal()">🔑 Connect Account for Per-Person &amp; Stock Breakdown</button></div>`;
+            })()}
           ` : (pf ? `<div class="item-sub">Held under <strong>${escapeHTML(s.pfOwner)}</strong></div>` : `
             <div class="item-sub">Not synced yet.</div>
           `)}
@@ -4153,14 +4222,28 @@
       document.getElementById('setPortfolioOwner').innerHTML = ownerOptsHtml(m.portfolioOwner || 'Family / Joint');
       document.getElementById('setLedgerUrl').value = m.vishLedgerUrl || DEFAULT_VISHLEDGER_URL;
       const pfAuth = getPortfolioAuth();
+      const hasApiKey = Boolean(getPortfolioApiKey());
       const statusEl = document.getElementById('setPfAuthStatus');
       const credRow = document.getElementById('setPfCredRow');
       const connBtn = document.getElementById('setPfConnectBtn');
+      const saveKeyBtn = document.getElementById('setPfSaveKeyBtn');
       const outBtn = document.getElementById('setPfLogoutBtn');
-      if (pfAuth && pfAuth.uid) {
-        statusEl.textContent = `Connected as ${pfAuth.email || 'Portfolio Account'} (stored on this device only).`;
+      const emailGroup = document.getElementById('setPfEmail').closest('.form-group');
+      const passGroup = document.getElementById('setPfPass').closest('.form-group');
+      if (pfAuth && pfAuth.uid && hasApiKey) {
+        statusEl.textContent = `Connected as ${pfAuth.email || 'Portfolio Account'} (Universal sync active ✓).`;
         credRow.style.display = 'none';
         connBtn.style.display = 'none';
+        saveKeyBtn.style.display = 'none';
+        outBtn.style.display = 'inline-flex';
+      } else if (pfAuth && pfAuth.uid && !hasApiKey) {
+        statusEl.textContent = `Account ${pfAuth.email || ''} is linked, but Firebase Web API Key is needed once (syncs to all devices).`;
+        document.getElementById('setPfApiKey').value = '';
+        credRow.style.display = 'grid';
+        emailGroup.style.display = 'none';
+        passGroup.style.display = 'none';
+        connBtn.style.display = 'none';
+        saveKeyBtn.style.display = 'inline-flex';
         outBtn.style.display = 'inline-flex';
       } else {
         statusEl.textContent = 'Not connected on this device.';
@@ -4168,7 +4251,10 @@
         document.getElementById('setPfEmail').value = '';
         document.getElementById('setPfPass').value = '';
         credRow.style.display = 'grid';
+        emailGroup.style.display = 'flex';
+        passGroup.style.display = 'flex';
         connBtn.style.display = 'inline-flex';
+        saveKeyBtn.style.display = 'none';
         outBtn.style.display = 'none';
       }
       document.getElementById('setBioBtn').textContent = isBioEnabled() ? '👆 Biometrics: ON (Tap to Off)' : '👆 Enable Biometrics';
