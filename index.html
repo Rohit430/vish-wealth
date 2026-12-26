@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-06" />
+  <meta name="app-build" content="2026-12-26-07" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -497,6 +497,37 @@
       box-shadow: 0 0 0 1px var(--gold);
     }
 
+    /* Mini Non-Blocking Sync Popup */
+    #syncMiniPopup {
+      position: fixed; right: 14px; bottom: 78px; z-index: 950;
+      display: none; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 999px;
+      background: rgba(11, 25, 51, 0.94); color: #FFF9EB;
+      border: 1px solid rgba(244, 210, 126, 0.45);
+      box-shadow: 0 10px 26px rgba(11, 25, 51, 0.28);
+      font-size: 0.76rem; font-weight: 700; max-width: calc(100vw - 28px);
+      backdrop-filter: blur(8px);
+    }
+    #syncMiniPopup.show { display: inline-flex; animation: syncPopIn 0.18s ease-out; }
+    #syncMiniPopup.done { background: rgba(18, 123, 82, 0.95); border-color: rgba(167, 243, 208, 0.5); }
+    .sync-spin {
+      width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid rgba(244, 210, 126, 0.35); border-top-color: #F4D27E;
+      animation: syncSpin 0.7s linear infinite;
+    }
+    #syncMiniPopup.done .sync-spin { display: none; }
+    .sync-done-ico { display: none; font-size: 0.85rem; line-height: 1; }
+    #syncMiniPopup.done .sync-done-ico { display: inline; }
+    #syncMiniPopup button {
+      background: none; border: none; color: rgba(255,249,235,0.75);
+      font-size: 0.9rem; line-height: 1; padding: 0 2px; cursor: pointer;
+    }
+    @keyframes syncSpin { to { transform: rotate(360deg); } }
+    @keyframes syncPopIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @media (min-width: 1024px) {
+      #syncMiniPopup { bottom: 20px; right: 20px; }
+    }
+
     @media (min-width: 1024px) {
       .top-nav { display: grid; grid-template-columns: 1fr auto 1fr; }
       .top-nav .brand { justify-self: start; }
@@ -553,6 +584,12 @@
       <img src="./icons/icon.svg" alt="VishWealth" style="width:100%;height:100%;display:block;" />
     </div>
     <div>VishWealth Protected</div>
+  </div>
+  <div id="syncMiniPopup" role="status" aria-live="polite">
+    <span class="sync-spin" aria-hidden="true"></span>
+    <span class="sync-done-ico" aria-hidden="true">✓</span>
+    <span id="syncMiniText">Connecting...</span>
+    <button type="button" onclick="hideSyncPopup()" aria-label="Dismiss">&times;</button>
   </div>
   <script>try{if(sessionStorage.getItem('vish_wealth_unlocked_v1')==='1')document.body.classList.remove('app-locked');}catch(_){}</script>
   <header class="top-nav">
@@ -1316,6 +1353,8 @@
     const DEFAULT_MEMBERS = ['Sanjay Vishwakarma', 'Rohit Vishwakarma', 'Roshan Vishwakarma', 'Family / Joint'];
     const PF_AUTH_KEY = 'vish_wealth_pf_auth_v1';
     const PF_API_CACHE_KEY = 'vish_wealth_pf_apikey_v1';
+    const PF_TOKEN_SESSION_KEY = 'vish_wealth_pf_token_v1';
+    const EXT_CACHE_KEY = 'vish_wealth_ext_cache_v1';
     const PF_FIREBASE_DB_URL = 'https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app';
     const PF_FINNHUB_KEY = 'dbjo941r01qonjmfsoogdbjo941r01qonjmfsop0';
     const GOLD_CACHE_KEY = 'vish_wealth_gold_cache_v1';
@@ -1636,12 +1675,61 @@
       pushToSheets();
     }
 
+    let _syncPopupTimer = null;
+    function showSyncPopup(text, done = false) {
+      const el = document.getElementById('syncMiniPopup');
+      const txt = document.getElementById('syncMiniText');
+      if (!el || !txt) return;
+      if (_syncPopupTimer) { clearTimeout(_syncPopupTimer); _syncPopupTimer = null; }
+      txt.textContent = text;
+      el.classList.toggle('done', !!done);
+      el.classList.add('show');
+      if (done) {
+        _syncPopupTimer = setTimeout(() => { el.classList.remove('show'); }, 1800);
+      }
+    }
+    function hideSyncPopup() {
+      const el = document.getElementById('syncMiniPopup');
+      if (_syncPopupTimer) { clearTimeout(_syncPopupTimer); _syncPopupTimer = null; }
+      if (el) el.classList.remove('show');
+    }
+
+    function saveExtCache() {
+      try {
+        localStorage.setItem(EXT_CACHE_KEY, JSON.stringify({
+          portfolio: state.ext.portfolio,
+          portfolioStatus: state.ext.portfolioStatus,
+          detailedPortfolio: state.ext.detailedPortfolio,
+          ledgerTransfers: state.ext.ledgerTransfers,
+          ledgerStatus: state.ext.ledgerStatus,
+          savedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function loadExtCache() {
+      try {
+        const c = JSON.parse(localStorage.getItem(EXT_CACHE_KEY) || 'null');
+        if (!c || typeof c !== 'object') return;
+        if (c.portfolio) {
+          state.ext.portfolio = c.portfolio;
+          state.ext.portfolioStatus = c.portfolioStatus || 'ok';
+        }
+        if (c.detailedPortfolio) state.ext.detailedPortfolio = c.detailedPortfolio;
+        if (Array.isArray(c.ledgerTransfers)) {
+          state.ext.ledgerTransfers = c.ledgerTransfers;
+          state.ext.ledgerStatus = c.ledgerStatus || 'ok';
+        }
+      } catch (_) {}
+    }
+
     function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) state.db = normalizeDB(JSON.parse(raw));
         else state.db = normalizeDB(state.db);
       } catch (_) {}
+      loadExtCache();
       ensureSeededGoldBars();
     }
 
@@ -1668,90 +1756,104 @@
         return;
       }
       const meta = state.db.meta || {};
-      const jobs = [];
+      const prevAuthUid = (getPortfolioAuth() || {}).uid || '';
+      showSyncPopup(state.ext.detailedPortfolio || state.ext.portfolio ? 'Updating live balances & stocks…' : 'Connecting & syncing data…');
+
       const sUrl = meta.sheetsUrl || DEFAULT_SHEETS_URL;
-
-      if (sUrl) {
-        jobs.push((async () => {
-          try {
-            const sep = sUrl.includes('?') ? '&' : '?';
-            const res = await fetch(sUrl + sep + '_t=' + Date.now(), { cache: 'no-store' });
-            const json = await res.json();
-            if (json && json.status === 'ok') {
-              const hasRemoteData = (Array.isArray(json.accounts) && json.accounts.length > 0)
-                || (Array.isArray(json.fds) && json.fds.length > 0)
-                || (Array.isArray(json.investments) && json.investments.length > 0)
-                || (Array.isArray(json.transactions) && json.transactions.length > 0)
-                || (json.meta && Object.keys(json.meta).length > 0);
-              if (hasRemoteData) {
-                state.db = normalizeDB(json);
-                if (!state.db.meta.sheetsUrl) state.db.meta.sheetsUrl = sUrl;
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db)); } catch (_) {}
-              }
-            }
-          } catch (_) {}
-        })());
-      }
-
       const pUrl = meta.portfolioUrl || DEFAULT_PORTFOLIO_URL;
-      if (pUrl) {
-        jobs.push((async () => {
-          try {
-            const sep = pUrl.includes('?') ? '&' : '?';
-            const res = await fetch(pUrl + sep + '_t=' + Date.now(), { cache: 'no-store' });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const raw = await res.json();
-            if (raw && typeof raw === 'object' && (raw.currentValueINR !== undefined || raw.totalCurrentValueINR !== undefined)) {
-              state.ext.portfolio = {
-                investedINR: Number(raw.totalInvestedINR !== undefined ? raw.totalInvestedINR : raw.investedINR) || 0,
-                currentINR: Number(raw.currentValueINR !== undefined ? raw.currentValueINR : raw.totalCurrentValueINR) || 0,
-                gainINR: Number(raw.unrealizedGainINR !== undefined ? raw.unrealizedGainINR : raw.gainINR) || 0,
-                gainPct: Number(raw.gainPct) || 0,
-                usdInrRate: Number(raw.usdInrRate) || 0,
-                holdingsCount: Number(raw.holdingsCount) || 0,
-                updatedAt: String(raw.updatedAt || '')
-              };
-              state.ext.portfolioStatus = 'ok';
-            } else {
-              state.ext.portfolioStatus = 'empty';
-            }
-          } catch (_) {
-            state.ext.portfolioStatus = 'error';
-          }
-        })());
-      }
-
       const lUrl = meta.vishLedgerUrl || DEFAULT_VISHLEDGER_URL;
-      if (lUrl) {
-        jobs.push((async () => {
-          try {
-            const sep = lUrl.includes('?') ? '&' : '?';
-            const res = await fetch(lUrl + sep + '_t=' + Date.now(), { cache: 'no-store' });
-            const json = await res.json();
-            if (json && Array.isArray(json.transactions)) {
-              state.ext.ledgerTransfers = json.transactions
-                .filter(t => t && t.siteId === '__FINANCE_TRANSFER__' && Number(t.amount) > 0)
-                .map(t => ({
-                  id: String(t.id),
-                  date: String(t.date || ''),
-                  amount: Number(t.amount) || 0,
-                  mode: String(t.paymentMode || ''),
-                  category: String(t.category || 'Fund Transfer'),
-                  note: String(t.note || '')
-                }));
-              state.ext.ledgerStatus = 'ok';
-            }
-          } catch (_) {
-            state.ext.ledgerStatus = 'error';
-          }
-        })());
-      }
 
-      await Promise.all(jobs);
+      const sheetsJob = (async () => {
+        if (!sUrl) return;
+        try {
+          const sep = sUrl.includes('?') ? '&' : '?';
+          const res = await fetch(sUrl + sep + '_t=' + Date.now(), { cache: 'no-store' });
+          const json = await res.json();
+          if (json && json.status === 'ok') {
+            const hasRemoteData = (Array.isArray(json.accounts) && json.accounts.length > 0)
+              || (Array.isArray(json.fds) && json.fds.length > 0)
+              || (Array.isArray(json.investments) && json.investments.length > 0)
+              || (Array.isArray(json.transactions) && json.transactions.length > 0)
+              || (json.meta && Object.keys(json.meta).length > 0);
+            if (hasRemoteData) {
+              state.db = normalizeDB(json);
+              if (!state.db.meta.sheetsUrl) state.db.meta.sheetsUrl = sUrl;
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db)); } catch (_) {}
+              render();
+            }
+          }
+        } catch (_) {}
+      })();
+
+      const summaryJob = (async () => {
+        if (!pUrl) return;
+        try {
+          const sep = pUrl.includes('?') ? '&' : '?';
+          const res = await fetch(pUrl + sep + '_t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const raw = await res.json();
+          if (raw && typeof raw === 'object' && (raw.currentValueINR !== undefined || raw.totalCurrentValueINR !== undefined)) {
+            state.ext.portfolio = {
+              investedINR: Number(raw.totalInvestedINR !== undefined ? raw.totalInvestedINR : raw.investedINR) || 0,
+              currentINR: Number(raw.currentValueINR !== undefined ? raw.currentValueINR : raw.totalCurrentValueINR) || 0,
+              gainINR: Number(raw.unrealizedGainINR !== undefined ? raw.unrealizedGainINR : raw.gainINR) || 0,
+              gainPct: Number(raw.gainPct) || 0,
+              usdInrRate: Number(raw.usdInrRate) || 0,
+              holdingsCount: Number(raw.holdingsCount) || 0,
+              updatedAt: String(raw.updatedAt || '')
+            };
+            state.ext.portfolioStatus = 'ok';
+            saveExtCache();
+            render();
+          } else {
+            state.ext.portfolioStatus = 'empty';
+          }
+        } catch (_) {
+          if (!state.ext.portfolio) state.ext.portfolioStatus = 'error';
+        }
+      })();
+
+      const ledgerJob = (async () => {
+        if (!lUrl) return;
+        try {
+          const sep = lUrl.includes('?') ? '&' : '?';
+          const res = await fetch(lUrl + sep + '_t=' + Date.now(), { cache: 'no-store' });
+          const json = await res.json();
+          if (json && Array.isArray(json.transactions)) {
+            state.ext.ledgerTransfers = json.transactions
+              .filter(t => t && t.siteId === '__FINANCE_TRANSFER__' && Number(t.amount) > 0)
+              .map(t => ({
+                id: String(t.id),
+                date: String(t.date || ''),
+                amount: Number(t.amount) || 0,
+                mode: String(t.paymentMode || ''),
+                category: String(t.category || 'Fund Transfer'),
+                note: String(t.note || '')
+              }));
+            state.ext.ledgerStatus = 'ok';
+            saveExtCache();
+            render();
+          }
+        } catch (_) {
+          if (!state.ext.ledgerTransfers.length) state.ext.ledgerStatus = 'error';
+        }
+      })();
+
+      const pfJob = syncDetailedPortfolio({ livePrices: true, showPopup: true });
+      const goldJob = syncDailyGoldPrice(false);
+
+      await Promise.all([sheetsJob, summaryJob, ledgerJob]);
       const seededNow = ensureSeededGoldBars();
-      await Promise.all([syncDetailedPortfolio(), syncDailyGoldPrice(false)]);
       if (seededNow) saveDB();
+      const newAuthUid = (getPortfolioAuth() || {}).uid || '';
+      if (newAuthUid && newAuthUid !== prevAuthUid) {
+        await syncDetailedPortfolio({ livePrices: true, showPopup: true });
+      } else {
+        await pfJob;
+      }
+      await goldJob;
       render();
+      showSyncPopup('All accounts & prices synced', true);
       if (withToast) showToast('Synced live data!');
     }
 
@@ -1791,6 +1893,12 @@
     }
 
     async function refreshPortfolioIdToken(auth) {
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(PF_TOKEN_SESSION_KEY) || 'null');
+        if (cached && cached.uid === auth.uid && cached.token && cached.exp > Date.now() + 60000) {
+          return cached.token;
+        }
+      } catch (_) {}
       const apiKey = getPortfolioApiKey();
       if (!apiKey) throw new Error('Missing Firebase API Key in Settings');
       const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(apiKey)}`, {
@@ -1801,7 +1909,10 @@
       const j = await r.json();
       if (!r.ok || !j.id_token) throw new Error((j.error && j.error.message) || 'Auth expired');
       const next = Object.assign({}, auth, { refreshToken: j.refresh_token || auth.refreshToken });
-      try { localStorage.setItem(PF_AUTH_KEY, JSON.stringify(next)); } catch (_) {}
+      try {
+        localStorage.setItem(PF_AUTH_KEY, JSON.stringify(next));
+        sessionStorage.setItem(PF_TOKEN_SESSION_KEY, JSON.stringify({ uid: auth.uid, token: j.id_token, exp: Date.now() + 50 * 60 * 1000 }));
+      } catch (_) {}
       if (state.db.meta) state.db.meta.portfolioAuth = next;
       return j.id_token;
     }
@@ -1811,6 +1922,7 @@
       const email = document.getElementById('setPfEmail').value.trim();
       const password = document.getElementById('setPfPass').value;
       if (!apiKey || !email || !password) { showToast('Enter Firebase API key, email and password.'); return; }
+      showSyncPopup('Connecting to Investment account…');
       try {
         const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
@@ -1822,34 +1934,139 @@
         const authObj = { email, uid: j.localId, refreshToken: j.refreshToken };
         localStorage.setItem(PF_AUTH_KEY, JSON.stringify(authObj));
         localStorage.setItem(PF_API_CACHE_KEY, apiKey);
+        try {
+          sessionStorage.setItem(PF_TOKEN_SESSION_KEY, JSON.stringify({ uid: j.localId, token: j.idToken, exp: Date.now() + 50 * 60 * 1000 }));
+        } catch (_) {}
         if (!state.db.meta) state.db.meta = {};
         state.db.meta.portfolioApiKey = apiKey;
         state.db.meta.portfolioAuth = authObj;
         saveDB();
         document.getElementById('setPfPass').value = '';
-        await syncDetailedPortfolio();
+        await syncDetailedPortfolio({ livePrices: false, showPopup: true });
         render();
         openSettingsModal();
-        showToast('Connected across all your devices!');
+        showToast('Connected! Updating live prices in background…');
+        syncDetailedPortfolio({ livePrices: true, showPopup: true }).then(() => {
+          render();
+          showSyncPopup('Investment prices updated', true);
+        });
       } catch (err) {
+        hideSyncPopup();
         showToast('Login failed: ' + (err.message || err));
       }
     }
 
     function disconnectPortfolioAuth() {
-      try { localStorage.removeItem(PF_AUTH_KEY); } catch (_) {}
+      try {
+        localStorage.removeItem(PF_AUTH_KEY);
+        sessionStorage.removeItem(PF_TOKEN_SESSION_KEY);
+      } catch (_) {}
       if (state.db.meta) state.db.meta.portfolioAuth = null;
       state.ext.detailedPortfolio = null;
+      saveExtCache();
       saveDB();
       render();
       openSettingsModal();
       showToast('Disconnected detailed stock sync.');
     }
 
-    async function syncDetailedPortfolio() {
+    function buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, livePrices, rate) {
+      const acctNames = parsed.accountNames || { acct_1: 'Roshan', acct_2: 'Rohit', acct_3: 'Dad' };
+      const acctTotals = {};
+      Object.keys(acctNames).forEach(acId => {
+        const dispName = acctNames[acId];
+        acctTotals[acId] = { id: acId, name: dispName, memberName: mapPortfolioAccountToMember(dispName), investedINR: 0, currentINR: 0, gainINR: 0, brokerCashINR: 0 };
+      });
+
+      const holdings = syms.map(sym => {
+        const h = holdingsMap[sym];
+        const avgCost = h.cost / h.shares;
+        const px = (livePrices[sym] > 0) ? Number(livePrices[sym]) : avgCost;
+        const curUSD = h.shares * px;
+        const curINR = curUSD * rate;
+        const invINR = h.cost * rate;
+        const gainINR = curINR - invINR;
+        const gainPct = invINR > 0 ? (gainINR / invINR) * 100 : 0;
+        const byMember = {};
+        Object.entries(h.byAcct).forEach(([acId, aData]) => {
+          if (!(aData.shares > 1e-9)) return;
+          const aCur = aData.shares * px * rate;
+          const aInv = aData.cost * rate;
+          if (!acctTotals[acId]) acctTotals[acId] = { id: acId, name: acctNames[acId] || acId, memberName: mapPortfolioAccountToMember(acctNames[acId] || acId), investedINR: 0, currentINR: 0, gainINR: 0, brokerCashINR: 0 };
+          acctTotals[acId].investedINR += aInv;
+          acctTotals[acId].currentINR += aCur;
+          acctTotals[acId].gainINR += (aCur - aInv);
+          byMember[acctTotals[acId].memberName] = { shares: aData.shares, currentINR: aCur, investedINR: aInv };
+        });
+        return { symbol: sym, shares: h.shares, priceUSD: px, investedINR: invINR, currentINR: curINR, gainINR, gainPct, byMember, manual: false };
+      });
+
+      (Array.isArray(parsed.manualHoldings) ? parsed.manualHoldings : []).forEach(m => {
+        const valINR = (Number(m.valueUSD) || 0) * rate;
+        const invINR = ((Number(m.investedUSD) > 0 ? Number(m.investedUSD) : Number(m.valueUSD)) || 0) * rate;
+        const acId = 'acct_1';
+        if (acctTotals[acId]) {
+          acctTotals[acId].investedINR += invINR;
+          acctTotals[acId].currentINR += valINR;
+          acctTotals[acId].gainINR += (valINR - invINR);
+        }
+        const mName = acctTotals[acId] ? acctTotals[acId].memberName : 'Family / Joint';
+        holdings.push({
+          symbol: String(m.symbol || 'OTHER'),
+          shares: 1,
+          priceUSD: Number(m.valueUSD) || 0,
+          investedINR: invINR,
+          currentINR: valINR,
+          gainINR: valINR - invINR,
+          gainPct: invINR > 0 ? ((valINR - invINR) / invINR) * 100 : 0,
+          byMember: { [mName]: { shares: 1, currentINR: valINR, investedINR: invINR } },
+          manual: true
+        });
+      });
+
+      let totalBrokerCashINR = 0;
+      (Array.isArray(parsed.bankAccounts) ? parsed.bankAccounts : []).forEach(b => {
+        const bal = Number(b && b.balance) || 0;
+        if (!(bal > 0)) return;
+        const bINR = (b.currency === 'USD') ? bal * rate : bal;
+        totalBrokerCashINR += bINR;
+        const rawOwner = String(b.name || '').replace(/\s*vested$/i, '').trim();
+        const mName = mapPortfolioAccountToMember(rawOwner);
+        const match = Object.values(acctTotals).find(a => a.memberName === mName);
+        if (match) {
+          match.brokerCashINR += bINR;
+        } else {
+          const key = 'cash_' + (b.id || mName);
+          acctTotals[key] = { id: key, name: b.name || mName, memberName: mName, investedINR: 0, currentINR: 0, gainINR: 0, brokerCashINR: bINR };
+        }
+      });
+
+      holdings.sort((a, b) => b.currentINR - a.currentINR);
+      return {
+        accounts: Object.values(acctTotals).filter(a => a.currentINR > 0 || a.investedINR > 0 || a.brokerCashINR > 0),
+        holdings,
+        totalBrokerCashINR,
+        usdInrRate: rate,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    async function fetchWithTimeout(url, ms = 3500) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+      try {
+        return await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      } finally {
+        if (tid) clearTimeout(tid);
+      }
+    }
+
+    async function syncDetailedPortfolio(opts = {}) {
+      const { livePrices = true, showPopup = false } = opts;
       const auth = getPortfolioAuth();
       if (!auth || !auth.refreshToken || !auth.uid || !navigator.onLine) return;
       try {
+        if (showPopup) showSyncPopup('Fetching Investment holdings…');
         const idToken = await refreshPortfolioIdToken(auth);
         const res = await fetch(`${PF_FIREBASE_DB_URL}/portfolios/${encodeURIComponent(auth.uid)}.json?auth=${encodeURIComponent(idToken)}`, { cache: 'no-store' });
         if (!res.ok) return;
@@ -1857,7 +2074,6 @@
         const parsed = (remote && remote.json) ? JSON.parse(remote.json) : remote;
         if (!parsed || typeof parsed !== 'object') return;
 
-        const acctNames = parsed.accountNames || { acct_1: 'Roshan', acct_2: 'Rohit', acct_3: 'Dad' };
         const txs = Array.isArray(parsed.transactions) ? parsed.transactions.slice() : [];
         txs.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (String(a.id) < String(b.id) ? -1 : 1)));
 
@@ -1890,104 +2106,38 @@
         }
 
         const syms = Object.keys(holdingsMap).filter(s => holdingsMap[s].shares > 1e-9);
-        const livePrices = Object.assign({}, parsed.prices || {});
-        await Promise.all(syms.map(async sym => {
-          try {
-            const qRes = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(PF_FINNHUB_KEY)}`);
-            if (qRes.ok) {
-              const q = await qRes.json();
-              if (q && typeof q.c === 'number' && q.c > 0) livePrices[sym] = q.c;
-            }
-          } catch (_) {}
-        }));
-
+        const savedPrices = Object.assign({}, parsed.prices || {});
         let rate = (state.ext.portfolio && state.ext.portfolio.usdInrRate) || Number(parsed.fxRate) || 0;
-        if (!(rate > 40)) {
-          try {
-            const fxRes = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR');
-            const fxJson = await fxRes.json();
-            if (fxJson && fxJson.rates && fxJson.rates.INR) rate = Number(fxJson.rates.INR);
-          } catch (_) {}
-        }
         if (!(rate > 40)) rate = 85;
 
-        const acctTotals = {};
-        Object.keys(acctNames).forEach(acId => {
-          const dispName = acctNames[acId];
-          acctTotals[acId] = { id: acId, name: dispName, memberName: mapPortfolioAccountToMember(dispName), investedINR: 0, currentINR: 0, gainINR: 0, brokerCashINR: 0 };
-        });
+        // Phase 1: Render immediately using saved Firebase prices so entries appear right away
+        state.ext.detailedPortfolio = buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, savedPrices, rate);
+        saveExtCache();
+        render();
 
-        const holdings = syms.map(sym => {
-          const h = holdingsMap[sym];
-          const avgCost = h.cost / h.shares;
-          const px = (livePrices[sym] > 0) ? Number(livePrices[sym]) : avgCost;
-          const curUSD = h.shares * px;
-          const curINR = curUSD * rate;
-          const invINR = h.cost * rate;
-          const gainINR = curINR - invINR;
-          const gainPct = invINR > 0 ? (gainINR / invINR) * 100 : 0;
-          const byMember = {};
-          Object.entries(h.byAcct).forEach(([acId, aData]) => {
-            if (!(aData.shares > 1e-9)) return;
-            const aCur = aData.shares * px * rate;
-            const aInv = aData.cost * rate;
-            if (!acctTotals[acId]) acctTotals[acId] = { id: acId, name: acctNames[acId] || acId, memberName: mapPortfolioAccountToMember(acctNames[acId] || acId), investedINR: 0, currentINR: 0, gainINR: 0, brokerCashINR: 0 };
-            acctTotals[acId].investedINR += aInv;
-            acctTotals[acId].currentINR += aCur;
-            acctTotals[acId].gainINR += (aCur - aInv);
-            byMember[acctTotals[acId].memberName] = { shares: aData.shares, currentINR: aCur, investedINR: aInv };
-          });
-          return { symbol: sym, shares: h.shares, priceUSD: px, investedINR: invINR, currentINR: curINR, gainINR, gainPct, byMember, manual: false };
-        });
+        if (!livePrices || syms.length === 0) return;
 
-        (Array.isArray(parsed.manualHoldings) ? parsed.manualHoldings : []).forEach(m => {
-          const valINR = (Number(m.valueUSD) || 0) * rate;
-          const invINR = ((Number(m.investedUSD) > 0 ? Number(m.investedUSD) : Number(m.valueUSD)) || 0) * rate;
-          const acId = 'acct_1';
-          if (acctTotals[acId]) {
-            acctTotals[acId].investedINR += invINR;
-            acctTotals[acId].currentINR += valINR;
-            acctTotals[acId].gainINR += (valINR - invINR);
-          }
-          const mName = acctTotals[acId] ? acctTotals[acId].memberName : 'Family / Joint';
-          holdings.push({
-            symbol: String(m.symbol || 'OTHER'),
-            shares: 1,
-            priceUSD: Number(m.valueUSD) || 0,
-            investedINR: invINR,
-            currentINR: valINR,
-            gainINR: valINR - invINR,
-            gainPct: invINR > 0 ? ((valINR - invINR) / invINR) * 100 : 0,
-            byMember: { [mName]: { shares: 1, currentINR: valINR, investedINR: invINR } },
-            manual: true
-          });
+        // Phase 2: Fetch live stock quotes + FX in parallel with 3.5s timeout
+        if (showPopup) showSyncPopup(`Updating live prices (${syms.length} stocks)…`);
+        const liveMap = Object.assign({}, savedPrices);
+        const quoteJobs = syms.map(async sym => {
+          try {
+            const qRes = await fetchWithTimeout(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(PF_FINNHUB_KEY)}`, 3500);
+            if (qRes.ok) {
+              const q = await qRes.json();
+              if (q && typeof q.c === 'number' && q.c > 0) liveMap[sym] = q.c;
+            }
+          } catch (_) {}
         });
+        const fxJob = (!(state.ext.portfolio && state.ext.portfolio.usdInrRate > 40) && !(Number(parsed.fxRate) > 40))
+          ? fetchWithTimeout('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR', 3500)
+              .then(r => r.json()).then(j => { if (j && j.rates && j.rates.INR) rate = Number(j.rates.INR); }).catch(() => {})
+          : Promise.resolve();
 
-        let totalBrokerCashINR = 0;
-        (Array.isArray(parsed.bankAccounts) ? parsed.bankAccounts : []).forEach(b => {
-          const bal = Number(b && b.balance) || 0;
-          if (!(bal > 0)) return;
-          const bINR = (b.currency === 'USD') ? bal * rate : bal;
-          totalBrokerCashINR += bINR;
-          const rawOwner = String(b.name || '').replace(/\s*vested$/i, '').trim();
-          const mName = mapPortfolioAccountToMember(rawOwner);
-          const match = Object.values(acctTotals).find(a => a.memberName === mName);
-          if (match) {
-            match.brokerCashINR += bINR;
-          } else {
-            const key = 'cash_' + (b.id || mName);
-            acctTotals[key] = { id: key, name: b.name || mName, memberName: mName, investedINR: 0, currentINR: 0, gainINR: 0, brokerCashINR: bINR };
-          }
-        });
-
-        holdings.sort((a, b) => b.currentINR - a.currentINR);
-        state.ext.detailedPortfolio = {
-          accounts: Object.values(acctTotals).filter(a => a.currentINR > 0 || a.investedINR > 0 || a.brokerCashINR > 0),
-          holdings,
-          totalBrokerCashINR,
-          usdInrRate: rate,
-          updatedAt: new Date().toISOString()
-        };
+        await Promise.all([...quoteJobs, fxJob]);
+        state.ext.detailedPortfolio = buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, liveMap, rate);
+        saveExtCache();
+        render();
       } catch (_) {}
     }
 
