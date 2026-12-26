@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-10" />
+  <meta name="app-build" content="2026-12-26-11" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -1241,27 +1241,15 @@
       </div>
       <form onsubmit="saveSettings(event)">
         <div class="modal-body">
-          <div class="form-group">
-            <label class="form-label" for="setSheetsUrl">VishWealth Google Sheets Sync URL (/exec)</label>
-            <input type="url" id="setSheetsUrl" class="form-input" />
-          </div>
-          <div class="form-row-2">
-            <div class="form-group">
-              <label class="form-label" for="setPortfolioUrl">Stock Portfolio Summary JSON URL</label>
-              <input type="url" id="setPortfolioUrl" class="form-input" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="setPortfolioOwner">Stock Portfolio Holder</label>
-              <select id="setPortfolioOwner" class="form-select"></select>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="setLedgerUrl">VishLedger Sync URL (Dad's Profit Transfers)</label>
-            <input type="url" id="setLedgerUrl" class="form-input" />
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+            <button type="button" class="btn-secondary" style="padding:10px 4px;font-size:0.75rem;display:flex;flex-direction:column;align-items:center;gap:3px;" onclick="closeModal('settingsModal');syncAllData(true);"><span>🔄</span><span>Sync</span></button>
+            <button type="button" class="btn-secondary" style="padding:10px 4px;font-size:0.75rem;display:flex;flex-direction:column;align-items:center;gap:3px;" onclick="closeModal('settingsModal');openBackupModal();"><span>🛡️</span><span>Backups</span></button>
+            <button type="button" class="btn-secondary" style="padding:10px 4px;font-size:0.75rem;display:flex;flex-direction:column;align-items:center;gap:3px;" onclick="openMemberModal()"><span>👥</span><span>Members</span></button>
+            <button type="button" class="btn-danger" style="padding:10px 4px;font-size:0.75rem;display:flex;flex-direction:column;align-items:center;gap:3px;" onclick="closeModal('settingsModal');lockApp();"><span>🔒</span><span>Lock</span></button>
           </div>
           <div class="sub-box">
-            <div style="font-size:0.78rem;font-weight:800;color:var(--navy-deep);">📈 Detailed Stock Account Sync (Per-Person &amp; Stocks)</div>
-            <div id="setPfAuthStatus" style="font-size:0.75rem;color:var(--text-sub);">Not connected on this device.</div>
+            <div style="font-size:0.78rem;font-weight:800;color:var(--navy-deep);">📈 Stock Account Sync</div>
+            <div id="setPfAuthStatus" style="font-size:0.75rem;color:var(--text-sub);">Not connected.</div>
             <div class="form-row-2" id="setPfCredRow">
               <div class="form-group" style="grid-column:1/-1;">
                 <label class="form-label" for="setPfApiKey">Firebase Web API Key</label>
@@ -1277,32 +1265,50 @@
               </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="setPfConnectBtn" class="btn-primary" style="padding:6px 12px;font-size:0.76rem;" onclick="connectPortfolioAuth()">🔑 Connect &amp; Sync Stocks</button>
+              <button type="button" id="setPfConnectBtn" class="btn-primary" style="padding:6px 12px;font-size:0.76rem;" onclick="connectPortfolioAuth()">🔑 Connect &amp; Sync</button>
               <button type="button" id="setPfSaveKeyBtn" class="btn-gold" style="padding:6px 12px;font-size:0.76rem;display:none;" onclick="savePortfolioApiKeyOnly()">💾 Save API Key &amp; Sync</button>
               <button type="button" id="setPfLogoutBtn" class="btn-danger" style="padding:6px 12px;font-size:0.76rem;display:none;" onclick="disconnectPortfolioAuth()">Sign Out</button>
             </div>
           </div>
           <div class="sub-box">
-            <div style="font-size:0.78rem;font-weight:800;color:var(--navy-deep);">🛡️ Bank-Level Security</div>
-            <div style="font-size:0.74rem;color:var(--text-sub);">Auto-locks after 2m idle or 30s in background. 5 wrong PINs trigger cooldown.</div>
+            <div style="font-size:0.78rem;font-weight:800;color:var(--navy-deep);">🛡️ Security</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="setBioBtn" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;" onclick="toggleBiometrics()">👆 Enable Biometrics</button>
-              <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;" onclick="changeAppPin()">🔑 Change PIN</button>
+              <button type="button" id="setBioBtn" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;" onclick="toggleBiometrics()">👆 Biometrics</button>
+              <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;" onclick="changeAppPin()">🔑 PIN</button>
               <button type="button" id="setInstantLockBtn" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;" onclick="toggleInstantLock()"></button>
             </div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;">
-            <button type="button" class="btn-secondary" onclick="closeModal('settingsModal');syncAllData(true);">🔄 Sync Now</button>
-            <button type="button" class="btn-secondary" onclick="closeModal('settingsModal');openBackupModal();">🛡️ Backups</button>
-            <button type="button" class="btn-secondary" onclick="openMemberModal()">👤 Family Members</button>
-            <button type="button" class="btn-secondary" onclick="copyFinanceCodeGs()">📋 Copy Code.gs</button>
-            <button type="button" class="btn-secondary" onclick="exportAllJson()">📦 Export JSON</button>
-            <button type="button" class="btn-danger" style="padding:7px 12px;font-size:0.81rem;" onclick="closeModal('settingsModal');lockApp();">🔒 Lock App</button>
-          </div>
+          <details style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg-subtle);">
+            <summary style="cursor:pointer;font-size:0.78rem;font-weight:800;color:var(--navy-deep);">⚙️ Sync URLs &amp; Export</summary>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+              <div class="form-group">
+                <label class="form-label" for="setSheetsUrl">VishWealth Sheets URL</label>
+                <input type="url" id="setSheetsUrl" class="form-input" />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="setPortfolioUrl">Portfolio Summary URL</label>
+                  <input type="url" id="setPortfolioUrl" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="setPortfolioOwner">Portfolio Holder</label>
+                  <select id="setPortfolioOwner" class="form-select"></select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setLedgerUrl">VishLedger Sync URL</label>
+                <input type="url" id="setLedgerUrl" class="form-input" />
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;" onclick="copyFinanceCodeGs()">📋 Code.gs</button>
+                <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;" onclick="exportAllJson()">📦 Export JSON</button>
+              </div>
+            </div>
+          </details>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="closeModal('settingsModal')">Close</button>
-          <button type="submit" class="btn-primary">Save Settings</button>
+          <button type="submit" class="btn-primary">Save</button>
         </div>
       </form>
     </div>
@@ -4297,8 +4303,8 @@
         saveKeyBtn.style.display = 'none';
         outBtn.style.display = 'none';
       }
-      document.getElementById('setBioBtn').textContent = isBioEnabled() ? '👆 Biometrics: ON (Tap to Off)' : '👆 Enable Biometrics';
-      document.getElementById('setInstantLockBtn').textContent = (m.instantLock ? '⚡ Lock on Switch: ON' : '⚡ Lock on Switch: 30s');
+      document.getElementById('setBioBtn').textContent = isBioEnabled() ? '👆 Biometrics: ON' : '👆 Biometrics: OFF';
+      document.getElementById('setInstantLockBtn').textContent = (m.instantLock ? '⚡ Lock: Instant' : '⚡ Lock: 30s');
       openModal('settingsModal');
     }
 
