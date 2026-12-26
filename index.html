@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-17" />
+  <meta name="app-build" content="2026-12-26-18" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -971,8 +971,8 @@
           <input type="hidden" id="fdFromLabel" />
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label" for="fdPurpose">Assigned Purpose / Future Task *</label>
-              <input type="text" id="fdPurpose" class="form-input" placeholder="e.g. Sister Wedding, House Reserve" required />
+              <label class="form-label" for="fdBank">Bank / Institution *</label>
+              <input type="text" id="fdBank" class="form-input" placeholder="e.g. Canara, SBI FD #402" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="fdOwner">FD Holder / Belongs To *</label>
@@ -981,8 +981,8 @@
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label" for="fdBank">Bank / Institution *</label>
-              <input type="text" id="fdBank" class="form-input" placeholder="e.g. SBI FD #402" required />
+              <label class="form-label" for="fdPurpose">Assigned Purpose (Optional)</label>
+              <input type="text" id="fdPurpose" class="form-input" placeholder="e.g. Sister Wedding, Emergency" />
             </div>
             <div class="form-group">
               <label class="form-label" for="fdCatId">Category</label>
@@ -2496,12 +2496,12 @@
           const take = Math.min(sl.amount, Math.max(0, activeRem - carved));
           if (take > 0 && catBreakdown[sl.categoryId]) {
             carved += take;
-            addToCat(sl.categoryId, { icon: '📜', label: `${f.bank} (Portion)`, remark: `${f.owner} • ${sl.remark || f.purpose}`, amount: take });
+            addToCat(sl.categoryId, { icon: '📜', label: `${f.bank || f.purpose} (Portion)`, remark: `${f.owner}${sl.remark || f.purpose ? ' • ' + (sl.remark || f.purpose) : ''}`, amount: take });
           }
         });
         const rem = Math.max(0, activeRem - carved);
         if (rem > 0 && f.categoryId && catBreakdown[f.categoryId]) {
-          addToCat(f.categoryId, { icon: '📜', label: `${f.bank} — ${f.purpose}`, remark: `${f.owner}${f.note ? ' • ' + f.note : ''}`, amount: rem });
+          addToCat(f.categoryId, { icon: '📜', label: f.bank ? `${f.bank}${f.purpose ? ' — ' + f.purpose : ''}` : f.purpose, remark: `${f.owner}${f.note ? ' • ' + f.note : ''}`, amount: rem });
         }
       });
 
@@ -2934,7 +2934,7 @@
                 <div class="card item-card has-side expandable" onclick="toggleCardExpand(this, event)">
                   <div class="item-main">
                     <div class="item-head">
-                      <div class="item-title">🎯 ${escapeHTML(f.purpose)}</div>
+                      <div class="item-title">📜 ${escapeHTML(f.bank || f.purpose || 'Fixed Deposit')}</div>
                       <span class="badge blue">👤 ${escapeHTML(f.owner || 'Family / Joint')}</span>
                     </div>
                     <div class="item-bal">
@@ -2943,7 +2943,8 @@
                     </div>
                     <div class="item-date">${escapeHTML(formatDate(f.startDate))}${f.maturityDate ? ` &rarr; ${escapeHTML(formatDate(f.maturityDate))}` : ''}</div>
                     <div class="item-details">
-                      <div class="item-sub">${escapeHTML(f.bank)}${f.rate > 0 ? ` &bull; ${f.rate}% p.a.` : ''}</div>
+                      ${f.purpose ? `<div class="item-sub">Purpose: <strong>${escapeHTML(f.purpose)}</strong></div>` : ''}
+                      ${f.rate > 0 ? `<div class="item-sub">Interest: <strong>${f.rate}% p.a.</strong></div>` : ''}
                       <div class="item-sub">
                         Principal: <strong>${formatINR(f.principal)}</strong>
                         ${f.withdrawn > 0 ? ` &bull; <span class="text-red">Withdrawn: <strong>${formatINR(f.withdrawn)}</strong></span>` : ''}
@@ -3351,7 +3352,7 @@
 
       document.getElementById('alSourceType').value = sourceType;
       document.getElementById('alSourceId').value = sourceId;
-      document.getElementById('alSourceInfo').textContent = `${sourceType === 'fd' ? src.bank + ' (' + src.purpose + ')' : src.name} • Total: ${formatINR(totalAmt)} • Unallocated: ${formatINR(avail)}`;
+      document.getElementById('alSourceInfo').textContent = `${sourceType === 'fd' ? (src.bank + (src.purpose ? ' (' + src.purpose + ')' : '')) : src.name} • Total: ${formatINR(totalAmt)} • Unallocated: ${formatINR(avail)}`;
       document.getElementById('alCatId').innerHTML = catOptsHtml(getCategories()[1]?.id || getCategories()[0]?.id || '', false);
       document.getElementById('alAmount').value = '';
       document.getElementById('alAmount').max = avail > 0 ? avail : totalAmt;
@@ -3417,7 +3418,7 @@
         list.push(`<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)} • ${formatINR(a.balance)})</option>`);
       });
       state.db.fds.filter(f => f.status === 'Active' && (f.principal - f.withdrawn) > 0).forEach(f => {
-        list.push(`<option value="fd:${escapeHTML(f.id)}">📜 ${escapeHTML(f.bank)} — ${escapeHTML(f.purpose)} (${formatINR(f.principal - f.withdrawn)})</option>`);
+        list.push(`<option value="fd:${escapeHTML(f.id)}">📜 ${escapeHTML(f.bank)}${f.purpose ? ' — ' + escapeHTML(f.purpose) : ''} (${formatINR(f.principal - f.withdrawn)})</option>`);
       });
       if (allowLoans) {
         getLoans().filter(ln => ln.status === 'Active' && (ln.principal - ln.repaid) > 0).forEach(ln => {
@@ -3452,7 +3453,7 @@
         if (amt > rem + 0.01) { showToast(`FD only has ${formatINR(rem)} remaining.`); return { ok: false }; }
         f.withdrawn += amt;
         if (f.principal - f.withdrawn <= 0.005) { f.withdrawn = f.principal; f.status = 'Closed'; }
-        return { ok: true, fromLabel: `${f.bank} (${f.purpose})`, kind: 'fd_withdraw', targetFdId: f.id, ownerHint: f.owner };
+        return { ok: true, fromLabel: f.bank + (f.purpose ? ` (${f.purpose})` : ''), kind: 'fd_withdraw', targetFdId: f.id, ownerHint: f.owner };
       }
       if (fromVal.startsWith('loan:')) {
         const ln = getLoans().find(x => x.id === fromVal.slice(5));
@@ -4006,9 +4007,9 @@
           id: genId('tx'), date: payload.startDate,
           kind: ded.kind === 'from_vishledger' ? 'from_vishledger' : (ded.kind === 'fd_withdraw' ? 'fd_withdraw' : 'fd_create'),
           targetId: ded.targetFdId || payload.id, targetType: 'fd',
-          fromLabel: ded.fromLabel, toLabel: `${payload.bank} (${payload.purpose})`,
+          fromLabel: ded.fromLabel, toLabel: `${payload.bank}${payload.purpose ? ' (' + payload.purpose + ')' : ''}`,
           categoryId: cid, amount: payload.principal,
-          mode: payload.bank, purpose: payload.purpose, note: payload.note || `${ded.fromLabel} → ${payload.bank}`,
+          mode: payload.bank, purpose: payload.purpose || payload.bank, note: payload.note || `${ded.fromLabel} → ${payload.bank}`,
           extRef, createdAt: todayISO()
         });
         if (extRef) state.db.meta.acceptedTransferIds[extRef] = true;
@@ -4024,7 +4025,7 @@
       if (!f) return;
       const rem = Math.max(0, f.principal - f.withdrawn);
       document.getElementById('fdwId').value = f.id;
-      document.getElementById('fdwInfo').textContent = `${f.purpose} (${f.bank}) • Owner: ${f.owner} • Active: ${formatINR(rem)}`;
+      document.getElementById('fdwInfo').textContent = `${f.bank}${f.purpose ? ' (' + f.purpose + ')' : ''} • Owner: ${f.owner} • Active: ${formatINR(rem)}`;
       document.getElementById('fdwAmount').value = '';
       document.getElementById('fdwAmount').max = rem;
       document.getElementById('fdwDate').value = todayISO();
@@ -4100,7 +4101,7 @@
 
     function deleteFd(id) {
       const f = state.db.fds.find(x => x.id === id);
-      openConfirm('Delete Fixed Deposit', `Delete "${f ? `${f.bank} — ${f.purpose}` : 'this FD'}"?`, () => {
+      openConfirm('Delete Fixed Deposit', `Delete "${f ? (f.bank + (f.purpose ? ' — ' + f.purpose : '')) : 'this FD'}"?`, () => {
         state.db.fds = state.db.fds.filter(x => x.id !== id);
         state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => !(al.sourceType === 'fd' && al.sourceId === id));
         saveDB();
