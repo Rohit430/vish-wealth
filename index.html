@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-12" />
+  <meta name="app-build" content="2026-12-26-13" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -1231,9 +1231,9 @@
               <button type="button" class="ast-mode-btn" data-mode="fd" onclick="setAstMode('fd')"><span>📜</span><span>Create New FD</span></button>
             </div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="astTarget">Put This Money Into *</label>
-            <select id="astTarget" class="form-select" onchange="syncAstModeFromSelect()" required></select>
+          <div class="form-group" id="astTargetWrap">
+            <label class="form-label" id="astTargetLabel" for="astTarget">Put This Money Into *</label>
+            <select id="astTarget" class="form-select" required></select>
           </div>
           <div class="form-group">
             <label class="form-label" for="astCatId">Assign Category</label>
@@ -4215,27 +4215,34 @@
       document.getElementById('astCatId').innerHTML = catOptsHtml('cat_savings', true);
       const hasCash = state.db.accounts.some(a => a.kind === 'cash');
       const hasBank = state.db.accounts.some(a => a.kind === 'bank');
-      document.getElementById('astTarget').innerHTML =
-        `<option value="__NEW_FD__">📜 Create New FD / Assigned Goal</option>` +
-        state.db.accounts.map(a => `<option value="${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`).join('') +
-        (!hasCash ? `<option value="__NEW_CASH__">💵 Create "Home Cash" Wallet &amp; Keep as Cash</option>` : '') +
-        (!hasBank ? `<option value="__NEW_BANK__">🏦 Create "Savings Bank" Account &amp; Deposit</option>` : '');
       setAstMode(hasCash ? 'cash' : (hasBank ? 'bank' : 'fd'));
       openModal('assignTransferModal');
     }
 
     function setAstMode(mode) {
       const sel = document.getElementById('astTarget');
+      const wrap = document.getElementById('astTargetWrap');
+      const lbl = document.getElementById('astTargetLabel');
+      document.querySelectorAll('#astModeRow .ast-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
       if (mode === 'fd') {
+        sel.innerHTML = `<option value="__NEW_FD__">📜 Create New FD / Assigned Goal</option>`;
         sel.value = '__NEW_FD__';
-      } else if (mode === 'cash') {
-        const cashAcc = state.db.accounts.find(a => a.kind === 'cash');
-        sel.value = cashAcc ? cashAcc.id : '__NEW_CASH__';
-      } else if (mode === 'bank') {
-        const bankAcc = state.db.accounts.find(a => a.kind === 'bank');
-        sel.value = bankAcc ? bankAcc.id : '__NEW_BANK__';
+        wrap.style.display = 'none';
+        return;
       }
-      syncAstModeFromSelect();
+      const list = state.db.accounts.filter(a => a.kind === (mode === 'cash' ? 'cash' : 'bank'));
+      if (list.length === 0) {
+        sel.innerHTML = mode === 'cash'
+          ? `<option value="__NEW_CASH__">💵 Home Cash (New Wallet)</option>`
+          : `<option value="__NEW_BANK__">🏦 Savings Bank (New Account)</option>`;
+        sel.value = mode === 'cash' ? '__NEW_CASH__' : '__NEW_BANK__';
+        wrap.style.display = 'none';
+      } else {
+        lbl.textContent = mode === 'cash' ? 'Which Cash Wallet? *' : 'Which Bank Account? *';
+        sel.innerHTML = list.map(a => `<option value="${escapeHTML(a.id)}">${mode === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`).join('');
+        sel.value = list[0].id;
+        wrap.style.display = list.length > 1 ? 'flex' : 'none';
+      }
     }
 
     function syncAstModeFromSelect() {
