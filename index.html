@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-09" />
+  <meta name="app-build" content="2026-12-26-10" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -2886,15 +2886,18 @@
           </div>
         </div>
 
-        <div class="card item-card" style="margin-bottom:16px;background:linear-gradient(135deg,var(--navy-deep) 0%,var(--navy-rich) 100%);color:#fff;border-color:rgba(244,210,126,0.4);">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div>
-              <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:#C1D1EA;font-weight:700;">Total Investment Portfolio</div>
-              <div style="font-size:1.7rem;font-weight:800;color:#FFF9EB;">${formatINR(totalInvFundValue)}</div>
+        <div class="hero-card" style="margin-bottom:16px;">
+          <div class="hero-lbl">Total Investment Portfolio</div>
+          <div class="hero-val">${formatINR(totalInvFundValue)}</div>
+          <div class="bucket-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            <div class="bucket-tile" style="cursor:default;">
+              <div class="b-lbl">Invested</div>
+              <div class="b-val">${formatINR(totalInvFundCost)}</div>
             </div>
-            <div style="text-align:right;">
-              <div style="font-size:0.75rem;color:#C1D1EA;">Invested: ${formatINR(totalInvFundCost)}</div>
-              <div style="font-size:0.95rem;font-weight:800;color:${totalInvGain >= 0 ? '#6EE7B7' : '#FCA5A5'};">${totalInvGain >= 0 ? '+' : ''}${formatINR(totalInvGain)} Net Gain</div>
+            <div class="bucket-tile" style="cursor:default;">
+              <div class="b-lbl">Net Gain</div>
+              <div class="b-val" style="color:${totalInvGain >= 0 ? '#6EE7B7' : '#FCA5A5'};">${totalInvGain >= 0 ? '+' : ''}${formatINR(totalInvGain)}</div>
+              ${totalInvFundCost > 0 ? `<div class="b-sub" style="color:${totalInvGain >= 0 ? '#A7F3D0' : '#FECACA'};">${((totalInvGain / totalInvFundCost) * 100 >= 0 ? '+' : '')}${((totalInvGain / totalInvFundCost) * 100).toFixed(1)}%</div>` : ''}
             </div>
           </div>
         </div>
