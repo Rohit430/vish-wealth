@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-11" />
+  <meta name="app-build" content="2026-12-26-12" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -642,6 +642,26 @@
   </nav>
 
   <div id="toastContainer" class="toast-container"></div>
+
+  <!-- MODAL: ADD / EDIT CATEGORY -->
+  <!-- MODAL: MANAGE CATEGORIES -->
+  <div id="manageCategoriesModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('manageCategoriesModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Manage Categories</h2>
+        <button type="button" onclick="closeModal('manageCategoriesModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="btn-primary" style="padding:7px 12px;font-size:0.8rem;" onclick="openCategoryModal()">+ Add Category</button>
+        </div>
+        <div id="manageCatList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary" onclick="closeModal('manageCategoriesModal')">Done</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: ADD / EDIT CATEGORY -->
   <div id="categoryModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('categoryModal')">
@@ -2562,7 +2582,7 @@
         <!-- MANAGEABLE CATEGORIES SECTION -->
         <div class="section-header">
           <h2 class="section-title">Funds by Category (${cats.length})</h2>
-          <button type="button" class="btn-primary" style="padding:7px 12px;font-size:0.8rem;" onclick="openCategoryModal()">+ Add Category</button>
+          <button type="button" class="btn-primary" style="padding:7px 12px;font-size:0.8rem;" onclick="openManageCategoriesModal()">Manage Categories</button>
         </div>
 
         <div class="cat-grid">
@@ -2597,11 +2617,11 @@
                     `).join('')}
                   </div>
                 `}
-                <div class="card-actions">
-                  ${c.isCoreInvestment ? `<button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;" onclick="navigate('investments')">Open Investments →</button>` : ''}
-                  <button type="button" class="btn-secondary" style="padding:5px 9px;font-size:0.78rem;" title="Edit category" aria-label="Edit category" onclick="openCategoryModal(${escAttr(c.id)})">✏️</button>
-                  ${cats.length > 1 && !c.isCoreInvestment ? `<button type="button" class="btn-danger" style="padding:5px 9px;font-size:0.78rem;" title="Delete category" aria-label="Delete category" onclick="deleteCategory(${escAttr(c.id)})">🗑️</button>` : ''}
-                </div>
+                ${c.isCoreInvestment ? `
+                  <div class="card-actions">
+                    <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;" onclick="navigate('investments')">Open Investments →</button>
+                  </div>
+                ` : ''}
               </div>
             `;
           }).join('')}
@@ -3106,6 +3126,32 @@
       return noneOpt + getCategories().map(c => `<option value="${escapeHTML(c.id)}" ${selectedId === c.id ? 'selected' : ''}>${escapeHTML(c.icon)} ${escapeHTML(c.name)}</option>`).join('');
     }
 
+    function renderManageCategoriesList() {
+      const el = document.getElementById('manageCatList');
+      if (!el) return;
+      const cats = getCategories();
+      el.innerHTML = cats.map(c => `
+        <div class="transfer-row">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span style="width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:${escapeHTML(c.color)}18;color:${escapeHTML(c.color)};flex-shrink:0;">${escapeHTML(c.icon)}</span>
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:0.86rem;color:var(--navy-deep);">${escapeHTML(c.name)}</div>
+              ${c.desc ? `<div style="font-size:0.72rem;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(c.desc)}</div>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button type="button" class="btn-secondary" style="padding:5px 9px;font-size:0.78rem;" title="Edit category" aria-label="Edit category" onclick="openCategoryModal(${escAttr(c.id)})">✏️</button>
+            ${cats.length > 1 && !c.isCoreInvestment ? `<button type="button" class="btn-danger" style="padding:5px 9px;font-size:0.78rem;" title="Delete category" aria-label="Delete category" onclick="deleteCategory(${escAttr(c.id)})">🗑️</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openManageCategoriesModal() {
+      renderManageCategoriesList();
+      openModal('manageCategoriesModal');
+    }
+
     function openCategoryModal(id = null) {
       if (id) {
         const c = getCategoryById(id);
@@ -3149,6 +3195,7 @@
       state.db.meta.categories = cats;
       saveDB();
       closeModal('categoryModal');
+      renderManageCategoriesList();
       render();
       showToast('Category saved.');
     }
@@ -3164,6 +3211,7 @@
         state.db.fds.forEach(f => { if (f.categoryId === id) { f.categoryId = ''; state.db.meta.itemCategories.fds[f.id] = ''; } });
         state.db.investments.forEach(v => { if (v.categoryId === id) { v.categoryId = 'cat_investment'; state.db.meta.itemCategories.investments[v.id] = 'cat_investment'; } });
         saveDB();
+        renderManageCategoriesList();
         render();
         showToast('Category deleted.');
       });
