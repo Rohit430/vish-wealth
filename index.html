@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-05" />
+  <meta name="app-build" content="2026-12-26-06" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -465,6 +465,38 @@
       pointer-events: none;
     }
 
+    /* Quick Money Flow Presets & Preview */
+    .flow-presets {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .flow-preset-btn {
+      padding: 6px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .flow-preset-btn:hover { border-color: var(--gold); background: var(--gold-tint); }
+    .flow-preset-btn.active { background: var(--navy); color: #FFF9EB; border-color: var(--navy); }
+    .flow-preview {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(11,25,51,0.05), rgba(200,148,42,0.1));
+      border: 1px solid var(--gold-border); font-size: 0.8rem; font-weight: 700; color: var(--navy);
+    }
+    .flow-preview-arrow { color: var(--gold-dark, #B07C1B); font-weight: 800; flex-shrink: 0; }
+    .flow-hint { font-size: 0.73rem; color: var(--text-muted); margin-top: 3px; }
+    .ast-mode-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .ast-mode-btn {
+      padding: 9px 6px; border-radius: 10px; font-size: 0.76rem; font-weight: 700;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text);
+      display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
+    }
+    .ast-mode-btn.active {
+      background: var(--gold-tint); border-color: var(--gold); color: var(--navy);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
     @media (min-width: 1024px) {
       .top-nav { display: grid; grid-template-columns: 1fr auto 1fr; }
       .top-nav .brand { justify-self: start; }
@@ -737,13 +769,39 @@
       <form onsubmit="saveMoneyTransfer(event)">
         <div class="modal-body">
           <div class="form-group">
+            <span class="form-label">Quick Flows</span>
+            <div class="flow-presets" id="tmPresets">
+              <button type="button" class="flow-preset-btn" data-preset="profit_fd" onclick="applyTmPreset('profit_fd')">💼 Profit → 📜 FD</button>
+              <button type="button" class="flow-preset-btn" data-preset="profit_bank" onclick="applyTmPreset('profit_bank')">💼 Profit → 🏦 Savings</button>
+              <button type="button" class="flow-preset-btn" data-preset="profit_cash" onclick="applyTmPreset('profit_cash')">💼 Profit → 💵 Keep Cash</button>
+              <button type="button" class="flow-preset-btn" data-preset="bank_cash" onclick="applyTmPreset('bank_cash')">🏦 Bank → 💵 Cash</button>
+              <button type="button" class="flow-preset-btn" data-preset="break_fd" onclick="applyTmPreset('break_fd')">📜 Break FD</button>
+              <button type="button" class="flow-preset-btn" data-preset="loan" onclick="applyTmPreset('loan')">🤝 Give Loan</button>
+              <button type="button" class="flow-preset-btn" data-preset="expense" onclick="applyTmPreset('expense')">🧾 Expense</button>
+            </div>
+          </div>
+          <div class="form-group">
             <label class="form-label" for="tmFrom">Where Money Comes From *</label>
-            <select id="tmFrom" class="form-select" required></select>
+            <select id="tmFrom" class="form-select" onchange="updateTmFlowPreview()" required></select>
+            <div id="tmFromHint" class="flow-hint"></div>
           </div>
           <div class="form-group">
             <label class="form-label" for="tmTo">Where Money Goes To *</label>
             <select id="tmTo" class="form-select" onchange="onTmToChange(this.value)" required></select>
           </div>
+          <div id="tmNewAccBox" class="sub-box" style="display:none;">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="tmNewAccName" id="tmNewAccLabel">New Wallet / Account Name *</label>
+                <input type="text" id="tmNewAccName" class="form-input" placeholder="e.g. Home Cash" oninput="updateTmFlowPreview()" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tmNewAccOwner">Family Member *</label>
+                <select id="tmNewAccOwner" class="form-select"></select>
+              </div>
+            </div>
+          </div>
+          <div id="tmFlowPreview" class="flow-preview"></div>
           <div id="tmLoanBox" class="sub-box" style="display:none;">
             <div class="form-row-2">
               <div class="form-group">
@@ -773,7 +831,7 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="tmAmount">Amount (₹) *</label>
-              <input type="text" inputmode="decimal" id="tmAmount" class="form-input amt-input" required />
+              <input type="text" inputmode="decimal" id="tmAmount" class="form-input amt-input" oninput="updateTmFlowPreview()" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="tmDate">Date *</label>
@@ -1108,8 +1166,16 @@
           <input type="hidden" id="astTxId" />
           <div id="astSummary" style="padding:10px 12px;border-radius:10px;background:var(--gold-tint);border:1px solid var(--gold-border);font-size:0.84rem;"></div>
           <div class="form-group">
+            <span class="form-label">Choose Where To Keep It *</span>
+            <div class="ast-mode-row" id="astModeRow">
+              <button type="button" class="ast-mode-btn" data-mode="cash" onclick="setAstMode('cash')"><span>💵</span><span>Keep as Cash</span></button>
+              <button type="button" class="ast-mode-btn" data-mode="bank" onclick="setAstMode('bank')"><span>🏦</span><span>Savings / Bank</span></button>
+              <button type="button" class="ast-mode-btn" data-mode="fd" onclick="setAstMode('fd')"><span>📜</span><span>Create New FD</span></button>
+            </div>
+          </div>
+          <div class="form-group">
             <label class="form-label" for="astTarget">Put This Money Into *</label>
-            <select id="astTarget" class="form-select" required></select>
+            <select id="astTarget" class="form-select" onchange="syncAstModeFromSelect()" required></select>
           </div>
           <div class="form-group">
             <label class="form-label" for="astCatId">Assign Category</label>
@@ -3158,6 +3224,8 @@
       fromEl.innerHTML = buildFundingOptions({ allowOpening: false, allowProfit: true, allowIncome: true, allowLoans: true });
       const toOpts = [
         ...state.db.accounts.map(a => `<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`),
+        `<option value="new_cash">💵 New Cash Wallet (Keep as Cash)</option>`,
+        `<option value="new_bank">🏦 New Savings / Bank Account</option>`,
         `<option value="new_fd">📜 Create New FD / Assigned Reserve</option>`,
         ...state.db.investments.map(v => `<option value="inv:${escapeHTML(v.id)}">🪙 ${escapeHTML(v.name)} (${escapeHTML(v.category)})</option>`),
         `<option value="loan:give">🤝 Give Loan / Advance (Dad's Business / Family / Outside)</option>`,
@@ -3169,20 +3237,114 @@
       document.getElementById('tmAmount').value = '';
       document.getElementById('tmDate').value = todayISO();
       document.getElementById('tmCatId').innerHTML = catOptsHtml('', true);
-      document.getElementById('tmLoanOwner').innerHTML = ownerOptsHtml(state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]);
+      const defOwner = state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0];
+      document.getElementById('tmLoanOwner').innerHTML = ownerOptsHtml(defOwner);
+      document.getElementById('tmNewAccOwner').innerHTML = ownerOptsHtml(defOwner);
+      document.getElementById('tmNewAccName').value = '';
       document.getElementById('tmLoanGroup').value = "Dad's Business";
       document.getElementById('tmLoanName').value = 'Sanjay Vishwakarma (Business)';
       document.getElementById('tmLoanDue').value = '';
       document.getElementById('tmRemark').value = '';
+      document.querySelectorAll('#tmPresets .flow-preset-btn').forEach(b => b.classList.remove('active'));
       onTmToChange(toEl.value);
       openModal('transferMoneyModal');
+    }
+
+    function applyTmPreset(preset) {
+      const fromEl = document.getElementById('tmFrom');
+      const toEl = document.getElementById('tmTo');
+      const remarkEl = document.getElementById('tmRemark');
+      const catEl = document.getElementById('tmCatId');
+      const firstBank = state.db.accounts.find(a => a.kind === 'bank');
+      const firstCash = state.db.accounts.find(a => a.kind === 'cash');
+      const firstFd = state.db.fds.find(f => f.status === 'Active' && (f.principal - f.withdrawn) > 0);
+      const cashTarget = firstCash ? `acc:${firstCash.id}` : 'new_cash';
+      const bankTarget = firstBank ? `acc:${firstBank.id}` : 'new_bank';
+
+      const presets = {
+        profit_fd: { from: 'ext:dad_profit', to: 'new_fd', cat: 'cat_savings', remark: 'Business Excess Profit → FD' },
+        profit_bank: { from: 'ext:dad_profit', to: bankTarget, cat: 'cat_savings', remark: 'Business Excess Profit → Savings' },
+        profit_cash: { from: 'ext:dad_profit', to: cashTarget, cat: 'cat_savings', remark: 'Business Excess Profit (Kept as Cash)' },
+        bank_cash: { from: firstBank ? `acc:${firstBank.id}` : fromEl.value, to: cashTarget, cat: '', remark: 'Cash Withdrawal from Bank' },
+        break_fd: { from: firstFd ? `fd:${firstFd.id}` : fromEl.value, to: bankTarget, cat: 'cat_savings', remark: 'FD Matured / Broken → Bank' },
+        loan: { from: firstBank ? `acc:${firstBank.id}` : 'ext:dad_profit', to: 'loan:give', cat: '', remark: 'Loan / Advance Given' },
+        expense: { from: firstCash ? `acc:${firstCash.id}` : (firstBank ? `acc:${firstBank.id}` : 'ext:dad_profit'), to: 'ext:expense', cat: '', remark: 'Family Expense' }
+      };
+      const cfg = presets[preset];
+      if (!cfg) return;
+      if (cfg.from && [...fromEl.options].some(o => o.value === cfg.from)) fromEl.value = cfg.from;
+      if (cfg.to && [...toEl.options].some(o => o.value === cfg.to)) toEl.value = cfg.to;
+      if (cfg.cat) catEl.value = cfg.cat;
+      const presetRemarks = Object.values(presets).map(p => p.remark);
+      if (!remarkEl.value.trim() || presetRemarks.includes(remarkEl.value.trim())) remarkEl.value = cfg.remark;
+      document.querySelectorAll('#tmPresets .flow-preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
+      onTmToChange(toEl.value);
+      document.getElementById('tmAmount').focus();
+    }
+
+    function updateTmFlowPreview() {
+      const fromVal = document.getElementById('tmFrom').value || '';
+      const toVal = document.getElementById('tmTo').value || '';
+      const amt = parseNum(document.getElementById('tmAmount').value);
+      const hintEl = document.getElementById('tmFromHint');
+      const prevEl = document.getElementById('tmFlowPreview');
+
+      let availText = '';
+      let fromShort = 'Source';
+      if (fromVal === 'ext:dad_profit') {
+        fromShort = "💼 Dad's Profit";
+        availText = "Direct from Dad's business excess cash";
+      } else if (fromVal === 'ext:other_income') {
+        fromShort = '➕ External Income';
+        availText = 'Gift, interest, or other external inflow';
+      } else if (fromVal.startsWith('acc:')) {
+        const a = state.db.accounts.find(x => x.id === fromVal.slice(4));
+        if (a) { fromShort = `${a.kind === 'cash' ? '💵' : '🏦'} ${a.name}`; availText = `Available: ${formatINR(a.balance)}`; }
+      } else if (fromVal.startsWith('fd:')) {
+        const f = state.db.fds.find(x => x.id === fromVal.slice(3));
+        if (f) { fromShort = `📜 ${f.bank}`; availText = `Available in FD: ${formatINR(Math.max(0, f.principal - f.withdrawn))}`; }
+      } else if (fromVal.startsWith('loan:')) {
+        const ln = getLoans().find(x => x.id === fromVal.slice(5));
+        if (ln) { fromShort = `🤝 ${ln.borrowerName}`; availText = `Due back: ${formatINR(Math.max(0, ln.principal - ln.repaid))}`; }
+      }
+      hintEl.textContent = availText;
+
+      let toShort = 'Destination';
+      if (toVal === 'new_fd') toShort = '📜 New FD';
+      else if (toVal === 'new_cash') toShort = `💵 ${document.getElementById('tmNewAccName').value.trim() || 'Home Cash'}`;
+      else if (toVal === 'new_bank') toShort = `🏦 ${document.getElementById('tmNewAccName').value.trim() || 'Savings Bank'}`;
+      else if (toVal === 'loan:give') toShort = '🤝 Loan Given';
+      else if (toVal === 'ext:expense') toShort = '🧾 Direct Expense';
+      else if (toVal.startsWith('acc:')) {
+        const a = state.db.accounts.find(x => x.id === toVal.slice(4));
+        if (a) toShort = `${a.kind === 'cash' ? '💵' : '🏦'} ${a.name}`;
+      } else if (toVal.startsWith('inv:')) {
+        const v = state.db.investments.find(x => x.id === toVal.slice(4));
+        if (v) toShort = `🪙 ${v.name}`;
+      }
+
+      const amtTxt = amt > 0 ? formatINR(amt) : '₹0';
+      prevEl.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(fromShort)}</span><span class="flow-preview-arrow">── ${amtTxt} ──▶</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(toShort)}</span>`;
     }
 
     function onTmToChange(val) {
       const catEl = document.getElementById('tmCatId');
       const loanBox = document.getElementById('tmLoanBox');
+      const newAccBox = document.getElementById('tmNewAccBox');
+      const newAccName = document.getElementById('tmNewAccName');
+      const newAccLabel = document.getElementById('tmNewAccLabel');
       if (val && val.startsWith('inv:')) catEl.value = 'cat_investment';
       loanBox.style.display = (val === 'loan:give') ? 'flex' : 'none';
+      const isNewAcc = (val === 'new_cash' || val === 'new_bank');
+      newAccBox.style.display = isNewAcc ? 'flex' : 'none';
+      if (val === 'new_cash') {
+        newAccLabel.textContent = 'New Cash Wallet Name *';
+        if (!newAccName.value.trim() || newAccName.value.trim() === 'Savings Bank') newAccName.value = 'Home Cash';
+      } else if (val === 'new_bank') {
+        newAccLabel.textContent = 'New Bank Account Name *';
+        if (!newAccName.value.trim() || newAccName.value.trim() === 'Home Cash') newAccName.value = 'Savings Bank';
+      }
+      updateTmFlowPreview();
     }
 
     function logTx(txObj) {
@@ -3228,7 +3390,27 @@
       let targetType = 'expense';
       let kind = ded.kind;
 
-      if (toVal.startsWith('acc:')) {
+      if (toVal === 'new_cash' || toVal === 'new_bank') {
+        const kindNew = toVal === 'new_cash' ? 'cash' : 'bank';
+        const accName = document.getElementById('tmNewAccName').value.trim() || (kindNew === 'cash' ? 'Home Cash' : 'Savings Bank');
+        const ownerNew = document.getElementById('tmNewAccOwner').value || ded.ownerHint || getMembers()[0];
+        const newAcc = {
+          id: genId('acc'),
+          kind: kindNew,
+          name: accName,
+          owner: ownerNew,
+          balance: amt,
+          categoryId: catId || 'cat_savings',
+          note: remark || '',
+          updatedAt: todayISO()
+        };
+        state.db.accounts.push(newAcc);
+        state.db.meta.itemOwners.accounts[newAcc.id] = ownerNew;
+        toLabel = newAcc.name;
+        targetId = newAcc.id;
+        targetType = 'account';
+        if (ded.kind === 'inflow') kind = 'move';
+      } else if (toVal.startsWith('acc:')) {
         const dstAcc = state.db.accounts.find(a => a.id === toVal.slice(4));
         if (!dstAcc) return;
         dstAcc.balance += amt;
@@ -3718,10 +3900,42 @@
       document.getElementById('astSummary').innerHTML = `<strong>${formatINR(t.amount)}</strong> (${escapeHTML(t.mode || t.category)})<br>${escapeHTML(t.note || '')}`;
       document.getElementById('astPurpose').value = t.note || "Dad's Business Profit";
       document.getElementById('astCatId').innerHTML = catOptsHtml('cat_savings', true);
+      const hasCash = state.db.accounts.some(a => a.kind === 'cash');
+      const hasBank = state.db.accounts.some(a => a.kind === 'bank');
       document.getElementById('astTarget').innerHTML =
         `<option value="__NEW_FD__">📜 Create New FD / Assigned Goal</option>` +
-        state.db.accounts.map(a => `<option value="${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`).join('');
+        state.db.accounts.map(a => `<option value="${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`).join('') +
+        (!hasCash ? `<option value="__NEW_CASH__">💵 Create "Home Cash" Wallet &amp; Keep as Cash</option>` : '') +
+        (!hasBank ? `<option value="__NEW_BANK__">🏦 Create "Savings Bank" Account &amp; Deposit</option>` : '');
+      setAstMode(hasCash ? 'cash' : (hasBank ? 'bank' : 'fd'));
       openModal('assignTransferModal');
+    }
+
+    function setAstMode(mode) {
+      const sel = document.getElementById('astTarget');
+      if (mode === 'fd') {
+        sel.value = '__NEW_FD__';
+      } else if (mode === 'cash') {
+        const cashAcc = state.db.accounts.find(a => a.kind === 'cash');
+        sel.value = cashAcc ? cashAcc.id : '__NEW_CASH__';
+      } else if (mode === 'bank') {
+        const bankAcc = state.db.accounts.find(a => a.kind === 'bank');
+        sel.value = bankAcc ? bankAcc.id : '__NEW_BANK__';
+      }
+      syncAstModeFromSelect();
+    }
+
+    function syncAstModeFromSelect() {
+      const val = document.getElementById('astTarget').value;
+      let active = '';
+      if (val === '__NEW_FD__') active = 'fd';
+      else if (val === '__NEW_CASH__') active = 'cash';
+      else if (val === '__NEW_BANK__') active = 'bank';
+      else {
+        const acc = state.db.accounts.find(a => a.id === val);
+        if (acc) active = acc.kind === 'cash' ? 'cash' : 'bank';
+      }
+      document.querySelectorAll('#astModeRow .ast-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === active));
     }
 
     function confirmAssignTransfer(e) {
@@ -3738,7 +3952,25 @@
         openFdModal(null, { extRef: t.id, amount: t.amount, date: t.date, purpose, categoryId: catId, fromLabel: "Dad's Business Profit (VishLedger)" });
         return;
       }
-      const acc = state.db.accounts.find(a => a.id === target);
+      let acc = null;
+      if (target === '__NEW_CASH__' || target === '__NEW_BANK__') {
+        const kind = target === '__NEW_CASH__' ? 'cash' : 'bank';
+        const owner = state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0];
+        acc = {
+          id: genId('acc'),
+          kind,
+          name: kind === 'cash' ? 'Home Cash' : 'Savings Bank',
+          owner,
+          balance: 0,
+          categoryId: catId || 'cat_savings',
+          note: purpose || '',
+          updatedAt: todayISO()
+        };
+        state.db.accounts.push(acc);
+        state.db.meta.itemOwners.accounts[acc.id] = owner;
+      } else {
+        acc = state.db.accounts.find(a => a.id === target);
+      }
       if (!acc) return;
       acc.balance += t.amount;
       acc.updatedAt = todayISO();
