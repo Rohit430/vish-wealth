@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-18" />
+  <meta name="app-build" content="2026-12-26-19" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -266,11 +266,14 @@
       padding-top: 8px; margin-top: 2px; border-top: 1px dashed var(--border);
     }
     .item-card.expanded .item-details { display: flex; }
-    .item-side-actions { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; align-items: center; }
+    .item-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px;
+    }
+    .item-side-actions { display: flex; flex-direction: row; gap: 6px; flex-shrink: 0; align-items: center; margin-left: auto; }
     .side-ico-btn {
-      width: 29px; height: 26px; padding: 0 !important;
+      width: 30px; height: 28px; padding: 0 !important;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 0.76rem !important; border-radius: 8px !important; line-height: 1;
+      font-size: 0.78rem !important; border-radius: 8px !important; line-height: 1;
     }
 
     .badge {
@@ -303,7 +306,7 @@
     }
     @media (max-width: 767px) {
       .pc-only-act { display: none !important; }
-      .item-card.has-side { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px 14px; }
+      .item-card.has-side { padding: 14px 14px; }
       .item-card.has-side .card-actions { display: none; }
     }
     @media (min-width: 768px) {
@@ -2807,20 +2810,22 @@
                   ` : ''}
                   ${a.note ? `<div class="remark-box">${escapeHTML(a.note)}</div>` : ''}
                 </div>
-                <span class="item-expand-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
               ` : ''}
+              <div class="item-foot">
+                ${hasMore ? EXPAND_CHEVRON_HTML : '<span></span>'}
+                <div class="item-side-actions">
+                  <button type="button" class="btn-secondary side-ico-btn" title="Edit account" aria-label="Edit account" onclick="openAccountModal(${escAttr(a.id)})">✏️</button>
+                  <button type="button" class="btn-danger side-ico-btn" title="Delete account" aria-label="Delete account" onclick="deleteAccount(${escAttr(a.id)})">🗑️</button>
+                  <button type="button" class="btn-primary side-ico-btn" title="Move / Spend / Loan" aria-label="Move money" onclick="openTransferMoneyModal(${escAttr('acc:' + a.id)})">⇄</button>
+                  <button type="button" class="btn-gold side-ico-btn" title="Allocate" aria-label="Allocate" onclick="openAllocateModal('account', ${escAttr(a.id)})">🎯</button>
+                </div>
+              </div>
               <div class="card-actions">
                 <button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.75rem;" onclick="openTransferMoneyModal(${escAttr('acc:' + a.id)})">⇄ Move / Spend / Loan</button>
                 <button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('account', ${escAttr(a.id)})">🎯 Allocate</button>
                 <button type="button" class="btn-secondary pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Edit account" aria-label="Edit account" onclick="openAccountModal(${escAttr(a.id)})">✏️</button>
                 <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete account" aria-label="Delete account" onclick="deleteAccount(${escAttr(a.id)})">🗑️</button>
               </div>
-            </div>
-            <div class="item-side-actions">
-              <button type="button" class="btn-secondary side-ico-btn" title="Edit account" aria-label="Edit account" onclick="openAccountModal(${escAttr(a.id)})">✏️</button>
-              <button type="button" class="btn-danger side-ico-btn" title="Delete account" aria-label="Delete account" onclick="deleteAccount(${escAttr(a.id)})">🗑️</button>
-              <button type="button" class="btn-primary side-ico-btn" title="Move / Spend / Loan" aria-label="Move money" onclick="openTransferMoneyModal(${escAttr('acc:' + a.id)})">⇄</button>
-              <button type="button" class="btn-gold side-ico-btn" title="Allocate" aria-label="Allocate" onclick="openAllocateModal('account', ${escAttr(a.id)})">🎯</button>
             </div>
           </div>
         `;
@@ -2880,17 +2885,19 @@
                     </div>
                     ${v.note ? `<div class="remark-box">${escapeHTML(v.note)}</div>` : ''}
                   </div>
-                  ${EXPAND_CHEVRON_HTML}
+                  <div class="item-foot">
+                    ${EXPAND_CHEVRON_HTML}
+                    <div class="item-side-actions">
+                      <button type="button" class="btn-secondary side-ico-btn" title="Edit / Update Value" aria-label="Edit or update value" onclick="openInvModal(${escAttr(v.id)})">✏️</button>
+                      <button type="button" class="btn-danger side-ico-btn" title="Delete asset" aria-label="Delete asset" onclick="deleteInv(${escAttr(v.id)})">🗑️</button>
+                      <button type="button" class="btn-gold side-ico-btn" title="Sell / Cash Out" aria-label="Sell or cash out asset" onclick="openSellAssetModal(${escAttr(v.id)})">💰</button>
+                    </div>
+                  </div>
                   <div class="card-actions">
                     <button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openSellAssetModal(${escAttr(v.id)})">💰 Sell / Cash Out</button>
                     <button type="button" class="btn-secondary pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Edit / Update Value" aria-label="Edit or update value" onclick="openInvModal(${escAttr(v.id)})">✏️</button>
                     <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete asset" aria-label="Delete asset" onclick="deleteInv(${escAttr(v.id)})">🗑️</button>
                   </div>
-                </div>
-                <div class="item-side-actions">
-                  <button type="button" class="btn-secondary side-ico-btn" title="Edit / Update Value" aria-label="Edit or update value" onclick="openInvModal(${escAttr(v.id)})">✏️</button>
-                  <button type="button" class="btn-danger side-ico-btn" title="Delete asset" aria-label="Delete asset" onclick="deleteInv(${escAttr(v.id)})">🗑️</button>
-                  <button type="button" class="btn-gold side-ico-btn" title="Sell / Cash Out" aria-label="Sell or cash out asset" onclick="openSellAssetModal(${escAttr(v.id)})">💰</button>
                 </div>
               </div>
             `;
@@ -2966,19 +2973,21 @@
                         </div>
                       ` : ''}
                     </div>
-                    ${EXPAND_CHEVRON_HTML}
+                    <div class="item-foot">
+                      ${EXPAND_CHEVRON_HTML}
+                      <div class="item-side-actions">
+                        <button type="button" class="btn-secondary side-ico-btn" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
+                        <button type="button" class="btn-danger side-ico-btn" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
+                        ${rem > 0 ? `<button type="button" class="btn-gold side-ico-btn" title="Break / Withdraw" aria-label="Break or withdraw FD" onclick="openFdWithdrawModal(${escAttr(f.id)})">−</button>` : ''}
+                        ${rem > 0 ? `<button type="button" class="btn-secondary side-ico-btn" title="Allocate" aria-label="Allocate FD" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯</button>` : ''}
+                      </div>
+                    </div>
                     <div class="card-actions">
                       ${rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openFdWithdrawModal(${escAttr(f.id)})">− Break / Withdraw</button>` : ''}
                       ${rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯 Allocate</button>` : ''}
                       <button type="button" class="btn-secondary pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
                       <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
                     </div>
-                  </div>
-                  <div class="item-side-actions">
-                    <button type="button" class="btn-secondary side-ico-btn" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
-                    <button type="button" class="btn-danger side-ico-btn" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
-                    ${rem > 0 ? `<button type="button" class="btn-gold side-ico-btn" title="Break / Withdraw" aria-label="Break or withdraw FD" onclick="openFdWithdrawModal(${escAttr(f.id)})">−</button>` : ''}
-                    ${rem > 0 ? `<button type="button" class="btn-secondary side-ico-btn" title="Allocate" aria-label="Allocate FD" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯</button>` : ''}
                   </div>
                 </div>
               `;
@@ -3200,17 +3209,19 @@
                       ${ln.fromLabel ? `<div><span class="badge">From: ${escapeHTML(ln.fromLabel)}</span></div>` : ''}
                       ${ln.note ? `<div class="remark-box">${escapeHTML(ln.note)}</div>` : ''}
                     </div>
-                    ${EXPAND_CHEVRON_HTML}
+                    <div class="item-foot">
+                      ${EXPAND_CHEVRON_HTML}
+                      <div class="item-side-actions">
+                        <button type="button" class="btn-danger side-ico-btn" title="Delete loan" aria-label="Delete loan" onclick="deleteLoan(${escAttr(ln.id)})">🗑️</button>
+                        ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-gold side-ico-btn" title="Record Return" aria-label="Record loan return" onclick="openLoanRepayModal(${escAttr(ln.id)})">💵</button>` : ''}
+                        ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-secondary side-ico-btn" title="Write Off" aria-label="Write off loan" onclick="writeOffLoan(${escAttr(ln.id)})">✕</button>` : ''}
+                      </div>
+                    </div>
                     <div class="card-actions">
                       ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openLoanRepayModal(${escAttr(ln.id)})">💵 Record Return</button>` : ''}
                       ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="writeOffLoan(${escAttr(ln.id)})">Write Off</button>` : ''}
                       <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete loan" aria-label="Delete loan" onclick="deleteLoan(${escAttr(ln.id)})">🗑️</button>
                     </div>
-                  </div>
-                  <div class="item-side-actions">
-                    <button type="button" class="btn-danger side-ico-btn" title="Delete loan" aria-label="Delete loan" onclick="deleteLoan(${escAttr(ln.id)})">🗑️</button>
-                    ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-gold side-ico-btn" title="Record Return" aria-label="Record loan return" onclick="openLoanRepayModal(${escAttr(ln.id)})">💵</button>` : ''}
-                    ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-secondary side-ico-btn" title="Write Off" aria-label="Write off loan" onclick="writeOffLoan(${escAttr(ln.id)})">✕</button>` : ''}
                   </div>
                 </div>
               `;
