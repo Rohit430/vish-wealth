@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-08" />
+  <meta name="app-build" content="2026-12-26-09" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -605,14 +605,14 @@
     <nav class="desktop-nav-links">
       <button class="nav-btn" data-nav="dashboard" onclick="navigate('dashboard')">Overview</button>
       <button class="nav-btn" data-nav="accounts" onclick="navigate('accounts')">Cash &amp; Banks</button>
-      <button class="nav-btn" data-nav="fds" onclick="navigate('fds')">FDs &amp; Goals</button>
+      <button class="nav-btn" data-nav="fds" onclick="navigate('fds')">Assets</button>
       <button class="nav-btn" data-nav="investments" onclick="navigate('investments')">Investments</button>
       <button class="nav-btn" data-nav="loans" onclick="navigate('loans')">Loans &amp; Spends</button>
     </nav>
 
     <div class="header-actions">
-      <button type="button" id="hdrMaskBtn" class="pill-action" onclick="togglePrivacyMask()" title="Hide / Show Amounts">👁️ Hide</button>
-      <button type="button" class="pill-action" onclick="openSettingsModal()">⚙️ Settings</button>
+      <button type="button" id="hdrMaskBtn" class="pill-action" onclick="togglePrivacyMask()" title="Hide / Show Amounts" aria-label="Hide or show amounts">👁️</button>
+      <button type="button" class="pill-action" onclick="openSettingsModal()" title="Settings" aria-label="Settings">⚙️</button>
     </div>
   </header>
 
@@ -629,7 +629,7 @@
     </button>
     <button class="mobile-tab" data-nav="fds" onclick="navigate('fds')">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
-      FDs
+      Assets
     </button>
     <button class="mobile-tab" data-nav="investments" onclick="navigate('investments')">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
@@ -2459,7 +2459,7 @@
       else if (state.view === 'loans') app.innerHTML = renderLoansView();
       wrapAllRupeeAmounts(app);
       const hdrBtn = document.getElementById('hdrMaskBtn');
-      if (hdrBtn) hdrBtn.textContent = document.body.classList.contains('privacy-masked') ? '🙈 Show' : '👁️ Hide';
+      if (hdrBtn) hdrBtn.textContent = document.body.classList.contains('privacy-masked') ? '🙈' : '👁️';
     }
 
     function renderDashboard() {
@@ -2593,8 +2593,8 @@
                 `}
                 <div class="card-actions">
                   ${c.isCoreInvestment ? `<button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;" onclick="navigate('investments')">Open Investments →</button>` : ''}
-                  <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;" onclick="openCategoryModal(${escAttr(c.id)})">Edit</button>
-                  ${cats.length > 1 && !c.isCoreInvestment ? `<button type="button" class="btn-danger" style="padding:5px 9px;font-size:0.74rem;" onclick="deleteCategory(${escAttr(c.id)})">Delete</button>` : ''}
+                  <button type="button" class="btn-secondary" style="padding:5px 9px;font-size:0.78rem;" title="Edit category" aria-label="Edit category" onclick="openCategoryModal(${escAttr(c.id)})">✏️</button>
+                  ${cats.length > 1 && !c.isCoreInvestment ? `<button type="button" class="btn-danger" style="padding:5px 9px;font-size:0.78rem;" title="Delete category" aria-label="Delete category" onclick="deleteCategory(${escAttr(c.id)})">🗑️</button>` : ''}
                 </div>
               </div>
             `;
@@ -2689,8 +2689,8 @@
             <div class="card-actions">
               <button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.75rem;" onclick="openTransferMoneyModal(${escAttr('acc:' + a.id)})">⇄ Move / Spend / Loan</button>
               <button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('account', ${escAttr(a.id)})">🎯 Allocate</button>
-              <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openAccountModal(${escAttr(a.id)})">Edit</button>
-              <button type="button" class="btn-danger" onclick="deleteAccount(${escAttr(a.id)})">Delete</button>
+              <button type="button" class="btn-secondary" style="padding:6px 9px;font-size:0.78rem;" title="Edit account" aria-label="Edit account" onclick="openAccountModal(${escAttr(a.id)})">✏️</button>
+              <button type="button" class="btn-danger" style="padding:6px 9px;font-size:0.78rem;" title="Delete account" aria-label="Delete account" onclick="deleteAccount(${escAttr(a.id)})">🗑️</button>
             </div>
           </div>
         `;
@@ -2717,13 +2717,64 @@
       `;
     }
 
+    function getCoreInvestmentCatIds() {
+      return new Set(getCategories().filter(c => c.isCoreInvestment).map(c => c.id));
+    }
+
+    function renderAssetCards(list) {
+      return `
+        <div class="grid-cards">
+          ${list.map(v => {
+            const diff = v.currentValue - v.invested;
+            const cat = getCategoryById(v.categoryId);
+            const ico = isRealEstateAsset(v) ? '🏡' : '🪙';
+            return `
+              <div class="card item-card">
+                <div class="item-head">
+                  <div>
+                    <div class="item-title">${ico} ${escapeHTML(v.name)}</div>
+                    <div class="item-sub">${escapeHTML(v.category)} &bull; ${escapeHTML(formatDate(v.date))}</div>
+                  </div>
+                  <span class="badge ${diff >= 0 ? 'green' : 'red'}">${diff >= 0 ? '+' : ''}${formatINR(diff)}</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="badge blue">👤 ${escapeHTML(v.owner || 'Family / Joint')}</span>
+                  ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : '<span class="badge">Plain Asset</span>'}
+                  ${v.id === GOLD_BAR_ID ? `<a href="${FLIPKART_GOLD_URL}" target="_blank" rel="noopener" class="badge gold" style="text-decoration:none;">🔗 Flipkart 5g × 4</a>` : ''}
+                </div>
+                <div>
+                  <div class="item-bal">${formatINR(v.currentValue)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">current</span></div>
+                  <div class="item-sub">Invested: <strong>${formatINR(v.invested)}</strong></div>
+                </div>
+                ${v.note ? `<div class="remark-box">${escapeHTML(v.note)}</div>` : ''}
+                <div class="card-actions">
+                  <button type="button" class="btn-secondary" style="padding:6px 9px;font-size:0.78rem;" title="Edit / Update Value" aria-label="Edit or update value" onclick="openInvModal(${escAttr(v.id)})">✏️</button>
+                  <button type="button" class="btn-danger" style="padding:6px 9px;font-size:0.78rem;" title="Delete asset" aria-label="Delete asset" onclick="deleteInv(${escAttr(v.id)})">🗑️</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
     function renderFdsView() {
       const filtered = state.db.fds.filter(f => (state.fdFilter === 'All' || f.status === state.fdFilter) && matchesMember(f.owner));
+      const coreCats = getCoreInvestmentCatIds();
+      const plainAssets = state.db.investments.filter(v => matchesMember(v.owner) && !coreCats.has(v.categoryId));
+      const plainRealEstate = plainAssets.filter(isRealEstateAsset);
+      const plainOther = plainAssets.filter(v => !isRealEstateAsset(v));
+      const plainReVal = plainRealEstate.reduce((s, v) => s + v.currentValue, 0);
+      const plainOtherVal = plainOther.reduce((s, v) => s + v.currentValue, 0);
       return `
         ${renderMemberFilterBar()}
         <div class="section-header">
-          <h2 class="section-title">Fixed Deposits &amp; Goals (${filtered.length})</h2>
-          <button type="button" class="btn-primary" onclick="openFdModal()">+ Add FD / Reserve</button>
+          <h2 class="section-title">Assets &amp; Fixed Deposits</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" onclick="openInvModal(null, 'Real Estate / Land', '')">+ Real Estate</button>
+            <button type="button" class="btn-secondary" onclick="openInvModal(null, 'Gold', '')">+ Gold / Other</button>
+            <button type="button" class="btn-primary" onclick="openFdModal()">+ FD / Reserve</button>
+          </div>
         </div>
         <div class="pills-row">
           ${['Active', 'Closed', 'All'].map(st => `
@@ -2731,12 +2782,12 @@
           `).join('')}
         </div>
         ${filtered.length === 0 ? `
-          <div class="card empty-state">
+          <div class="card empty-state" style="margin-bottom:20px;">
             <h3 style="margin-bottom:12px;">No ${escapeHTML(state.fdFilter)} FDs</h3>
             <button type="button" class="btn-primary" onclick="openFdModal()">+ Add FD</button>
           </div>
         ` : `
-          <div class="grid-cards">
+          <div class="grid-cards" style="margin-bottom:22px;">
             ${filtered.map(f => {
               const rem = Math.max(0, f.principal - f.withdrawn);
               const cat = getCategoryById(f.categoryId);
@@ -2781,69 +2832,57 @@
                   <div class="card-actions">
                     ${rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openFdWithdrawModal(${escAttr(f.id)})">− Break / Withdraw</button>` : ''}
                     ${rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯 Allocate</button>` : ''}
-                    <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openFdModal(${escAttr(f.id)})">Edit</button>
-                    <button type="button" class="btn-danger" onclick="deleteFd(${escAttr(f.id)})">Delete</button>
+                    <button type="button" class="btn-secondary" style="padding:6px 9px;font-size:0.78rem;" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
+                    <button type="button" class="btn-danger" style="padding:6px 9px;font-size:0.78rem;" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
                   </div>
                 </div>
               `;
             }).join('')}
           </div>
         `}
+
+        <div class="section-header" style="margin-bottom:10px;">
+          <h3 class="section-title" style="font-size:0.98rem;">🏡 Real Estate (${plainRealEstate.length}) &bull; ${formatINR(plainReVal)}</h3>
+          <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.75rem;" onclick="openInvModal(null, 'Real Estate / Land', '')">+ Add Real Estate</button>
+        </div>
+        ${plainRealEstate.length === 0 ? `
+          <div class="card empty-state" style="margin-bottom:20px;padding:20px 16px;">
+            <h3 style="margin-bottom:10px;">No Real Estate Assets</h3>
+            <button type="button" class="btn-primary" onclick="openInvModal(null, 'Real Estate / Land', '')">+ Add Real Estate</button>
+          </div>
+        ` : `<div style="margin-bottom:22px;">${renderAssetCards(plainRealEstate)}</div>`}
+
+        <div class="section-header" style="margin-bottom:10px;">
+          <h3 class="section-title" style="font-size:0.98rem;">🪙 Gold &amp; Other Assets (${plainOther.length}) &bull; ${formatINR(plainOtherVal)}</h3>
+          <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.75rem;" onclick="openInvModal(null, 'Gold', '')">+ Add Gold / Other</button>
+        </div>
+        ${plainOther.length === 0 ? `
+          <div class="card empty-state" style="padding:20px 16px;">
+            <h3 style="margin-bottom:10px;">No Gold or Other Assets</h3>
+            <button type="button" class="btn-primary" onclick="openInvModal(null, 'Gold', '')">+ Add Gold / Other</button>
+          </div>
+        ` : renderAssetCards(plainOther)}
       `;
     }
 
     function renderInvestmentsView() {
       const s = getSummary();
       const pf = state.ext.portfolio;
-      const visInvs = state.db.investments.filter(v => matchesMember(v.owner));
-      const realEstateList = visInvs.filter(isRealEstateAsset);
-      const otherAssetList = visInvs.filter(v => !isRealEstateAsset(v));
+      const coreCats = getCoreInvestmentCatIds();
+      const invAssets = state.db.investments.filter(v => matchesMember(v.owner) && coreCats.has(v.categoryId));
+      const invRealEstate = invAssets.filter(isRealEstateAsset);
+      const invOther = invAssets.filter(v => !isRealEstateAsset(v));
       const totalInvFundValue = s.assignedInvCurrent + s.usCurrent;
       const totalInvFundCost = s.assignedInvInvested + s.usInvested;
       const totalInvGain = totalInvFundValue - totalInvFundCost;
-
-      const renderAssetCards = (list) => `
-        <div class="grid-cards">
-          ${list.map(v => {
-            const diff = v.currentValue - v.invested;
-            const cat = getCategoryById(v.categoryId);
-            const ico = isRealEstateAsset(v) ? '🏡' : '🪙';
-            return `
-              <div class="card item-card">
-                <div class="item-head">
-                  <div>
-                    <div class="item-title">${ico} ${escapeHTML(v.name)}</div>
-                    <div class="item-sub">${escapeHTML(v.category)} &bull; ${escapeHTML(formatDate(v.date))}</div>
-                  </div>
-                  <span class="badge ${diff >= 0 ? 'green' : 'red'}">${diff >= 0 ? '+' : ''}${formatINR(diff)}</span>
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <span class="badge blue">👤 ${escapeHTML(v.owner || 'Family / Joint')}</span>
-                  ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : '<span class="badge">Plain Asset</span>'}
-                  ${v.id === GOLD_BAR_ID ? `<a href="${FLIPKART_GOLD_URL}" target="_blank" rel="noopener" class="badge gold" style="text-decoration:none;">🔗 Flipkart 5g × 4</a>` : ''}
-                </div>
-                <div>
-                  <div class="item-bal">${formatINR(v.currentValue)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">current</span></div>
-                  <div class="item-sub">Invested: <strong>${formatINR(v.invested)}</strong></div>
-                </div>
-                ${v.note ? `<div class="remark-box">${escapeHTML(v.note)}</div>` : ''}
-                <div class="card-actions">
-                  <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openInvModal(${escAttr(v.id)})">Update Value</button>
-                  <button type="button" class="btn-danger" onclick="deleteInv(${escAttr(v.id)})">Delete</button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
 
       return `
         ${renderMemberFilterBar()}
         <div class="section-header">
           <h2 class="section-title">Investment Fund (All Investments)</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-secondary" onclick="openInvModal(null, 'Real Estate / Land')">+ Add Real Estate</button>
-            <button type="button" class="btn-primary" onclick="openInvModal(null, 'Gold')">+ Add Gold / Other</button>
+            <button type="button" class="btn-secondary" onclick="openInvModal(null, 'Real Estate / Land', 'cat_investment')">+ Add Investment Property</button>
+            <button type="button" class="btn-primary" onclick="openInvModal(null, 'Gold', 'cat_investment')">+ Add Investment Asset</button>
           </div>
         </div>
 
@@ -2865,7 +2904,7 @@
             <div>
               <div class="item-title">📈 Stock Portfolio ${state.ext.detailedPortfolio ? `<span class="badge green" style="margin-left:4px;">Detailed Sync</span>` : `<span class="badge blue" style="margin-left:4px;">👤 ${escapeHTML(s.pfOwner)}</span>`}</div>
             </div>
-            <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="syncAllData(true)">🔄 Refresh</button>
+            <button type="button" class="btn-secondary" style="padding:6px 9px;font-size:0.82rem;" title="Refresh" aria-label="Refresh" onclick="syncAllData(true)">🔄</button>
           </div>
           ${s.showStocks ? `
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
@@ -2917,7 +2956,7 @@
               if (pfAuth && pfAuth.uid && state.ext.detailedStatus === 'error') {
                 return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(185,28,28,0.1);border:1px solid rgba(185,28,28,0.3);font-size:0.75rem;">
                   <span>⚠️ Stock sync error: ${escapeHTML(state.ext.detailedError || 'Check Settings')}</span>
-                  <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.73rem;" onclick="openSettingsModal()">⚙️ Settings</button>
+                  <button type="button" class="btn-secondary" style="padding:5px 9px;font-size:0.78rem;" title="Settings" aria-label="Settings" onclick="openSettingsModal()">⚙️</button>
                 </div>`;
               }
               return `<div><button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.73rem;" onclick="openSettingsModal()">🔑 Connect Account for Per-Person &amp; Stock Breakdown</button></div>`;
@@ -2927,27 +2966,25 @@
           `)}
         </div>
 
-        <div class="section-header" style="margin-bottom:10px;">
-          <h3 class="section-title" style="font-size:0.98rem;">🏡 Real Estate (${realEstateList.length}) &bull; ${formatINR(s.realEstateCurrent)}</h3>
-          <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.75rem;" onclick="openInvModal(null, 'Real Estate / Land')">+ Add Real Estate</button>
-        </div>
-        ${realEstateList.length === 0 ? `
-          <div class="card empty-state" style="margin-bottom:20px;padding:22px 16px;">
-            <h3 style="margin-bottom:10px;">No Real Estate Added</h3>
-            <button type="button" class="btn-primary" onclick="openInvModal(null, 'Real Estate / Land')">+ Add Real Estate</button>
+        ${invRealEstate.length > 0 ? `
+          <div class="section-header" style="margin-bottom:10px;">
+            <h3 class="section-title" style="font-size:0.98rem;">🏡 Investment Properties (${invRealEstate.length})</h3>
           </div>
-        ` : renderAssetCards(realEstateList)}
+          <div style="margin-bottom:20px;">${renderAssetCards(invRealEstate)}</div>
+        ` : ''}
 
-        <div class="section-header" style="margin-bottom:10px;">
-          <h3 class="section-title" style="font-size:0.98rem;">🪙 Gold, Commodities &amp; Other Assets (${otherAssetList.length}) &bull; ${formatINR(s.otherInvCurrent)}</h3>
-          <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.75rem;" onclick="openInvModal(null, 'Gold')">+ Add Gold / Other</button>
-        </div>
-        ${otherAssetList.length === 0 ? `
-          <div class="card empty-state" style="padding:22px 16px;">
-            <h3 style="margin-bottom:10px;">No Gold or Other Assets</h3>
-            <button type="button" class="btn-primary" onclick="openInvModal(null, 'Gold')">+ Add Gold / Other</button>
+        ${invOther.length > 0 ? `
+          <div class="section-header" style="margin-bottom:10px;">
+            <h3 class="section-title" style="font-size:0.98rem;">🪙 Investment Gold &amp; Commodities (${invOther.length})</h3>
           </div>
-        ` : renderAssetCards(otherAssetList)}
+          ${renderAssetCards(invOther)}
+        ` : ''}
+
+        ${invAssets.length === 0 ? `
+          <div class="card empty-state" style="padding:18px 16px;">
+            <div class="item-sub">Plain real estate &amp; gold assets live in the <strong>Assets</strong> tab. Assign any asset to <strong>Investment Fund</strong> to track it here.</div>
+          </div>
+        ` : ''}
       `;
     }
 
@@ -3021,7 +3058,7 @@
                   <div class="card-actions">
                     ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openLoanRepayModal(${escAttr(ln.id)})">💵 Record Return</button>` : ''}
                     ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="writeOffLoan(${escAttr(ln.id)})">Write Off</button>` : ''}
-                    <button type="button" class="btn-danger" onclick="deleteLoan(${escAttr(ln.id)})">Delete</button>
+                    <button type="button" class="btn-danger" style="padding:6px 9px;font-size:0.78rem;" title="Delete loan" aria-label="Delete loan" onclick="deleteLoan(${escAttr(ln.id)})">🗑️</button>
                   </div>
                 </div>
               `;
@@ -3885,7 +3922,7 @@
     }
 
     /* ---------------- MANUAL INVESTMENTS ---------------- */
-    function openInvModal(id = null, defaultCat = 'Real Estate / Land') {
+    function openInvModal(id = null, defaultCat = 'Real Estate / Land', defaultCatId = '') {
       const catSel = document.getElementById('invCatId');
       const ownSel = document.getElementById('invOwner');
       const fundWrap = document.getElementById('invFundedWrap');
@@ -3909,7 +3946,7 @@
         document.getElementById('invName').value = '';
         ownSel.innerHTML = ownerOptsHtml(state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]);
         document.getElementById('invCategory').value = defaultCat || 'Real Estate / Land';
-        catSel.innerHTML = catOptsHtml('', true, '— Plain Asset (Not in Investment Fund) —');
+        catSel.innerHTML = catOptsHtml(defaultCatId || '', true, '— Plain Asset (Not in Investment Fund) —');
         fundWrap.style.display = 'flex';
         document.getElementById('invFundedFrom').innerHTML = buildFundingOptions({ allowOpening: true, openingLabel: 'Pre-existing Asset (Already owned)', allowProfit: true });
         document.getElementById('invDate').value = todayISO();
