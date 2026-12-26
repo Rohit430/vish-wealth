@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-15" />
+  <meta name="app-build" content="2026-12-26-16" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -241,17 +241,25 @@
       gap: 14px;
       margin-bottom: 22px;
     }
-    .item-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-    .item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .item-card { padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .item-card.expandable { cursor: pointer; }
+    .item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .item-title { font-size: 0.98rem; font-weight: 800; color: var(--navy-deep); }
     .item-sub { font-size: 0.77rem; color: var(--text-sub); margin-top: 2px; line-height: 1.4; }
-    .item-bal { font-size: 1.24rem; font-weight: 800; color: var(--green); }
-    .item-bal-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-    .item-side-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; align-items: center; }
+    .item-bal { font-size: 1.24rem; font-weight: 800; color: var(--green); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .item-more-hint { font-size: 0.69rem; color: var(--text-muted); font-weight: 600; }
+    .item-details {
+      display: none; flex-direction: column; gap: 8px;
+      padding-top: 8px; margin-top: 2px; border-top: 1px dashed var(--border);
+    }
+    .item-card.expanded .item-details { display: flex; }
+    .item-card.expanded .item-more-hint { display: none; }
+    .item-side-actions { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; align-items: center; }
     .side-ico-btn {
-      width: 30px; height: 28px; padding: 0 !important;
+      width: 29px; height: 26px; padding: 0 !important;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 0.78rem !important; border-radius: 8px !important; line-height: 1;
+      font-size: 0.76rem !important; border-radius: 8px !important; line-height: 1;
     }
 
     .badge {
@@ -284,6 +292,7 @@
     }
     @media (max-width: 767px) {
       .pc-only-act { display: none !important; }
+      .item-card { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px 14px; }
       .item-card .card-actions { display: none; }
     }
     @media (min-width: 768px) {
@@ -419,11 +428,11 @@
     }
     body.app-locked #pinLockScreen { display: flex; }
     .pin-card {
-      width: 100%; max-width: 340px;
+      width: 100%; max-width: 360px;
       background: rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(16px);
       border: 1px solid rgba(244, 210, 126, 0.35);
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 26px 22px 22px;
       text-align: center;
       color: #FFF9EB;
@@ -436,26 +445,34 @@
       50% { transform: translateX(8px); }
       75% { transform: translateX(-5px); }
     }
-    .pin-dots { display: flex; justify-content: center; gap: 11px; margin: 18px 0 8px; }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 18px 0 8px; }
     .pin-dot {
-      width: 13px; height: 13px; border-radius: 50%;
+      width: 14px; height: 14px; border-radius: 50%;
       border: 2px solid rgba(244, 210, 126, 0.65);
       transition: all 0.12s ease;
     }
-    .pin-dot.filled { background: #F4D27E; border-color: #F4D27E; transform: scale(1.1); }
-    .pin-err { min-height: 18px; font-size: 0.78rem; font-weight: 700; color: #FCA5A5; margin-bottom: 10px; }
-    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pin-dot.filled { background: #F4D27E; border-color: #F4D27E; transform: scale(1.12); }
+    .pin-err { min-height: 18px; font-size: 0.8rem; font-weight: 700; color: #FCA5A5; margin-bottom: 10px; }
+    .pin-pad { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; touch-action: none; user-select: none; }
+    #pinSwipeSvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
     .pin-key {
-      height: 54px; border-radius: 14px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #FFF9EB; font-size: 1.25rem; font-weight: 700;
+      position: relative; z-index: 1;
+      height: 58px; border-radius: 15px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFF9EB; font-size: 1.32rem; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
-      transition: background 0.1s, transform 0.08s;
+      transition: background 0.1s, transform 0.08s, border-color 0.1s;
       user-select: none;
     }
-    .pin-key:active { background: rgba(244, 210, 126, 0.3); transform: scale(0.96); }
-    .pin-key.muted { font-size: 0.85rem; color: #C1D1EA; }
+    .pin-key:active, .pin-key.swipe-hit { background: rgba(244, 210, 126, 0.34); border-color: #F4D27E; transform: scale(0.95); }
+    .pin-key.muted { font-size: 0.9rem; color: #C1D1EA; }
+    @media (max-width: 767px) {
+      #pinLockScreen { align-items: flex-end; padding: 14px 12px calc(22px + env(safe-area-inset-bottom)); }
+      .pin-card { max-width: 100%; padding: 24px 18px 20px; border-radius: 26px; }
+      .pin-pad { gap: 12px; }
+      .pin-key { height: 64px; font-size: 1.48rem; border-radius: 16px; }
+    }
     .pin-bio-btn {
       margin-top: 12px; width: 100%; padding: 10px 14px; border-radius: 12px;
       background: rgba(200, 148, 42, 0.22); border: 1px solid rgba(244, 210, 126, 0.55);
@@ -486,29 +503,29 @@
     }
     .flow-preset-btn {
       padding: 6px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
-      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text);
-      transition: all 0.15s ease;
+      background: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--text-main);
+      transition: transform 0.1s ease;
     }
-    .flow-preset-btn:hover { border-color: var(--gold); background: var(--gold-tint); }
-    .flow-preset-btn.active { background: var(--navy); color: #FFF9EB; border-color: var(--navy); }
+    .flow-preset-btn:hover { border-color: var(--gold); background: var(--gold-tint); color: var(--navy-deep); }
+    .flow-preset-btn.active, .flow-preset-btn.active:hover { background: var(--navy-deep); color: #FFF9EB; border-color: var(--navy-deep); }
     .flow-preview {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 9px 12px; border-radius: 10px;
       background: linear-gradient(135deg, rgba(11,25,51,0.05), rgba(200,148,42,0.1));
-      border: 1px solid var(--gold-border); font-size: 0.8rem; font-weight: 700; color: var(--navy);
+      border: 1px solid var(--gold-border); font-size: 0.8rem; font-weight: 700; color: var(--navy-deep);
     }
-    .flow-preview-arrow { color: var(--gold-dark, #B07C1B); font-weight: 800; flex-shrink: 0; }
+    .flow-preview-arrow { color: #9A6B11; font-weight: 800; flex-shrink: 0; }
     .flow-hint { font-size: 0.73rem; color: var(--text-muted); margin-top: 3px; }
     .ast-mode-row {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
     }
     .ast-mode-btn {
       padding: 9px 6px; border-radius: 10px; font-size: 0.76rem; font-weight: 700;
-      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text);
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
       display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
     }
     .ast-mode-btn.active {
-      background: var(--gold-tint); border-color: var(--gold); color: var(--navy);
+      background: var(--gold-tint); border-color: var(--gold); color: var(--navy-deep);
       box-shadow: 0 0 0 1px var(--gold);
     }
 
@@ -572,24 +589,25 @@
         <img src="./icons/icon.svg" alt="VishWealth" style="width:100%;height:100%;display:block;" />
       </div>
       <div style="font-size:1.15rem;font-weight:800;letter-spacing:-0.01em;">VishWealth</div>
-      <div style="font-size:0.78rem;color:#C1D1EA;margin-top:3px;">Enter 6-Digit PIN to Unlock</div>
+      <div style="font-size:0.78rem;color:#C1D1EA;margin-top:3px;">Tap or Swipe 6-Digit PIN</div>
       <div class="pin-dots" id="pinDots">
         <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
         <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
       </div>
       <div class="pin-err" id="pinErr"></div>
-      <div class="pin-pad">
-        <button type="button" class="pin-key" onclick="pinPress('1')">1</button>
-        <button type="button" class="pin-key" onclick="pinPress('2')">2</button>
-        <button type="button" class="pin-key" onclick="pinPress('3')">3</button>
-        <button type="button" class="pin-key" onclick="pinPress('4')">4</button>
-        <button type="button" class="pin-key" onclick="pinPress('5')">5</button>
-        <button type="button" class="pin-key" onclick="pinPress('6')">6</button>
-        <button type="button" class="pin-key" onclick="pinPress('7')">7</button>
-        <button type="button" class="pin-key" onclick="pinPress('8')">8</button>
-        <button type="button" class="pin-key" onclick="pinPress('9')">9</button>
+      <div class="pin-pad" id="pinPad">
+        <svg id="pinSwipeSvg" aria-hidden="true"></svg>
+        <button type="button" class="pin-key" data-digit="1">1</button>
+        <button type="button" class="pin-key" data-digit="2">2</button>
+        <button type="button" class="pin-key" data-digit="3">3</button>
+        <button type="button" class="pin-key" data-digit="4">4</button>
+        <button type="button" class="pin-key" data-digit="5">5</button>
+        <button type="button" class="pin-key" data-digit="6">6</button>
+        <button type="button" class="pin-key" data-digit="7">7</button>
+        <button type="button" class="pin-key" data-digit="8">8</button>
+        <button type="button" class="pin-key" data-digit="9">9</button>
         <button type="button" class="pin-key muted" onclick="pinClear()">Clear</button>
-        <button type="button" class="pin-key" onclick="pinPress('0')">0</button>
+        <button type="button" class="pin-key" data-digit="0">0</button>
         <button type="button" class="pin-key muted" onclick="pinBackspace()" aria-label="Backspace">⌫</button>
       </div>
       <button type="button" id="pinBioBtn" class="pin-bio-btn" onclick="unlockWithBiometrics()">👆 Unlock with Biometrics</button>
@@ -992,6 +1010,50 @@
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="closeModal('fdModal')">Cancel</button>
           <button type="submit" class="btn-primary">Save FD</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SELL / CASH OUT NON-LIQUID ASSET (PARTIAL OR FULL) -->
+  <div id="sellAssetModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('sellAssetModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>💰 Sell / Cash Out Asset</h2>
+        <button type="button" onclick="closeModal('sellAssetModal')" aria-label="Close">✕</button>
+      </div>
+      <form onsubmit="saveAssetSale(event)">
+        <div class="modal-body">
+          <input type="hidden" id="saId" />
+          <div id="saInfo" style="padding:10px 12px;border-radius:10px;background:var(--navy-tint);font-size:0.84rem;font-weight:700;color:var(--navy-deep);"></div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="saAmount">Sale Amount Received (₹) *</label>
+              <input type="text" inputmode="decimal" id="saAmount" class="form-input amt-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="saDate">Sale Date *</label>
+              <input type="date" id="saDate" class="form-input" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="saCreditTo">Put Sale Money Into *</label>
+            <select id="saCreditTo" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="saFullSale" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="saFullSale" onchange="onSaFullToggle()" />
+              <span>Full Sale (close &amp; remove remaining value from Assets)</span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="saNote">Note / Buyer</label>
+            <input type="text" id="saNote" class="form-input" placeholder="e.g. Sold 1 × 5g gold bar, partial sale..." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('sellAssetModal')">Cancel</button>
+          <button type="submit" class="btn-gold">Confirm &amp; Credit Cash</button>
         </div>
       </form>
     </div>
@@ -2694,6 +2756,11 @@
       `;
     }
 
+    function toggleCardExpand(el, ev) {
+      if (ev && ev.target && ev.target.closest('button, a, input, select')) return;
+      if (el) el.classList.toggle('expanded');
+    }
+
     function renderAccountsView() {
       const cashList = state.db.accounts.filter(a => a.kind === 'cash' && matchesMember(a.owner));
       const bankList = state.db.accounts.filter(a => a.kind === 'bank' && matchesMember(a.owner));
@@ -2702,44 +2769,47 @@
         const slices = getSourceAllocations('account', a.id);
         const carved = slices.reduce((s, x) => s + x.amount, 0);
         const unalloc = Math.max(0, a.balance - carved);
+        const hasMore = slices.length > 0 || Boolean(a.note) || Boolean(cat);
         return `
-          <div class="card item-card">
-            <div class="item-head">
-              <div>
+          <div class="card item-card ${hasMore ? 'expandable' : ''}" ${hasMore ? 'onclick="toggleCardExpand(this, event)"' : ''}>
+            <div class="item-main">
+              <div class="item-head">
                 <div class="item-title">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)}</div>
-                <div class="item-sub" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
-                  <span class="badge blue">👤 ${escapeHTML(a.owner || 'Family / Joint')}</span>
-                  ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : '<span class="badge">Unassigned</span>'}
+                <span class="badge blue">👤 ${escapeHTML(a.owner || 'Family / Joint')}</span>
+              </div>
+              <div class="item-bal">
+                <span>${formatINR(a.balance)}</span>
+                ${hasMore ? `<span class="item-more-hint">▾ Tap for details</span>` : ''}
+              </div>
+              ${hasMore ? `
+                <div class="item-details">
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : ''}
+                  </div>
+                  ${slices.length > 0 ? `<div class="item-sub">Allocated: <strong>${formatINR(carved)}</strong> &bull; Remaining: <strong>${formatINR(unalloc)}</strong></div>` : ''}
+                  ${slices.length > 0 ? `
+                    <div class="slice-chip-row">
+                      ${slices.map(sl => {
+                        const sc = getCategoryById(sl.categoryId);
+                        return `<span class="slice-chip">${sc ? escapeHTML(sc.icon) + ' ' + escapeHTML(sc.name) : 'Fund'}: ${formatINR(sl.amount)}${sl.remark ? ' • ' + escapeHTML(sl.remark) : ''}</span>`;
+                      }).join('')}
+                    </div>
+                  ` : ''}
+                  ${a.note ? `<div class="remark-box">${escapeHTML(a.note)}</div>` : ''}
                 </div>
-              </div>
-              <span class="badge ${a.kind === 'cash' ? 'gold' : ''}">${a.kind === 'cash' ? 'Cash' : 'Bank'}</span>
-            </div>
-            <div class="item-bal-row">
-              <div>
-                <div class="item-bal">${formatINR(a.balance)}</div>
-                ${slices.length > 0 ? `<div class="item-sub">Allocated: <strong>${formatINR(carved)}</strong> &bull; Remaining: <strong>${formatINR(unalloc)}</strong></div>` : ''}
-              </div>
-              <div class="item-side-actions">
-                <button type="button" class="btn-secondary side-ico-btn" title="Edit account" aria-label="Edit account" onclick="openAccountModal(${escAttr(a.id)})">✏️</button>
-                <button type="button" class="btn-danger side-ico-btn" title="Delete account" aria-label="Delete account" onclick="deleteAccount(${escAttr(a.id)})">🗑️</button>
-                <button type="button" class="btn-primary side-ico-btn" title="Move / Spend / Loan" aria-label="Move money" onclick="openTransferMoneyModal(${escAttr('acc:' + a.id)})">⇄</button>
-                <button type="button" class="btn-gold side-ico-btn" title="Allocate" aria-label="Allocate" onclick="openAllocateModal('account', ${escAttr(a.id)})">🎯</button>
+              ` : ''}
+              <div class="card-actions">
+                <button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.75rem;" onclick="openTransferMoneyModal(${escAttr('acc:' + a.id)})">⇄ Move / Spend / Loan</button>
+                <button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('account', ${escAttr(a.id)})">🎯 Allocate</button>
+                <button type="button" class="btn-secondary pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Edit account" aria-label="Edit account" onclick="openAccountModal(${escAttr(a.id)})">✏️</button>
+                <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete account" aria-label="Delete account" onclick="deleteAccount(${escAttr(a.id)})">🗑️</button>
               </div>
             </div>
-            ${a.note ? `<div class="remark-box">${escapeHTML(a.note)}</div>` : ''}
-            ${slices.length > 0 ? `
-              <div class="slice-chip-row">
-                ${slices.map(sl => {
-                  const sc = getCategoryById(sl.categoryId);
-                  return `<span class="slice-chip">${sc ? escapeHTML(sc.icon) + ' ' + escapeHTML(sc.name) : 'Fund'}: ${formatINR(sl.amount)}${sl.remark ? ' • ' + escapeHTML(sl.remark) : ''}</span>`;
-                }).join('')}
-              </div>
-            ` : ''}
-            <div class="card-actions">
-              <button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.75rem;" onclick="openTransferMoneyModal(${escAttr('acc:' + a.id)})">⇄ Move / Spend / Loan</button>
-              <button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('account', ${escAttr(a.id)})">🎯 Allocate</button>
-              <button type="button" class="btn-secondary pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Edit account" aria-label="Edit account" onclick="openAccountModal(${escAttr(a.id)})">✏️</button>
-              <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete account" aria-label="Delete account" onclick="deleteAccount(${escAttr(a.id)})">🗑️</button>
+            <div class="item-side-actions">
+              <button type="button" class="btn-secondary side-ico-btn" title="Edit account" aria-label="Edit account" onclick="openAccountModal(${escAttr(a.id)})">✏️</button>
+              <button type="button" class="btn-danger side-ico-btn" title="Delete account" aria-label="Delete account" onclick="deleteAccount(${escAttr(a.id)})">🗑️</button>
+              <button type="button" class="btn-primary side-ico-btn" title="Move / Spend / Loan" aria-label="Move money" onclick="openTransferMoneyModal(${escAttr('acc:' + a.id)})">⇄</button>
+              <button type="button" class="btn-gold side-ico-btn" title="Allocate" aria-label="Allocate" onclick="openAllocateModal('account', ${escAttr(a.id)})">🎯</button>
             </div>
           </div>
         `;
@@ -2778,33 +2848,35 @@
             const cat = getCategoryById(v.categoryId);
             const ico = isRealEstateAsset(v) ? '🏡' : '🪙';
             return `
-              <div class="card item-card">
-                <div class="item-head">
-                  <div>
+              <div class="card item-card expandable" onclick="toggleCardExpand(this, event)">
+                <div class="item-main">
+                  <div class="item-head">
                     <div class="item-title">${ico} ${escapeHTML(v.name)}</div>
-                    <div class="item-sub">${escapeHTML(v.category)} &bull; ${escapeHTML(formatDate(v.date))}</div>
+                    <span class="badge blue">👤 ${escapeHTML(v.owner || 'Family / Joint')}</span>
                   </div>
-                  <span class="badge ${diff >= 0 ? 'green' : 'red'}">${diff >= 0 ? '+' : ''}${formatINR(diff)}</span>
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <span class="badge blue">👤 ${escapeHTML(v.owner || 'Family / Joint')}</span>
-                  ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : '<span class="badge">Plain Asset</span>'}
-                  ${v.id === GOLD_BAR_ID ? `<a href="${FLIPKART_GOLD_URL}" target="_blank" rel="noopener" class="badge gold" style="text-decoration:none;">🔗 Flipkart 5g × 4</a>` : ''}
-                </div>
-                <div class="item-bal-row">
-                  <div>
-                    <div class="item-bal">${formatINR(v.currentValue)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">current</span></div>
-                    <div class="item-sub">Invested: <strong>${formatINR(v.invested)}</strong></div>
+                  <div class="item-bal">
+                    <span>${formatINR(v.currentValue)}</span>
+                    <span class="${diff >= 0 ? 'text-green' : 'text-red'}" style="font-size:0.8rem;font-weight:700;">(${diff >= 0 ? '+' : ''}${formatINR(diff)})</span>
+                    <span class="item-more-hint">▾ Details</span>
                   </div>
-                  <div class="item-side-actions">
-                    <button type="button" class="btn-secondary side-ico-btn" title="Edit / Update Value" aria-label="Edit or update value" onclick="openInvModal(${escAttr(v.id)})">✏️</button>
-                    <button type="button" class="btn-danger side-ico-btn" title="Delete asset" aria-label="Delete asset" onclick="deleteInv(${escAttr(v.id)})">🗑️</button>
+                  <div class="item-details">
+                    <div class="item-sub">Invested: <strong>${formatINR(v.invested)}</strong> &bull; ${escapeHTML(formatDate(v.date))}</div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : ''}
+                      ${v.id === GOLD_BAR_ID ? `<a href="${FLIPKART_GOLD_URL}" target="_blank" rel="noopener" class="badge gold" style="text-decoration:none;">🔗 Flipkart 5g × 4</a>` : ''}
+                    </div>
+                    ${v.note ? `<div class="remark-box">${escapeHTML(v.note)}</div>` : ''}
+                  </div>
+                  <div class="card-actions">
+                    <button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openSellAssetModal(${escAttr(v.id)})">💰 Sell / Cash Out</button>
+                    <button type="button" class="btn-secondary pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Edit / Update Value" aria-label="Edit or update value" onclick="openInvModal(${escAttr(v.id)})">✏️</button>
+                    <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete asset" aria-label="Delete asset" onclick="deleteInv(${escAttr(v.id)})">🗑️</button>
                   </div>
                 </div>
-                ${v.note ? `<div class="remark-box">${escapeHTML(v.note)}</div>` : ''}
-                <div class="card-actions no-mobile-act">
-                  <button type="button" class="btn-secondary pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Edit / Update Value" aria-label="Edit or update value" onclick="openInvModal(${escAttr(v.id)})">✏️</button>
-                  <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete asset" aria-label="Delete asset" onclick="deleteInv(${escAttr(v.id)})">🗑️</button>
+                <div class="item-side-actions">
+                  <button type="button" class="btn-secondary side-ico-btn" title="Edit / Update Value" aria-label="Edit or update value" onclick="openInvModal(${escAttr(v.id)})">✏️</button>
+                  <button type="button" class="btn-danger side-ico-btn" title="Delete asset" aria-label="Delete asset" onclick="deleteInv(${escAttr(v.id)})">🗑️</button>
+                  <button type="button" class="btn-gold side-ico-btn" title="Sell / Cash Out" aria-label="Sell or cash out asset" onclick="openSellAssetModal(${escAttr(v.id)})">💰</button>
                 </div>
               </div>
             `;
@@ -2849,54 +2921,53 @@
               const slices = getSourceAllocations('fd', f.id);
               const fdWithdrawals = state.db.transactions.filter(t => t.targetId === f.id && t.kind === 'fd_withdraw');
               return `
-                <div class="card item-card">
-                  <div class="item-head">
-                    <div>
+                <div class="card item-card expandable" onclick="toggleCardExpand(this, event)">
+                  <div class="item-main">
+                    <div class="item-head">
                       <div class="item-title">🎯 ${escapeHTML(f.purpose)}</div>
-                      <div class="item-sub">${escapeHTML(f.bank)}${f.rate > 0 ? ` &bull; ${f.rate}% p.a.` : ''}</div>
+                      <span class="badge blue">👤 ${escapeHTML(f.owner || 'Family / Joint')}</span>
                     </div>
-                    <span class="badge ${f.status === 'Active' ? 'green' : 'red'}">${escapeHTML(f.status)}</span>
-                  </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <span class="badge blue">👤 ${escapeHTML(f.owner || 'Family / Joint')}</span>
-                    ${cat ? `<span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span>` : ''}
-                  </div>
-                  <div class="item-bal-row">
-                    <div>
-                      <div class="item-bal">${formatINR(rem)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">active</span></div>
+                    <div class="item-bal">
+                      <span>${formatINR(rem)}</span>
+                      <span class="badge ${f.status === 'Active' ? 'green' : 'red'}">${escapeHTML(f.status)}</span>
+                      <span class="item-more-hint">▾ Details</span>
+                    </div>
+                    <div class="item-details">
+                      <div class="item-sub">${escapeHTML(f.bank)}${f.rate > 0 ? ` &bull; ${f.rate}% p.a.` : ''}</div>
                       <div class="item-sub">
                         Principal: <strong>${formatINR(f.principal)}</strong>
                         ${f.withdrawn > 0 ? ` &bull; <span class="text-red">Withdrawn: <strong>${formatINR(f.withdrawn)}</strong></span>` : ''}
                       </div>
                       <div class="item-sub" style="color:var(--text-muted);">Started ${escapeHTML(formatDate(f.startDate))}${f.maturityDate ? ` &bull; Matures ${escapeHTML(formatDate(f.maturityDate))}` : ''}</div>
+                      ${cat ? `<div><span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span></div>` : ''}
+                      ${f.note ? `<div class="remark-box">${escapeHTML(f.note)}</div>` : ''}
+                      ${slices.length > 0 ? `
+                        <div class="slice-chip-row">
+                          ${slices.map(sl => {
+                            const sc = getCategoryById(sl.categoryId);
+                            return `<span class="slice-chip">${sc ? escapeHTML(sc.icon) + ' ' + escapeHTML(sc.name) : 'Fund'}: ${formatINR(sl.amount)}${sl.remark ? ' • ' + escapeHTML(sl.remark) : ''}</span>`;
+                          }).join('')}
+                        </div>
+                      ` : ''}
+                      ${fdWithdrawals.length > 0 ? `
+                        <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:0.73rem;">
+                          <strong>Withdrawals / Breaks:</strong>
+                          ${fdWithdrawals.slice(0, 3).map(w => `<div>• ${escapeHTML(formatDate(w.date))}: <strong class="text-red">${formatINR(w.amount)}</strong> &rarr; ${escapeHTML(w.toLabel || w.note)}</div>`).join('')}
+                        </div>
+                      ` : ''}
                     </div>
-                    <div class="item-side-actions">
-                      <button type="button" class="btn-secondary side-ico-btn" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
-                      <button type="button" class="btn-danger side-ico-btn" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
-                      ${rem > 0 ? `<button type="button" class="btn-gold side-ico-btn" title="Break / Withdraw" aria-label="Break or withdraw FD" onclick="openFdWithdrawModal(${escAttr(f.id)})">−</button>` : ''}
-                      ${rem > 0 ? `<button type="button" class="btn-secondary side-ico-btn" title="Allocate" aria-label="Allocate FD" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯</button>` : ''}
+                    <div class="card-actions">
+                      ${rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openFdWithdrawModal(${escAttr(f.id)})">− Break / Withdraw</button>` : ''}
+                      ${rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯 Allocate</button>` : ''}
+                      <button type="button" class="btn-secondary pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
+                      <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
                     </div>
                   </div>
-                  ${f.note ? `<div class="remark-box">${escapeHTML(f.note)}</div>` : ''}
-                  ${slices.length > 0 ? `
-                    <div class="slice-chip-row">
-                      ${slices.map(sl => {
-                        const sc = getCategoryById(sl.categoryId);
-                        return `<span class="slice-chip">${sc ? escapeHTML(sc.icon) + ' ' + escapeHTML(sc.name) : 'Fund'}: ${formatINR(sl.amount)}${sl.remark ? ' • ' + escapeHTML(sl.remark) : ''}</span>`;
-                      }).join('')}
-                    </div>
-                  ` : ''}
-                  ${fdWithdrawals.length > 0 ? `
-                    <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:0.73rem;">
-                      <strong>Withdrawals / Breaks:</strong>
-                      ${fdWithdrawals.slice(0, 3).map(w => `<div>• ${escapeHTML(formatDate(w.date))}: <strong class="text-red">${formatINR(w.amount)}</strong> &rarr; ${escapeHTML(w.toLabel || w.note)}</div>`).join('')}
-                    </div>
-                  ` : ''}
-                  <div class="card-actions ${rem > 0 ? '' : 'no-mobile-act'}">
-                    ${rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openFdWithdrawModal(${escAttr(f.id)})">− Break / Withdraw</button>` : ''}
-                    ${rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯 Allocate</button>` : ''}
-                    <button type="button" class="btn-secondary pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
-                    <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
+                  <div class="item-side-actions">
+                    <button type="button" class="btn-secondary side-ico-btn" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
+                    <button type="button" class="btn-danger side-ico-btn" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
+                    ${rem > 0 ? `<button type="button" class="btn-gold side-ico-btn" title="Break / Withdraw" aria-label="Break or withdraw FD" onclick="openFdWithdrawModal(${escAttr(f.id)})">−</button>` : ''}
+                    ${rem > 0 ? `<button type="button" class="btn-secondary side-ico-btn" title="Allocate" aria-label="Allocate FD" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯</button>` : ''}
                   </div>
                 </div>
               `;
@@ -3104,34 +3175,33 @@
               const rem = Math.max(0, ln.principal - ln.repaid);
               const badgeCls = ln.status === 'Active' ? 'purple' : (ln.status === 'Settled' ? 'green' : 'red');
               return `
-                <div class="card item-card">
-                  <div class="item-head">
-                    <div>
+                <div class="card item-card expandable" onclick="toggleCardExpand(this, event)">
+                  <div class="item-main">
+                    <div class="item-head">
                       <div class="item-title">🤝 ${escapeHTML(ln.borrowerName)}</div>
+                      <span class="badge blue">👤 ${escapeHTML(ln.owner)}</span>
+                    </div>
+                    <div class="item-bal" style="color:${ln.status === 'Active' ? '#6D28D9' : 'var(--green)'};">
+                      <span>${formatINR(rem)}</span>
+                      <span class="badge ${badgeCls}">${escapeHTML(ln.status)}</span>
+                      <span class="item-more-hint">▾ Details</span>
+                    </div>
+                    <div class="item-details">
                       <div class="item-sub">${escapeHTML(ln.borrowerGroup)} &bull; ${escapeHTML(formatDate(ln.date))}${ln.dueDate ? ` &bull; Due ${escapeHTML(formatDate(ln.dueDate))}` : ''}</div>
-                    </div>
-                    <span class="badge ${badgeCls}">${escapeHTML(ln.status)}</span>
-                  </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <span class="badge blue">👤 Given by ${escapeHTML(ln.owner)}</span>
-                    ${ln.fromLabel ? `<span class="badge">From: ${escapeHTML(ln.fromLabel)}</span>` : ''}
-                  </div>
-                  <div class="item-bal-row">
-                    <div>
-                      <div class="item-bal" style="color:${ln.status === 'Active' ? '#6D28D9' : 'var(--green)'};">${formatINR(rem)} <span style="font-size:0.74rem;color:var(--text-sub);font-weight:600;">remaining</span></div>
                       <div class="item-sub">Original: <strong>${formatINR(ln.principal)}</strong> &bull; Returned: <strong>${formatINR(ln.repaid)}</strong>${ln.interestEarned > 0 ? ` (+${formatINR(ln.interestEarned)} int)` : ''}</div>
+                      ${ln.fromLabel ? `<div><span class="badge">From: ${escapeHTML(ln.fromLabel)}</span></div>` : ''}
+                      ${ln.note ? `<div class="remark-box">${escapeHTML(ln.note)}</div>` : ''}
                     </div>
-                    <div class="item-side-actions">
-                      <button type="button" class="btn-danger side-ico-btn" title="Delete loan" aria-label="Delete loan" onclick="deleteLoan(${escAttr(ln.id)})">🗑️</button>
-                      ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-gold side-ico-btn" title="Record Return" aria-label="Record loan return" onclick="openLoanRepayModal(${escAttr(ln.id)})">💵</button>` : ''}
-                      ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-secondary side-ico-btn" title="Write Off" aria-label="Write off loan" onclick="writeOffLoan(${escAttr(ln.id)})">✕</button>` : ''}
+                    <div class="card-actions">
+                      ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openLoanRepayModal(${escAttr(ln.id)})">💵 Record Return</button>` : ''}
+                      ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="writeOffLoan(${escAttr(ln.id)})">Write Off</button>` : ''}
+                      <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete loan" aria-label="Delete loan" onclick="deleteLoan(${escAttr(ln.id)})">🗑️</button>
                     </div>
                   </div>
-                  ${ln.note ? `<div class="remark-box">${escapeHTML(ln.note)}</div>` : ''}
-                  <div class="card-actions ${ln.status === 'Active' && rem > 0 ? '' : 'no-mobile-act'}">
-                    ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openLoanRepayModal(${escAttr(ln.id)})">💵 Record Return</button>` : ''}
-                    ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="writeOffLoan(${escAttr(ln.id)})">Write Off</button>` : ''}
-                    <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete loan" aria-label="Delete loan" onclick="deleteLoan(${escAttr(ln.id)})">🗑️</button>
+                  <div class="item-side-actions">
+                    <button type="button" class="btn-danger side-ico-btn" title="Delete loan" aria-label="Delete loan" onclick="deleteLoan(${escAttr(ln.id)})">🗑️</button>
+                    ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-gold side-ico-btn" title="Record Return" aria-label="Record loan return" onclick="openLoanRepayModal(${escAttr(ln.id)})">💵</button>` : ''}
+                    ${ln.status === 'Active' && rem > 0 ? `<button type="button" class="btn-secondary side-ico-btn" title="Write Off" aria-label="Write off loan" onclick="writeOffLoan(${escAttr(ln.id)})">✕</button>` : ''}
                   </div>
                 </div>
               `;
@@ -3584,7 +3654,6 @@
         `<option value="new_cash">💵 New Cash Wallet (Keep as Cash)</option>`,
         `<option value="new_bank">🏦 New Savings / Bank Account</option>`,
         `<option value="new_fd">📜 Create New FD / Assigned Reserve</option>`,
-        ...state.db.investments.map(v => `<option value="inv:${escapeHTML(v.id)}">🪙 ${escapeHTML(v.name)} (${escapeHTML(v.category)})</option>`),
         `<option value="loan:give">🤝 Give Loan / Advance (Dad's Business / Family / Outside)</option>`,
         `<option value="ext:expense">🧾 Direct Family Expense / Spending</option>`
       ];
@@ -3612,6 +3681,7 @@
       const toEl = document.getElementById('tmTo');
       const remarkEl = document.getElementById('tmRemark');
       const catEl = document.getElementById('tmCatId');
+      const btn = document.querySelector(`#tmPresets .flow-preset-btn[data-preset="${preset}"]`);
       const firstBank = state.db.accounts.find(a => a.kind === 'bank');
       const firstCash = state.db.accounts.find(a => a.kind === 'cash');
       const firstFd = state.db.fds.find(f => f.status === 'Active' && (f.principal - f.withdrawn) > 0);
@@ -3627,12 +3697,21 @@
         loan: { from: firstBank ? `acc:${firstBank.id}` : 'ext:dad_profit', to: 'loan:give', cat: '', remark: 'Loan / Advance Given' },
         expense: { from: firstCash ? `acc:${firstCash.id}` : (firstBank ? `acc:${firstBank.id}` : 'ext:dad_profit'), to: 'ext:expense', cat: '', remark: 'Family Expense' }
       };
+      const presetRemarks = Object.values(presets).map(p => p.remark);
+      if (btn && btn.classList.contains('active')) {
+        btn.classList.remove('active');
+        if (presetRemarks.includes(remarkEl.value.trim())) remarkEl.value = '';
+        if (fromEl.options.length > 0) fromEl.selectedIndex = 0;
+        if (toEl.options.length > 0) toEl.selectedIndex = 0;
+        catEl.value = '';
+        onTmToChange(toEl.value);
+        return;
+      }
       const cfg = presets[preset];
       if (!cfg) return;
       if (cfg.from && [...fromEl.options].some(o => o.value === cfg.from)) fromEl.value = cfg.from;
       if (cfg.to && [...toEl.options].some(o => o.value === cfg.to)) toEl.value = cfg.to;
-      if (cfg.cat) catEl.value = cfg.cat;
-      const presetRemarks = Object.values(presets).map(p => p.remark);
+      catEl.value = cfg.cat || '';
       if (!remarkEl.value.trim() || presetRemarks.includes(remarkEl.value.trim())) remarkEl.value = cfg.remark;
       document.querySelectorAll('#tmPresets .flow-preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
       onTmToChange(toEl.value);
@@ -4118,6 +4197,93 @@
       });
     }
 
+    function openSellAssetModal(id) {
+      const v = state.db.investments.find(x => x.id === id);
+      if (!v) return;
+      document.getElementById('saId').value = v.id;
+      document.getElementById('saInfo').innerHTML = `${isRealEstateAsset(v) ? '🏡' : '🪙'} ${escapeHTML(v.name)}<br>Current Value: <strong>${formatINR(v.currentValue)}</strong> &bull; Invested: ${formatINR(v.invested)}`;
+      setAmtInput('saAmount', v.currentValue);
+      document.getElementById('saDate').value = todayISO();
+      document.getElementById('saFullSale').checked = true;
+      document.getElementById('saNote').value = '';
+      const destSel = document.getElementById('saCreditTo');
+      destSel.innerHTML = [
+        ...state.db.accounts.map(a => `<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`),
+        !state.db.accounts.some(a => a.kind === 'cash') ? `<option value="new_cash">💵 Home Cash (New Cash Wallet)</option>` : '',
+        !state.db.accounts.some(a => a.kind === 'bank') ? `<option value="new_bank">🏦 Savings Bank (New Bank Account)</option>` : '',
+        `<option value="new_fd">📜 Create New FD</option>`
+      ].filter(Boolean).join('');
+      openModal('sellAssetModal');
+    }
+
+    function onSaFullToggle() {
+      const v = state.db.investments.find(x => x.id === document.getElementById('saId').value);
+      if (!v) return;
+      if (document.getElementById('saFullSale').checked) setAmtInput('saAmount', v.currentValue);
+    }
+
+    function saveAssetSale(e) {
+      e.preventDefault();
+      const id = document.getElementById('saId').value;
+      const v = state.db.investments.find(x => x.id === id);
+      if (!v) return;
+      const amt = parseNum(document.getElementById('saAmount').value);
+      const dt = document.getElementById('saDate').value || todayISO();
+      const destVal = document.getElementById('saCreditTo').value;
+      const fullSale = document.getElementById('saFullSale').checked || amt >= v.currentValue;
+      const note = document.getElementById('saNote').value.trim();
+      if (!(amt > 0)) return;
+
+      closeModal('sellAssetModal');
+      if (destVal === 'new_fd') {
+        if (fullSale) {
+          state.db.investments = state.db.investments.filter(x => x.id !== id);
+        } else {
+          const ratio = v.currentValue > 0 ? Math.min(1, amt / v.currentValue) : 1;
+          v.invested = Math.max(0, Math.round(v.invested * (1 - ratio)));
+          v.currentValue = Math.max(0, v.currentValue - amt);
+          v.updatedAt = todayISO();
+        }
+        saveDB();
+        render();
+        openFdModal(null, { amount: amt, date: dt, purpose: `Sale of ${v.name}`, owner: v.owner, fromLabel: `${v.name} (Asset Sale)` });
+        return;
+      }
+
+      let dstAcc = null;
+      if (destVal === 'new_cash' || destVal === 'new_bank') {
+        const kind = destVal === 'new_cash' ? 'cash' : 'bank';
+        const owner = v.owner || getMembers()[0];
+        dstAcc = { id: genId('acc'), kind, name: kind === 'cash' ? 'Home Cash' : 'Savings Bank', owner, balance: 0, categoryId: 'cat_savings', note: '', updatedAt: todayISO() };
+        state.db.accounts.push(dstAcc);
+        state.db.meta.itemOwners.accounts[dstAcc.id] = owner;
+      } else if (destVal.startsWith('acc:')) {
+        dstAcc = state.db.accounts.find(a => a.id === destVal.slice(4));
+      }
+      if (!dstAcc) return;
+      dstAcc.balance += amt;
+      dstAcc.updatedAt = todayISO();
+
+      if (fullSale) {
+        state.db.investments = state.db.investments.filter(x => x.id !== id);
+      } else {
+        const ratio = v.currentValue > 0 ? Math.min(1, amt / v.currentValue) : 1;
+        v.invested = Math.max(0, Math.round(v.invested * (1 - ratio)));
+        v.currentValue = Math.max(0, v.currentValue - amt);
+        v.updatedAt = todayISO();
+      }
+
+      logTx({
+        id: genId('tx'), date: dt, kind: 'asset_sell', targetId: v.id, targetType: 'investment',
+        fromLabel: `${v.name} (${fullSale ? 'Full Sale' : 'Partial Sale'})`, toLabel: dstAcc.name,
+        categoryId: dstAcc.categoryId || '', amount: amt, mode: dstAcc.name,
+        purpose: `${fullSale ? 'Sold' : 'Partial Sale'} ${v.name}`, note: note || v.owner, extRef: '', createdAt: todayISO()
+      });
+      saveDB();
+      render();
+      showToast(`Credited ${formatINR(amt)} → ${dstAcc.name}`);
+    }
+
     /* ---------------- LOANS GIVEN & REPAYMENTS ---------------- */
     function openLoanModal() {
       document.getElementById('lnGroup').value = "Dad's Business";
@@ -4403,7 +4569,7 @@
         outBtn.style.display = 'none';
       }
       document.getElementById('setBioBtn').textContent = isBioEnabled() ? '👆 Biometrics: ON' : '👆 Biometrics: OFF';
-      document.getElementById('setInstantLockBtn').textContent = (m.instantLock ? '⚡ Lock: Instant' : '⚡ Lock: 30s');
+      document.getElementById('setInstantLockBtn').textContent = (m.instantLock ? '⚡ Lock: Instant' : (window.innerWidth >= 768 ? '⚡ Lock: 5m' : '⚡ Lock: 1m'));
       openModal('settingsModal');
     }
 
@@ -4599,8 +4765,12 @@
     const PIN_BIO_KEY = 'vish_wealth_bio_cred_v1';
     const PIN_SALT = 'vw_pin_salt_2026:';
     const PIN_HASH_HEX = '53dd7cb85bf13903b4242b8bbd981016be034d367387fb659d990646e40e41b6';
-    const IDLE_LOCK_MS = 120000;
-    const BG_LOCK_MS = 30000;
+    function getIdleLockMs() {
+      return window.innerWidth >= 768 ? 15 * 60 * 1000 : 5 * 60 * 1000;
+    }
+    function getBgLockMs() {
+      return window.innerWidth >= 768 ? 5 * 60 * 1000 : 60 * 1000;
+    }
     let _pinBuf = '';
     let _appStarted = false;
     let _idleTimer = null;
@@ -4748,8 +4918,77 @@
       if (document.body.classList.contains('app-locked')) return;
       _idleTimer = setTimeout(() => {
         if (!document.body.classList.contains('app-locked')) lockApp();
-      }, IDLE_LOCK_MS);
+      }, getIdleLockMs());
     }
+
+    (function initPinSwipePad() {
+      const pad = document.getElementById('pinPad');
+      const svg = document.getElementById('pinSwipeSvg');
+      if (!pad) return;
+      let swiping = false;
+      let activePid = null;
+      let lastDigit = null;
+      let points = [];
+
+      const renderTrail = (curX, curY) => {
+        if (!svg) return;
+        if (points.length === 0) { svg.innerHTML = ''; return; }
+        const pts = curX != null ? [...points, { x: curX, y: curY }] : points;
+        const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        svg.innerHTML =
+          `<polyline points="${poly}" fill="none" stroke="rgba(244,210,126,0.7)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />` +
+          points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#F4D27E" />`).join('');
+      };
+
+      const hitKey = (key) => {
+        if (!key || !key.dataset.digit) return;
+        const d = key.dataset.digit;
+        if (d === lastDigit) return;
+        lastDigit = d;
+        key.classList.add('swipe-hit');
+        const pr = pad.getBoundingClientRect();
+        const kr = key.getBoundingClientRect();
+        points.push({ x: kr.left - pr.left + kr.width / 2, y: kr.top - pr.top + kr.height / 2 });
+        if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+        pinPress(d);
+      };
+
+      const endSwipe = () => {
+        if (!swiping) return;
+        swiping = false;
+        activePid = null;
+        lastDigit = null;
+        points = [];
+        pad.querySelectorAll('.pin-key.swipe-hit').forEach(k => k.classList.remove('swipe-hit'));
+        renderTrail(null, null);
+      };
+
+      pad.addEventListener('pointerdown', (e) => {
+        const key = e.target.closest('.pin-key[data-digit]');
+        if (!key) return;
+        e.preventDefault();
+        swiping = true;
+        activePid = e.pointerId;
+        lastDigit = null;
+        points = [];
+        if (pad.setPointerCapture) try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+        hitKey(key);
+        const pr = pad.getBoundingClientRect();
+        renderTrail(e.clientX - pr.left, e.clientY - pr.top);
+      });
+
+      pad.addEventListener('pointermove', (e) => {
+        if (!swiping || (activePid !== null && e.pointerId !== activePid)) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const key = el ? el.closest('.pin-key[data-digit]') : null;
+        if (key) hitKey(key);
+        const pr = pad.getBoundingClientRect();
+        renderTrail(e.clientX - pr.left, e.clientY - pr.top);
+      });
+
+      pad.addEventListener('pointerup', endSwipe);
+      pad.addEventListener('pointercancel', endSwipe);
+    })();
 
     function togglePrivacyMask() {
       const masked = document.body.classList.toggle('privacy-masked');
@@ -4912,7 +5151,7 @@
       } else if (document.visibilityState === 'visible') {
         document.body.classList.remove('privacy-shield');
         const bgTime = _bgHiddenAt ? (Date.now() - _bgHiddenAt) : 0;
-        const limit = (state.db.meta && state.db.meta.instantLock) ? 0 : BG_LOCK_MS;
+        const limit = (state.db.meta && state.db.meta.instantLock) ? 0 : getBgLockMs();
         if (_appStarted && _bgHiddenAt && bgTime >= limit) {
           lockApp();
           setTimeout(triggerAutoBiometrics, 150);
