@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-10" />
+  <meta name="app-build" content="2026-12-28-11" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -4460,12 +4460,11 @@
 
     function renderReceiptFaceHtml(entry, sideLabel) {
       const badge = `<span class="rc-face-badge">${sideLabel}</span>`;
-      const closeBtn = `<button type="button" aria-label="Close receipt" onclick="event.stopPropagation(); closeModal('receiptPreviewModal')" style="position:absolute;top:10px;right:10px;z-index:5;width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(11,25,51,0.78);color:#fff;font-size:0.8rem;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);">✕</button>`;
-      if (!entry) return `${badge}${closeBtn}<div style="font-size:0.84rem;font-weight:700;color:var(--text-sub);">⏳ Loading ${sideLabel.toLowerCase()}…</div>`;
+      if (!entry) return `${badge}<div style="font-size:0.84rem;font-weight:700;color:var(--text-sub);">⏳ Loading ${sideLabel.toLowerCase()}…</div>`;
       if (entry.mimeType && entry.mimeType.includes('pdf')) {
-        return `${badge}${closeBtn}<iframe src="${entry.dataUrl}" title="${sideLabel} PDF" style="width:100%;height:70vh;border:0;border-radius:12px;background:#fff;"></iframe>`;
+        return `${badge}<iframe src="${entry.dataUrl}" title="${sideLabel} PDF" style="width:100%;height:70vh;border:0;border-radius:12px;background:#fff;"></iframe>`;
       }
-      return `${badge}${closeBtn}<img src="${entry.dataUrl}" alt="${sideLabel} receipt" />`;
+      return `${badge}<img src="${entry.dataUrl}" alt="${sideLabel} receipt" />`;
     }
 
     function flipReceiptCard(forceBack = null) {
@@ -4497,7 +4496,10 @@
             <div class="rc-face rc-face-front" id="rcFaceFront">${renderReceiptFaceHtml(frontRc && frontRc.fileId ? _receiptPreviewCache[frontRc.fileId] : null, 'Front')}</div>
             ${hasBack ? `<div class="rc-face rc-face-back" id="rcFaceBack">${renderReceiptFaceHtml(backRc && backRc.fileId ? _receiptPreviewCache[backRc.fileId] : null, 'Back')}</div>` : ''}
           </div>
-          ${hasBack ? `<div class="rc-flip-hint" style="color:rgba(255,255,255,0.82);">🔄 Tap or swipe card to flip</div>` : ''}
+          <div style="width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            ${hasBack ? `<div class="rc-flip-hint" style="color:rgba(255,255,255,0.82);">🔄 Tap or swipe card to flip</div>` : `<span></span>`}
+            <button type="button" onclick="event.stopPropagation(); closeModal('receiptPreviewModal')" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(11,25,51,0.88);color:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,0.24);">✕ Close</button>
+          </div>
         </div>
       `;
 
@@ -4506,9 +4508,9 @@
         backRc ? fetchReceiptEntry(backRc) : Promise.resolve(null)
       ]);
       const fEl = document.getElementById('rcFaceFront');
-      if (fEl) fEl.innerHTML = fEntry ? renderReceiptFaceHtml(fEntry, 'Front') : `<span class="rc-face-badge">Front</span><button type="button" aria-label="Close receipt" onclick="event.stopPropagation(); closeModal('receiptPreviewModal')" style="position:absolute;top:10px;right:10px;z-index:5;width:28px;height:28px;border-radius:999px;border:0;background:rgba(11,25,51,0.78);color:#fff;font-size:0.8rem;font-weight:800;cursor:pointer;">✕</button><div style="font-size:0.84rem;color:var(--red);">Preview unavailable</div>`;
+      if (fEl) fEl.innerHTML = fEntry ? renderReceiptFaceHtml(fEntry, 'Front') : `<span class="rc-face-badge">Front</span><div style="font-size:0.84rem;color:var(--red);">Preview unavailable</div>`;
       const bEl = document.getElementById('rcFaceBack');
-      if (bEl && backRc) bEl.innerHTML = bEntry ? renderReceiptFaceHtml(bEntry, 'Back') : `<span class="rc-face-badge">Back</span><button type="button" aria-label="Close receipt" onclick="event.stopPropagation(); closeModal('receiptPreviewModal')" style="position:absolute;top:10px;right:10px;z-index:5;width:28px;height:28px;border-radius:999px;border:0;background:rgba(11,25,51,0.78);color:#fff;font-size:0.8rem;font-weight:800;cursor:pointer;">✕</button><div style="font-size:0.84rem;color:var(--red);">Preview unavailable</div>`;
+      if (bEl && backRc) bEl.innerHTML = bEntry ? renderReceiptFaceHtml(bEntry, 'Back') : `<span class="rc-face-badge">Back</span><div style="font-size:0.84rem;color:var(--red);">Preview unavailable</div>`;
     }
 
     function openReceiptPreview(fileId, name, url, draftIdx = -1) {
