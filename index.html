@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-07" />
+  <meta name="app-build" content="2026-12-28-08" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -313,6 +313,89 @@
     @media (min-width: 768px) {
       .item-side-actions { display: none; }
       .fd-thumbs-mob { display: none !important; }
+    }
+
+    /* 3D Stacked Mini Card & Flip Card Modal */
+    .rc-stack-btn {
+      position: relative; width: 44px; height: 44px; padding: 0; border: 0;
+      background: transparent; cursor: pointer; flex-shrink: 0;
+      perspective: 400px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rc-stack-btn:hover { transform: translateY(-2px) scale(1.06); }
+    .rc-stack-btn:active { transform: scale(0.95); }
+    .rc-stack-back {
+      position: absolute; inset: 0; border-radius: 9px;
+      background: var(--gold-tint); border: 1.5px solid var(--gold-border);
+      transform: rotate(7deg) translate(4px, 2px);
+      box-shadow: 0 2px 6px rgba(11, 25, 51, 0.12);
+      overflow: hidden;
+    }
+    .rc-stack-front {
+      position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 9px;
+      border: 1.5px solid var(--navy-border); background: var(--navy-tint);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(11, 25, 51, 0.15);
+    }
+    .rc-stack-count {
+      position: absolute; z-index: 3; right: -4px; bottom: -4px;
+      font-size: 0.6rem; font-weight: 800; line-height: 1;
+      padding: 2px 5px; border-radius: 999px;
+      background: var(--navy-deep); color: var(--gold-light);
+      border: 1.5px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    @keyframes rcCardIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .rc-flip-stage {
+      width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      perspective: 1600px; animation: rcCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rc-side-tabs {
+      display: inline-flex; padding: 3px; border-radius: 999px;
+      background: rgba(11, 25, 51, 0.08); border: 1px solid var(--border); gap: 3px;
+    }
+    .rc-side-tab {
+      border: 0; border-radius: 999px; padding: 5px 14px; font-size: 0.76rem; font-weight: 800;
+      cursor: pointer; background: transparent; color: var(--text-sub);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rc-side-tab.active {
+      background: var(--navy-deep); color: #fff; box-shadow: 0 2px 8px rgba(11,25,51,0.22);
+    }
+    .rc-flip-card {
+      width: 100%; max-width: 520px; min-height: 290px; position: relative;
+      transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1.12, 0.36, 1);
+      cursor: pointer; will-change: transform;
+    }
+    .rc-flip-card.flipped { transform: rotateY(180deg); }
+    .rc-face {
+      width: 100%; min-height: 290px; border-radius: 16px; overflow: hidden;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      background: #fff; border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(11, 25, 51, 0.16), 0 2px 10px rgba(11, 25, 51, 0.06);
+      display: flex; align-items: center; justify-content: center; position: relative;
+      padding: 8px;
+    }
+    .rc-face-back {
+      position: absolute; inset: 0; transform: rotateY(180deg);
+    }
+    .rc-face img {
+      max-width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px;
+      user-select: none; -webkit-user-drag: none;
+    }
+    .rc-face-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 4;
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(11, 25, 51, 0.86); color: #fff; backdrop-filter: blur(6px);
+    }
+    .rc-face-back .rc-face-badge { background: rgba(180, 125, 20, 0.92); }
+    .rc-flip-hint {
+      font-size: 0.72rem; font-weight: 700; color: var(--text-sub);
+      display: inline-flex; align-items: center; gap: 6px;
     }
 
     /* Incoming Transfer Banner */
@@ -1495,18 +1578,17 @@
     </div>
   </div>
 
-  <!-- MODAL: IN-APP FD RECEIPT PREVIEW -->
+  <!-- MODAL: IN-APP FD RECEIPT PREVIEW (3D FRONT / BACK CARD) -->
   <div id="receiptPreviewModal" class="modal-backdrop" style="z-index:1150;" onclick="if(event.target===this) closeModal('receiptPreviewModal')">
-    <div class="modal-box" style="max-width:640px;">
+    <div class="modal-box" style="max-width:600px;">
       <div class="modal-header">
         <h2 id="rpTitle" style="font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📎 FD Receipt</h2>
         <button type="button" onclick="closeModal('receiptPreviewModal')" aria-label="Close">✕</button>
       </div>
-      <div class="modal-body" id="rpBody" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;background:var(--bg-subtle);padding:12px;">
+      <div class="modal-body" id="rpBody" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;background:var(--bg-subtle);padding:14px;">
         <div style="font-size:0.84rem;color:var(--text-sub);">Loading receipt…</div>
       </div>
-      <div class="modal-footer" style="justify-content:space-between;">
-        <a id="rpDriveLink" href="#" target="_blank" rel="noopener" class="btn-secondary" style="font-size:0.78rem;padding:7px 12px;text-decoration:none;display:none;">Open in Drive ↗</a>
+      <div class="modal-footer">
         <button type="button" class="btn-primary" style="margin-left:auto;" onclick="closeModal('receiptPreviewModal')">Close</button>
       </div>
     </div>
@@ -3306,14 +3388,21 @@
               const slices = getSourceAllocations('fd', f.id);
               const fdWithdrawals = state.db.transactions.filter(t => t.targetId === f.id && t.kind === 'fd_withdraw');
               const recs = Array.isArray(f.receipts) ? f.receipts : [];
-              const thumbsInner = recs.map(rc => {
-                const isPdf = String(rc.name || '').toLowerCase().endsWith('.pdf');
-                const cached = rc.fileId ? _receiptPreviewCache[rc.fileId] : null;
-                const imgSrc = cached && !isPdf ? cached.dataUrl : '';
-                return `<button type="button" title="View receipt" aria-label="View receipt" onclick="event.stopPropagation(); openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')})" style="width:42px;height:42px;padding:0;border-radius:9px;border:1px solid var(--navy-border);background:var(--navy-tint);cursor:pointer;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  ${isPdf ? `<span style="font-size:1rem;">📄</span>` : `<img ${imgSrc ? `src="${imgSrc}"` : ''} data-rc-thumb="${escapeHTML(rc.fileId || '')}" alt="Receipt" style="width:100%;height:100%;object-fit:cover;display:${imgSrc ? 'block' : 'none'};" /><span class="rc-thumb-ph" style="font-size:1rem;display:${imgSrc ? 'none' : 'inline'};">🖼️</span>`}
-                </button>`;
-              }).join('');
+              const orderedRecs = orderReceiptsFrontBack(recs);
+              const frontRc = orderedRecs[0] || null;
+              const backRc = orderedRecs[1] || null;
+              const frontCached = frontRc && frontRc.fileId ? _receiptPreviewCache[frontRc.fileId] : null;
+              const frontIsPdf = frontRc && String(frontRc.name || '').toLowerCase().endsWith('.pdf');
+              const frontImgSrc = frontCached && !frontIsPdf ? frontCached.dataUrl : '';
+              const thumbsInner = frontRc ? `
+                <button type="button" class="rc-stack-btn" title="${backRc ? 'View Front & Back Receipt Card' : 'View Receipt'}" aria-label="View FD receipt card" onclick="event.stopPropagation(); openFdReceiptDeck(${escAttr(f.id)})">
+                  ${backRc ? `<div class="rc-stack-back"></div>` : ''}
+                  <div class="rc-stack-front">
+                    ${frontIsPdf ? `<span style="font-size:1.05rem;">📄</span>` : `<img ${frontImgSrc ? `src="${frontImgSrc}"` : ''} data-rc-thumb="${escapeHTML(frontRc.fileId || '')}" alt="Receipt" style="width:100%;height:100%;object-fit:cover;display:${frontImgSrc ? 'block' : 'none'};" /><span class="rc-thumb-ph" style="font-size:1rem;display:${frontImgSrc ? 'none' : 'inline'};">🖼️</span>`}
+                  </div>
+                  ${orderedRecs.length > 1 ? `<span class="rc-stack-count">⇄${orderedRecs.length}</span>` : ''}
+                </button>
+              ` : '';
               return `
                 <div class="card item-card has-side expandable" onclick="toggleCardExpand(this, event)">
                   <div class="item-main">
@@ -4335,66 +4424,130 @@
     let _fdRemovedDriveIds = [];
 
     const _receiptPreviewCache = {};
+    let _rpFlipTouchX = null;
 
-    function renderReceiptPreviewData(bodyEl, dataUrl, mimeType, name) {
-      if (mimeType && mimeType.includes('pdf')) {
-        bodyEl.innerHTML = `<iframe src="${dataUrl}" title="${escapeHTML(name || 'Receipt PDF')}" style="width:100%;height:70vh;border:0;border-radius:10px;background:#fff;"></iframe>`;
-      } else {
-        bodyEl.innerHTML = `<img src="${dataUrl}" alt="${escapeHTML(name || 'FD Receipt')}" style="max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px;box-shadow:0 4px 16px rgba(11,25,51,0.12);" />`;
-      }
+    function orderReceiptsFrontBack(list) {
+      const arr = (list || []).map((rc, i) => ({ ...rc, side: rc.side === 'back' ? 'back' : (rc.side === 'front' ? 'front' : (i === 0 ? 'front' : 'back')) }));
+      const fronts = arr.filter(r => r.side === 'front');
+      const backs = arr.filter(r => r.side === 'back');
+      return [...fronts, ...backs];
     }
 
-    async function openReceiptPreview(fileId, name, url, draftIdx = -1) {
-      const titleEl = document.getElementById('rpTitle');
-      const bodyEl = document.getElementById('rpBody');
-      const linkEl = document.getElementById('rpDriveLink');
-      if (titleEl) titleEl.textContent = '📎 ' + (name || 'FD Receipt');
-      if (linkEl) {
-        if (url) { linkEl.href = url; linkEl.style.display = 'inline-flex'; }
-        else { linkEl.style.display = 'none'; }
+    async function fetchReceiptEntry(rc) {
+      if (!rc) return null;
+      if (rc.localDataUrl) return { dataUrl: rc.localDataUrl, mimeType: rc.mimeType || 'image/jpeg' };
+      if (rc.base64) {
+        const mime = rc.mimeType || 'image/jpeg';
+        const dataUrl = `data:${mime};base64,${rc.base64}`;
+        rc.localDataUrl = dataUrl;
+        return { dataUrl, mimeType: mime };
       }
-      openModal('receiptPreviewModal');
-
-      if (draftIdx >= 0 && _fdReceiptDrafts[draftIdx]) {
-        const d = _fdReceiptDrafts[draftIdx];
-        if (d.localDataUrl) {
-          renderReceiptPreviewData(bodyEl, d.localDataUrl, d.mimeType, name);
-          return;
-        }
-        if (d.base64) {
-          const du = `data:${d.mimeType || 'image/jpeg'};base64,${d.base64}`;
-          d.localDataUrl = du;
-          renderReceiptPreviewData(bodyEl, du, d.mimeType, name);
-          return;
-        }
-      }
-
-      if (fileId && _receiptPreviewCache[fileId]) {
-        const cached = _receiptPreviewCache[fileId];
-        renderReceiptPreviewData(bodyEl, cached.dataUrl, cached.mimeType, name);
-        return;
-      }
-
+      const fid = rc.fileId;
+      if (!fid) return null;
+      if (_receiptPreviewCache[fid]) return _receiptPreviewCache[fid];
       const sUrl = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : DEFAULT_SHEETS_URL;
-      if (!fileId || !sUrl) {
-        bodyEl.innerHTML = `<div style="font-size:0.84rem;color:var(--red);">Preview unavailable offline.</div>`;
-        return;
-      }
-      bodyEl.innerHTML = `<div style="font-size:0.85rem;font-weight:700;color:var(--navy-deep);">⏳ Loading receipt…</div>`;
+      if (!sUrl || !navigator.onLine) return null;
       try {
         const sep = sUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${sUrl}${sep}action=fdReceiptData&fileId=${encodeURIComponent(fileId)}&_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`${sUrl}${sep}action=fdReceiptData&fileId=${encodeURIComponent(fid)}&_t=${Date.now()}`, { cache: 'no-store' });
         const j = await res.json();
-        if (!j || j.status !== 'ok' || !j.base64) {
-          throw new Error((j && j.message) || 'Could not load receipt');
+        if (j && j.status === 'ok' && j.base64) {
+          const mime = j.mimeType || 'image/jpeg';
+          const entry = { dataUrl: `data:${mime};base64,${j.base64}`, mimeType: mime };
+          _receiptPreviewCache[fid] = entry;
+          return entry;
         }
-        const mime = j.mimeType || 'image/jpeg';
-        const dataUrl = `data:${mime};base64,${j.base64}`;
-        _receiptPreviewCache[fileId] = { dataUrl, mimeType: mime };
-        renderReceiptPreviewData(bodyEl, dataUrl, mime, j.name || name);
-      } catch (err) {
-        bodyEl.innerHTML = `<div style="text-align:center;font-size:0.84rem;color:var(--red);">Could not load preview (${escapeHTML((err && err.message) || 'Error')}).</div>`;
+      } catch (_) {}
+      return null;
+    }
+
+    function renderReceiptFaceHtml(entry, sideLabel) {
+      const badge = `<span class="rc-face-badge">${sideLabel}</span>`;
+      if (!entry) return `${badge}<div style="font-size:0.84rem;font-weight:700;color:var(--text-sub);">⏳ Loading ${sideLabel.toLowerCase()}…</div>`;
+      if (entry.mimeType && entry.mimeType.includes('pdf')) {
+        return `${badge}<iframe src="${entry.dataUrl}" title="${sideLabel} PDF" style="width:100%;height:60vh;border:0;border-radius:10px;background:#fff;"></iframe>`;
       }
+      return `${badge}<img src="${entry.dataUrl}" alt="${sideLabel} receipt" />`;
+    }
+
+    function flipReceiptCard(forceBack = null) {
+      const card = document.getElementById('rcFlipCard');
+      if (!card) return;
+      const next = (forceBack === null) ? !card.classList.contains('flipped') : Boolean(forceBack);
+      card.classList.toggle('flipped', next);
+      const tFront = document.getElementById('rcTabFront');
+      const tBack = document.getElementById('rcTabBack');
+      if (tFront) tFront.classList.toggle('active', !next);
+      if (tBack) tBack.classList.toggle('active', next);
+    }
+
+    function openFdReceiptDeck(fdId) {
+      const f = state.db.fds.find(x => x.id === fdId);
+      if (!f || !Array.isArray(f.receipts) || !f.receipts.length) return;
+      const ordered = orderReceiptsFrontBack(f.receipts);
+      openReceiptPreviewDeck(ordered, false, `${f.bank || 'FD'} Receipt`);
+    }
+
+    async function openReceiptPreviewDeck(items, startFlipped = false, title = 'FD Receipt') {
+      const titleEl = document.getElementById('rpTitle');
+      const bodyEl = document.getElementById('rpBody');
+      if (titleEl) titleEl.textContent = '📎 ' + title;
+      openModal('receiptPreviewModal');
+
+      const ordered = orderReceiptsFrontBack(items);
+      const frontRc = ordered[0] || null;
+      const backRc = ordered[1] || null;
+      const hasBack = Boolean(backRc);
+
+      bodyEl.innerHTML = `
+        <div class="rc-flip-stage" ontouchstart="_rpFlipTouchX = event.touches[0].clientX" ontouchend="if(_rpFlipTouchX !== null && ${hasBack}){ const dx = event.changedTouches[0].clientX - _rpFlipTouchX; if(Math.abs(dx) > 40) flipReceiptCard(); } _rpFlipTouchX = null;">
+          ${hasBack ? `
+            <div class="rc-side-tabs">
+              <button type="button" id="rcTabFront" class="rc-side-tab ${!startFlipped ? 'active' : ''}" onclick="flipReceiptCard(false)">Front</button>
+              <button type="button" id="rcTabBack" class="rc-side-tab ${startFlipped ? 'active' : ''}" onclick="flipReceiptCard(true)">Back</button>
+            </div>
+          ` : ''}
+          <div id="rcFlipCard" class="rc-flip-card ${hasBack && startFlipped ? 'flipped' : ''}" ${hasBack ? 'onclick="flipReceiptCard()"' : ''}>
+            <div class="rc-face rc-face-front" id="rcFaceFront">${renderReceiptFaceHtml(frontRc && frontRc.fileId ? _receiptPreviewCache[frontRc.fileId] : null, 'Front')}</div>
+            ${hasBack ? `<div class="rc-face rc-face-back" id="rcFaceBack">${renderReceiptFaceHtml(backRc && backRc.fileId ? _receiptPreviewCache[backRc.fileId] : null, 'Back')}</div>` : ''}
+          </div>
+          ${hasBack ? `<div class="rc-flip-hint">🔄 Tap or swipe card to flip</div>` : ''}
+        </div>
+      `;
+
+      const [fEntry, bEntry] = await Promise.all([
+        frontRc ? fetchReceiptEntry(frontRc) : Promise.resolve(null),
+        backRc ? fetchReceiptEntry(backRc) : Promise.resolve(null)
+      ]);
+      const fEl = document.getElementById('rcFaceFront');
+      if (fEl) fEl.innerHTML = fEntry ? renderReceiptFaceHtml(fEntry, 'Front') : `<span class="rc-face-badge">Front</span><div style="font-size:0.84rem;color:var(--red);">Preview unavailable</div>`;
+      const bEl = document.getElementById('rcFaceBack');
+      if (bEl && backRc) bEl.innerHTML = bEntry ? renderReceiptFaceHtml(bEntry, 'Back') : `<span class="rc-face-badge">Back</span><div style="font-size:0.84rem;color:var(--red);">Preview unavailable</div>`;
+    }
+
+    function openReceiptPreview(fileId, name, url, draftIdx = -1) {
+      if (draftIdx >= 0 && _fdReceiptDrafts.length) {
+        const clicked = _fdReceiptDrafts[draftIdx];
+        const ordered = orderReceiptsFrontBack(_fdReceiptDrafts);
+        const startBack = clicked && ordered[1] && (ordered[1] === clicked || (ordered[1].fileId && ordered[1].fileId === clicked.fileId));
+        openReceiptPreviewDeck(_fdReceiptDrafts, startBack, 'FD Receipt');
+        return;
+      }
+      openReceiptPreviewDeck([{ fileId, name, url, side: 'front' }], false, 'FD Receipt');
+    }
+
+    function setReceiptSide(idx) {
+      const target = _fdReceiptDrafts[idx];
+      if (!target) return;
+      const nextSide = (target.side === 'back') ? 'front' : 'back';
+      // Keep Front & Back paired cleanly when swapping
+      _fdReceiptDrafts.forEach((rc, i) => {
+        if (i !== idx && rc.side === nextSide) {
+          rc.side = target.side === 'back' ? 'back' : 'front';
+        }
+      });
+      target.side = nextSide;
+      renderFdReceiptDrafts();
     }
 
     function renderFdReceiptDrafts() {
@@ -4405,17 +4558,21 @@
         return;
       }
       el.innerHTML = _fdReceiptDrafts.map((rc, idx) => {
+        const side = rc.side === 'back' ? 'back' : 'front';
         const isPdf = (rc.mimeType && rc.mimeType.includes('pdf')) || String(rc.name || '').toLowerCase().endsWith('.pdf');
         const cached = rc.fileId ? _receiptPreviewCache[rc.fileId] : null;
         const thumbSrc = rc.localDataUrl || (rc.base64 ? `data:${rc.mimeType || 'image/jpeg'};base64,${rc.base64}` : (cached ? cached.dataUrl : ''));
-        const badge = rc.uploading ? '⏳' : (rc.error ? '⚠️' : (rc.url && rc.justUploaded ? '✓' : ''));
+        const badge = rc.uploading ? '⏳' : (rc.error ? '⚠️' : '');
         return `
-          <div style="position:relative;width:54px;height:54px;flex-shrink:0;">
-            <button type="button" title="${escapeHTML(rc.error || 'Preview receipt')}" aria-label="Preview receipt" onclick="openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')}, ${idx})" style="width:100%;height:100%;padding:0;border-radius:10px;border:1px solid ${rc.error ? 'var(--red)' : 'var(--navy-border)'};background:var(--navy-tint);cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-              ${isPdf ? `<span style="font-size:1.25rem;">📄</span>` : `<img ${thumbSrc ? `src="${thumbSrc}"` : ''} ${rc.fileId && !thumbSrc ? `data-rc-thumb="${escapeHTML(rc.fileId)}"` : ''} alt="Receipt" style="width:100%;height:100%;object-fit:cover;display:${thumbSrc ? 'block' : 'none'};" /><span class="rc-thumb-ph" style="font-size:1.15rem;display:${thumbSrc ? 'none' : 'inline'};">🖼️</span>`}
-            </button>
-            ${badge ? `<span style="position:absolute;left:3px;bottom:3px;font-size:0.65rem;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(11,25,51,0.82);color:#fff;pointer-events:none;">${badge}</span>` : ''}
-            <button type="button" title="Remove receipt" aria-label="Remove receipt" onclick="removeFdReceiptDraft(${idx})" style="position:absolute;top:-5px;right:-5px;width:19px;height:19px;border-radius:50%;border:1.5px solid #fff;background:var(--red);color:#fff;font-size:0.65rem;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;">
+            <div style="position:relative;width:58px;height:58px;">
+              <button type="button" title="${escapeHTML(rc.error || 'Preview receipt')}" aria-label="Preview receipt" onclick="openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')}, ${idx})" style="width:100%;height:100%;padding:0;border-radius:10px;border:1.5px solid ${rc.error ? 'var(--red)' : (side === 'front' ? 'var(--navy)' : 'var(--gold)')};background:var(--navy-tint);cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+                ${isPdf ? `<span style="font-size:1.25rem;">📄</span>` : `<img ${thumbSrc ? `src="${thumbSrc}"` : ''} ${rc.fileId && !thumbSrc ? `data-rc-thumb="${escapeHTML(rc.fileId)}"` : ''} alt="Receipt" style="width:100%;height:100%;object-fit:cover;display:${thumbSrc ? 'block' : 'none'};" /><span class="rc-thumb-ph" style="font-size:1.15rem;display:${thumbSrc ? 'none' : 'inline'};">🖼️</span>`}
+              </button>
+              ${badge ? `<span style="position:absolute;left:3px;bottom:3px;font-size:0.65rem;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(11,25,51,0.82);color:#fff;pointer-events:none;">${badge}</span>` : ''}
+              <button type="button" title="Remove receipt" aria-label="Remove receipt" onclick="removeFdReceiptDraft(${idx})" style="position:absolute;top:-5px;right:-5px;width:19px;height:19px;border-radius:50%;border:1.5px solid #fff;background:var(--red);color:#fff;font-size:0.65rem;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
+            </div>
+            <button type="button" onclick="setReceiptSide(${idx})" style="border:1px solid ${side === 'front' ? 'var(--navy-border)' : 'var(--gold-border)'};background:${side === 'front' ? 'var(--navy-deep)' : 'var(--gold)'};color:#fff;border-radius:999px;padding:2px 8px;font-size:0.64rem;font-weight:800;cursor:pointer;">${side === 'front' ? 'Front' : 'Back'}</button>
           </div>
         `;
       }).join('');
@@ -4596,9 +4753,11 @@
         try {
           const prepared = await compressReceiptImage(file);
           if (prepared.base64) {
+            const hasFront = _fdReceiptDrafts.some(r => (r.side || 'front') === 'front');
             const rc = {
               pending: true,
               uploading: true,
+              side: hasFront ? 'back' : 'front',
               name: prepared.name,
               mimeType: prepared.mimeType,
               base64: prepared.base64
@@ -4683,7 +4842,7 @@
         setAmtInput('fdMaturityAmount', f.maturityAmount || '');
         document.getElementById('fdAutoRenew').checked = f.autoRenew !== false;
         document.getElementById('fdNote').value = f.note || '';
-        _fdReceiptDrafts = Array.isArray(f.receipts) ? f.receipts.map(rc => ({ ...rc, pending: false })) : [];
+        _fdReceiptDrafts = Array.isArray(f.receipts) ? f.receipts.map((rc, i) => ({ ...rc, side: rc.side === 'back' ? 'back' : (rc.side === 'front' ? 'front' : (i === 0 ? 'front' : 'back')), pending: false })) : [];
       } else {
         document.getElementById('fdModalTitle').textContent = 'Add Fixed Deposit';
         document.getElementById('fdId').value = '';
@@ -4747,8 +4906,10 @@
         hideSyncPopup();
       }
       const pendingFiles = _fdReceiptDrafts.filter(rc => rc.pending && !rc.url && rc.base64);
-      const savedReceipts = _fdReceiptDrafts.filter(rc => !rc.pending && rc.url).map(rc => ({
-        fileId: rc.fileId || '', name: rc.name || 'Receipt', url: rc.url, uploadedAt: rc.uploadedAt || todayISO()
+      const savedReceipts = _fdReceiptDrafts.filter(rc => !rc.pending && rc.url).map((rc, i) => ({
+        fileId: rc.fileId || '', name: rc.name || 'Receipt', url: rc.url,
+        side: rc.side === 'back' ? 'back' : (rc.side === 'front' ? 'front' : (i === 0 ? 'front' : 'back')),
+        uploadedAt: rc.uploadedAt || todayISO()
       }));
 
       if (pendingFiles.length > 0) {
@@ -4772,7 +4933,11 @@
             if (!j || j.status !== 'ok' || !j.url) {
               throw new Error((j && j.message) || 'Upload failed');
             }
-            savedReceipts.push({ fileId: j.fileId, name: j.name, url: j.url, uploadedAt: j.uploadedAt || todayISO() });
+            savedReceipts.push({
+              fileId: j.fileId, name: j.name, url: j.url,
+              side: pf.side === 'back' ? 'back' : 'front',
+              uploadedAt: j.uploadedAt || todayISO()
+            });
           }
         } catch (err) {
           hideSyncPopup();
