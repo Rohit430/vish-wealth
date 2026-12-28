@@ -313,8 +313,9 @@ function sanitizeDriveName_(s) {
 
 function authorizePermissions() {
   SpreadsheetApp.getActiveSpreadsheet().getName();
-  DriveApp.getRootFolder().getName();
-  return 'Authorized Sheets + Drive!';
+  var tmp = DriveApp.getRootFolder().createFolder('_VishWealth_Auth_Check');
+  tmp.setTrashed(true);
+  return 'Authorized Sheets + Full Drive!';
 }
 
 function fetchFlipkartPrice_(pid, rawUrl) {
