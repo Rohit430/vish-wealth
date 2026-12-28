@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-03" />
+  <meta name="app-build" content="2026-12-28-04" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -1044,13 +1044,13 @@
           </div>
           <div class="sub-box">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span style="font-size:0.77rem;font-weight:800;color:var(--navy-deep);">📎 FD Receipts (Saved to Google Drive)</span>
-              <label class="btn-secondary" style="padding:4px 10px;font-size:0.73rem;cursor:pointer;">
-                + Add Photo / PDF
+              <span style="font-size:0.77rem;font-weight:800;color:var(--navy-deep);">📎 FD Receipts</span>
+              <label class="btn-secondary sec-add-btn" title="Add Receipt" aria-label="Add Receipt" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">
+                +
                 <input type="file" id="fdReceiptInput" accept="image/*,application/pdf" multiple style="display:none;" onchange="handleFdReceiptSelect(event)" />
               </label>
             </div>
-            <div id="fdReceiptList" style="display:flex;flex-direction:column;gap:5px;"></div>
+            <div id="fdReceiptList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
           </div>
           <div class="form-group">
             <label class="form-label" for="fdNote">Remark / Origin Note (Optional)</label>
@@ -2902,6 +2902,7 @@
       wrapAllRupeeAmounts(app);
       const hdrBtn = document.getElementById('hdrMaskBtn');
       if (hdrBtn) hdrBtn.textContent = document.body.classList.contains('privacy-masked') ? '🙈' : '👁️';
+      if (state.view === 'fds') requestAnimationFrame(hydrateReceiptThumbs);
     }
 
     function renderDashboard() {
@@ -3326,8 +3327,15 @@
                       ${cat ? `<div><span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span></div>` : ''}
                       ${f.note ? `<div class="remark-box">${escapeHTML(f.note)}</div>` : ''}
                       ${recs.length > 0 ? `
-                        <div class="slice-chip-row">
-                          ${recs.map(rc => `<button type="button" class="slice-chip" style="cursor:pointer;border:1px solid var(--navy-border);background:var(--navy-tint);color:var(--navy-deep);" onclick="event.stopPropagation(); openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')})">📎 ${escapeHTML(rc.name || 'Receipt')}</button>`).join('')}
+                        <div class="slice-chip-row" style="gap:7px;">
+                          ${recs.map(rc => {
+                            const isPdf = String(rc.name || '').toLowerCase().endsWith('.pdf');
+                            const cached = rc.fileId ? _receiptPreviewCache[rc.fileId] : null;
+                            const imgSrc = cached && !isPdf ? cached.dataUrl : '';
+                            return `<button type="button" title="View receipt" aria-label="View receipt" onclick="event.stopPropagation(); openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')})" style="width:46px;height:46px;padding:0;border-radius:10px;border:1px solid var(--navy-border);background:var(--navy-tint);cursor:pointer;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                              ${isPdf ? `<span style="font-size:1.1rem;">📄</span>` : `<img ${imgSrc ? `src="${imgSrc}"` : ''} data-rc-thumb="${escapeHTML(rc.fileId || '')}" alt="Receipt" style="width:100%;height:100%;object-fit:cover;display:${imgSrc ? 'block' : 'none'};" /><span class="rc-thumb-ph" style="font-size:1.05rem;display:${imgSrc ? 'none' : 'inline'};">🖼️</span>`}
+                            </button>`;
+                          }).join('')}
                         </div>
                       ` : ''}
                       ${slices.length > 0 ? `
@@ -4390,18 +4398,75 @@
         el.innerHTML = `<div style="font-size:0.72rem;color:var(--text-muted);">No receipts attached yet.</div>`;
         return;
       }
-      el.innerHTML = _fdReceiptDrafts.map((rc, idx) => `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:0.74rem;">
-          <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-            ${(rc.url || rc.localDataUrl || rc.base64) ? `<button type="button" onclick="openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')}, ${idx})" style="background:none;border:0;padding:0;font-weight:700;color:var(--navy);cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;">📎 ${escapeHTML(rc.name || 'Receipt')}</button>` : `<span>📎 ${escapeHTML(rc.name || 'Receipt')}</span>`}
-            ${rc.uploading ? `<span class="badge gold" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">⏳ Uploading…</span>`
-              : (rc.url && rc.justUploaded ? `<span class="badge green" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">✓ Drive Ready</span>`
-              : (rc.error ? `<span class="badge red" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">⚠️ ${escapeHTML(rc.error)}</span>`
-              : (rc.pending ? `<span class="badge gold" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">Ready to upload</span>` : '')))}
+      el.innerHTML = _fdReceiptDrafts.map((rc, idx) => {
+        const isPdf = (rc.mimeType && rc.mimeType.includes('pdf')) || String(rc.name || '').toLowerCase().endsWith('.pdf');
+        const cached = rc.fileId ? _receiptPreviewCache[rc.fileId] : null;
+        const thumbSrc = rc.localDataUrl || (rc.base64 ? `data:${rc.mimeType || 'image/jpeg'};base64,${rc.base64}` : (cached ? cached.dataUrl : ''));
+        const badge = rc.uploading ? '⏳' : (rc.error ? '⚠️' : (rc.url && rc.justUploaded ? '✓' : ''));
+        return `
+          <div style="position:relative;width:54px;height:54px;flex-shrink:0;">
+            <button type="button" title="${escapeHTML(rc.error || 'Preview receipt')}" aria-label="Preview receipt" onclick="openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')}, ${idx})" style="width:100%;height:100%;padding:0;border-radius:10px;border:1px solid ${rc.error ? 'var(--red)' : 'var(--navy-border)'};background:var(--navy-tint);cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+              ${isPdf ? `<span style="font-size:1.25rem;">📄</span>` : `<img ${thumbSrc ? `src="${thumbSrc}"` : ''} ${rc.fileId && !thumbSrc ? `data-rc-thumb="${escapeHTML(rc.fileId)}"` : ''} alt="Receipt" style="width:100%;height:100%;object-fit:cover;display:${thumbSrc ? 'block' : 'none'};" /><span class="rc-thumb-ph" style="font-size:1.15rem;display:${thumbSrc ? 'none' : 'inline'};">🖼️</span>`}
+            </button>
+            ${badge ? `<span style="position:absolute;left:3px;bottom:3px;font-size:0.65rem;line-height:1;padding:2px 4px;border-radius:6px;background:rgba(11,25,51,0.82);color:#fff;pointer-events:none;">${badge}</span>` : ''}
+            <button type="button" title="Remove receipt" aria-label="Remove receipt" onclick="removeFdReceiptDraft(${idx})" style="position:absolute;top:-5px;right:-5px;width:19px;height:19px;border-radius:50%;border:1.5px solid #fff;background:var(--red);color:#fff;font-size:0.65rem;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
           </div>
-          <button type="button" class="btn-danger side-ico-btn" style="width:24px;height:24px;font-size:0.7rem;" title="Remove receipt" onclick="removeFdReceiptDraft(${idx})">✕</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+      requestAnimationFrame(hydrateReceiptThumbs);
+    }
+
+    const _thumbPendingIds = {};
+    async function hydrateReceiptThumbs() {
+      const imgs = Array.from(document.querySelectorAll('img[data-rc-thumb]'));
+      if (!imgs.length) return;
+      const sUrl = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : DEFAULT_SHEETS_URL;
+      for (const img of imgs) {
+        const fid = img.getAttribute('data-rc-thumb');
+        if (!fid) continue;
+        const applyImg = (entry) => {
+          if (!entry || !entry.dataUrl) return;
+          const ph = img.parentElement && img.parentElement.querySelector('.rc-thumb-ph');
+          if (entry.mimeType && entry.mimeType.includes('pdf')) {
+            if (ph) { ph.textContent = '📄'; ph.style.display = 'inline'; }
+            img.style.display = 'none';
+          } else {
+            img.src = entry.dataUrl;
+            img.style.display = 'block';
+            if (ph) ph.style.display = 'none';
+          }
+          img.removeAttribute('data-rc-thumb');
+        };
+        if (_receiptPreviewCache[fid]) {
+          applyImg(_receiptPreviewCache[fid]);
+          continue;
+        }
+        if (!sUrl || !navigator.onLine || _thumbPendingIds[fid]) continue;
+        _thumbPendingIds[fid] = true;
+        const sep = sUrl.includes('?') ? '&' : '?';
+        fetch(`${sUrl}${sep}action=fdReceiptData&fileId=${encodeURIComponent(fid)}&_t=${Date.now()}`, { cache: 'no-store' })
+          .then(r => r.json())
+          .then(j => {
+            if (j && j.status === 'ok' && j.base64) {
+              const mime = j.mimeType || 'image/jpeg';
+              _receiptPreviewCache[fid] = { dataUrl: `data:${mime};base64,${j.base64}`, mimeType: mime };
+              document.querySelectorAll(`img[data-rc-thumb="${fid}"]`).forEach(el => {
+                const ph = el.parentElement && el.parentElement.querySelector('.rc-thumb-ph');
+                if (mime.includes('pdf')) {
+                  if (ph) { ph.textContent = '📄'; ph.style.display = 'inline'; }
+                  el.style.display = 'none';
+                } else {
+                  el.src = _receiptPreviewCache[fid].dataUrl;
+                  el.style.display = 'block';
+                  if (ph) ph.style.display = 'none';
+                }
+                el.removeAttribute('data-rc-thumb');
+              });
+            }
+          })
+          .catch(() => {})
+          .finally(() => { delete _thumbPendingIds[fid]; });
+      }
     }
 
     function removeFdReceiptDraft(idx) {
