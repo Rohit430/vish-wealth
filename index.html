@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-11" />
+  <meta name="app-build" content="2026-12-28-12" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -3282,6 +3282,17 @@
         ` : `
           <div class="grid-cards">${totalShown.map(renderAccCard).join('')}</div>
         `}
+        ${(() => {
+          const savAssets = state.db.investments.filter(v => matchesMember(v.owner) && v.categoryId && resolveMainCategoryId(v.categoryId, 'cat_assets') === 'cat_savings');
+          if (!savAssets.length) return '';
+          const savVal = savAssets.reduce((s, v) => s + v.currentValue, 0);
+          return `
+            <div class="section-header" style="margin-top:20px;margin-bottom:10px;">
+              <h3 class="section-title" style="font-size:0.98rem;">🏦 Assigned to Savings (${savAssets.length}) &bull; ${formatINR(savVal)}</h3>
+            </div>
+            ${renderAssetCards(savAssets, true)}
+          `;
+        })()}
       `;
     }
 
@@ -3343,8 +3354,7 @@
       const filtered = state.db.fds.filter(f => matchesMember(f.owner));
       const reminders = getUpcomingFdReminders();
       const canPromptNotif = ('Notification' in window) && Notification.permission === 'default';
-      const coreCats = getCoreInvestmentCatIds();
-      const plainAssets = state.db.investments.filter(v => matchesMember(v.owner) && !coreCats.has(v.categoryId));
+      const plainAssets = state.db.investments.filter(v => matchesMember(v.owner) && (!v.categoryId || resolveMainCategoryId(v.categoryId, 'cat_assets') === 'cat_assets'));
       const plainRealEstate = plainAssets.filter(isRealEstateAsset);
       const plainOther = plainAssets.filter(v => !isRealEstateAsset(v));
       const plainReVal = plainRealEstate.reduce((s, v) => s + v.currentValue, 0);
@@ -3494,8 +3504,7 @@
     function renderInvestmentsView() {
       const s = getSummary();
       const pf = state.ext.portfolio;
-      const coreCats = getCoreInvestmentCatIds();
-      const invAssets = state.db.investments.filter(v => matchesMember(v.owner) && coreCats.has(v.categoryId));
+      const invAssets = state.db.investments.filter(v => matchesMember(v.owner) && v.categoryId && resolveMainCategoryId(v.categoryId, 'cat_assets') === 'cat_investment');
       const invRealEstate = invAssets.filter(isRealEstateAsset);
       const invOther = invAssets.filter(v => !isRealEstateAsset(v));
       const totalInvFundValue = s.assignedInvCurrent + s.usCurrent;
