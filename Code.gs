@@ -7,12 +7,12 @@
 
 var SCHEMA = {
   Accounts: ['id', 'name', 'kind', 'owner', 'balance', 'categoryId', 'note', 'updatedAt'],
-  FDs: ['id', 'bank', 'purpose', 'owner', 'principal', 'withdrawn', 'rate', 'startDate', 'maturityDate', 'status', 'categoryId', 'note', 'createdAt'],
+  FDs: ['id', 'bank', 'purpose', 'owner', 'principal', 'withdrawn', 'rate', 'startDate', 'maturityDate', 'maturityAmount', 'renewMonths', 'autoRenew', 'status', 'categoryId', 'note', 'receipts', 'createdAt'],
   Investments: ['id', 'name', 'category', 'owner', 'categoryId', 'invested', 'currentValue', 'date', 'note', 'updatedAt'],
   Transactions: ['id', 'date', 'kind', 'targetId', 'targetType', 'fromLabel', 'toLabel', 'categoryId', 'amount', 'mode', 'purpose', 'note', 'extRef', 'createdAt']
 };
 
-var NUMERIC_FIELDS = { balance: true, principal: true, withdrawn: true, rate: true, invested: true, currentValue: true, amount: true };
+var NUMERIC_FIELDS = { balance: true, principal: true, withdrawn: true, rate: true, maturityAmount: true, renewMonths: true, invested: true, currentValue: true, amount: true };
 var CACHE_KEY_PREFIX = 'vw_state_v3_';
 var CACHE_TTL_SEC = 21600;
 var CACHE_CHUNK_CHARS = 30000;
@@ -57,6 +57,12 @@ function doPost(e) {
 
     if (data && data.action === 'getBackups') {
       return jsonOut_({ status: 'ok', backups: readBackups_(ss) });
+    }
+    if (data && data.action === 'uploadFdReceipt') {
+      return jsonOut_(uploadFdReceiptToDrive_(data));
+    }
+    if (data && data.action === 'deleteFdReceipt') {
+      return jsonOut_(deleteFdReceiptFromDrive_(data.fileId));
     }
 
     var snapshot = {
@@ -132,6 +138,7 @@ function writeSheet_(ss, name, headers, rows) {
       var k = headers[j];
       var v = r[k];
       if (NUMERIC_FIELDS[k]) line.push(Number(v) || 0);
+      else if (v && typeof v === 'object') line.push(JSON.stringify(v));
       else line.push(v === undefined || v === null ? '' : String(v));
     }
     out.push(line);
@@ -248,6 +255,60 @@ function putCachedState_(obj) {
 
 function jsonOut_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function uploadFdReceiptToDrive_(data) {
+  try {
+    var b64 = String((data && data.base64) || '');
+    if (!b64) return { status: 'error', message: 'Missing file data' };
+    var root = getOrCreateSubFolder_(DriveApp.getRootFolder(), 'VishWealth');
+    var recRoot = getOrCreateSubFolder_(root, 'FD Receipts');
+    var ownerName = sanitizeDriveName_(data.owner || 'Family') || 'Family';
+    var ownerFolder = getOrCreateSubFolder_(recRoot, ownerName);
+
+    var origName = String(data.fileName || 'receipt.jpg');
+    var extMatch = origName.match(/\.([a-zA-Z0-9]{2,5})$/);
+    var ext = extMatch ? extMatch[1].toLowerCase() : 'jpg';
+    var bankPart = sanitizeDriveName_(data.bank || 'FD') || 'FD';
+    var datePart = sanitizeDriveName_(data.startDate || Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd'));
+    var amtPart = Math.round(Number(data.principal) || 0);
+    var suffix = Utilities.getUuid().slice(0, 4);
+    var cleanName = bankPart + '_' + datePart + '_Rs' + amtPart + '_' + suffix + '.' + ext;
+
+    var bytes = Utilities.base64Decode(b64);
+    var blob = Utilities.newBlob(bytes, String(data.mimeType || 'image/jpeg'), cleanName);
+    var file = ownerFolder.createFile(blob);
+    return {
+      status: 'ok',
+      fileId: file.getId(),
+      name: file.getName(),
+      url: 'https://drive.google.com/file/d/' + file.getId() + '/view',
+      folderPath: 'VishWealth / FD Receipts / ' + ownerName,
+      uploadedAt: Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd')
+    };
+  } catch (err) {
+    return { status: 'error', message: String(err) };
+  }
+}
+
+function deleteFdReceiptFromDrive_(fileId) {
+  try {
+    if (!fileId) return { status: 'ok' };
+    DriveApp.getFileById(String(fileId)).setTrashed(true);
+    return { status: 'ok' };
+  } catch (err) {
+    return { status: 'error', message: String(err) };
+  }
+}
+
+function getOrCreateSubFolder_(parent, name) {
+  var it = parent.getFoldersByName(name);
+  if (it.hasNext()) return it.next();
+  return parent.createFolder(name);
+}
+
+function sanitizeDriveName_(s) {
+  return String(s || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function fetchFlipkartPrice_(pid, rawUrl) {

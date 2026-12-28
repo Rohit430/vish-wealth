@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-26-19" />
+  <meta name="app-build" content="2026-12-28-01" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -699,8 +699,9 @@
         <button type="button" onclick="closeModal('manageCategoriesModal')" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
-        <div style="display:flex;justify-content:flex-end;">
-          <button type="button" class="btn-primary" style="padding:7px 12px;font-size:0.8rem;" onclick="openCategoryModal()">+ Add Category</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:0.75rem;color:var(--text-sub);font-weight:600;">3 Main Categories: Savings, Investment, Assets. Add sub-categories / tags below.</span>
+          <button type="button" class="btn-primary" style="padding:7px 12px;font-size:0.8rem;" onclick="openCategoryModal()">+ Add Sub-Category / Tag</button>
         </div>
         <div id="manageCatList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
@@ -729,6 +730,14 @@
               <label class="form-label" for="catIcon">Emoji Icon</label>
               <input type="text" id="catIcon" class="form-input" placeholder="🎯" maxlength="4" value="🎯" />
             </div>
+          </div>
+          <div class="form-group" id="catParentWrap">
+            <label class="form-label" for="catParentId">Main Category *</label>
+            <select id="catParentId" class="form-select">
+              <option value="cat_savings">🏦 Savings</option>
+              <option value="cat_investment">📈 Investment</option>
+              <option value="cat_assets">🏛️ Assets</option>
+            </select>
           </div>
           <div class="form-group">
             <label class="form-label" for="catColor">Accent Color</label>
@@ -998,23 +1007,50 @@
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label" for="fdPrincipal">Principal Amount (₹) *</label>
-              <input type="text" inputmode="decimal" id="fdPrincipal" class="form-input amt-input" required />
+              <label class="form-label" for="fdPrincipal">Starting Amount (₹) *</label>
+              <input type="text" inputmode="decimal" id="fdPrincipal" class="form-input amt-input" oninput="recalcFdModalFields('principal')" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="fdRate">Interest % (Optional)</label>
-              <input type="number" id="fdRate" class="form-input" min="0" step="0.01" placeholder="e.g. 7.1" />
+              <label class="form-label" for="fdRate">Interest % p.a. *</label>
+              <input type="number" id="fdRate" class="form-input" min="0" step="0.01" placeholder="e.g. 7.1" oninput="recalcFdModalFields('rate')" required />
             </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="fdStartDate">Start Date *</label>
-              <input type="date" id="fdStartDate" class="form-input" required />
+              <input type="date" id="fdStartDate" class="form-input" oninput="recalcFdModalFields('startDate')" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="fdMaturityDate">Maturity Date (Optional)</label>
-              <input type="date" id="fdMaturityDate" class="form-input" />
+              <label class="form-label" for="fdMaturityDate">End / Maturity Date *</label>
+              <input type="date" id="fdMaturityDate" class="form-input" oninput="recalcFdModalFields('maturityDate')" required />
             </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="fdRenewMonths">Renew Time (Months) *</label>
+              <input type="number" id="fdRenewMonths" class="form-input" min="1" step="1" placeholder="12" oninput="recalcFdModalFields('renewMonths')" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fdMaturityAmount">Ending / Maturity Amount (₹)</label>
+              <input type="text" inputmode="decimal" id="fdMaturityAmount" class="form-input amt-input" oninput="recalcFdModalFields('maturityAmount')" placeholder="Auto-calculated" />
+            </div>
+          </div>
+          <div id="fdCalcPreview" class="flow-preview" style="font-size:0.76rem;padding:8px 11px;"></div>
+          <div class="form-group">
+            <label class="form-label" for="fdAutoRenew" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="fdAutoRenew" checked />
+              <span>Auto-Renew with same duration on End Date</span>
+            </label>
+          </div>
+          <div class="sub-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:0.77rem;font-weight:800;color:var(--navy-deep);">📎 FD Receipts (Saved to Google Drive)</span>
+              <label class="btn-secondary" style="padding:4px 10px;font-size:0.73rem;cursor:pointer;">
+                + Add Photo / PDF
+                <input type="file" id="fdReceiptInput" accept="image/*,application/pdf" multiple style="display:none;" onchange="handleFdReceiptSelect(event)" />
+              </label>
+            </div>
+            <div id="fdReceiptList" style="display:flex;flex-direction:column;gap:5px;"></div>
           </div>
           <div class="form-group">
             <label class="form-label" for="fdNote">Remark / Origin Note (Optional)</label>
@@ -1465,10 +1501,16 @@
     const DEFAULT_VISHLEDGER_URL = 'https://script.google.com/macros/s/AKfycbyaJ8GYSz9qPIpR4G_f0-h5ig6JfO4DdghQFkpuzGkgzaRd6pfd_fZbOvCUw8Y15Gx0/exec';
 
     const DEFAULT_CATEGORIES = [
-      { id: 'cat_investment', name: 'Investment Fund', icon: '📈', color: '#1D4ED8', desc: 'Stocks, Land / Real Estate, Gold & Commodities', isCoreInvestment: true },
-      { id: 'cat_emergency', name: 'Emergency Fund', icon: '🛡️', color: '#D97706', desc: 'Urgent medical & rainy-day safety reserve' },
-      { id: 'cat_savings', name: 'Savings Fund', icon: '🏦', color: '#127B52', desc: 'Bank accounts, FDs & family goals' }
+      { id: 'cat_savings', name: 'Savings', icon: '🏦', color: '#127B52', desc: 'Cash, Bank Accounts, FDs & Emergency Reserves', isCoreSavings: true },
+      { id: 'cat_investment', name: 'Investment', icon: '📈', color: '#1D4ED8', desc: 'Stocks, Broker Cash & Assigned Investments', isCoreInvestment: true },
+      { id: 'cat_assets', name: 'Assets', icon: '🏛️', color: '#D97706', desc: 'Real Estate, Gold & Physical Assets', isCoreAssets: true }
     ];
+    const CORE_CAT_IDS = new Set(['cat_savings', 'cat_investment', 'cat_assets']);
+    const DEFAULT_SUBCATEGORIES = [
+      { id: 'cat_emergency', name: 'Emergency Fund', icon: '🛡️', color: '#D97706', parentId: 'cat_savings', desc: 'Urgent medical & rainy-day reserve' }
+    ];
+    const FD_REMIND_DAYS = [15, 10, 5, 1, 0];
+    const FD_REMIND_SENT_KEY = 'vish_wealth_fd_reminded_v1';
     const DEFAULT_MEMBERS = ['Sanjay Vishwakarma', 'Rohit Vishwakarma', 'Roshan Vishwakarma', 'Family / Joint'];
     const PF_AUTH_KEY = 'vish_wealth_pf_auth_v1';
     const PF_API_CACHE_KEY = 'vish_wealth_pf_apikey_v1';
@@ -1504,6 +1546,7 @@
           itemOwners: { accounts: {}, fds: {}, investments: {} },
           loans: [],
           categories: DEFAULT_CATEGORIES.map(c => Object.assign({}, c)),
+          subCategories: DEFAULT_SUBCATEGORIES.map(c => Object.assign({}, c)),
           itemCategories: { accounts: {}, fds: {}, investments: {} },
           allocations: [],
           txExtras: {}
@@ -1618,42 +1661,98 @@
       if (members.length === 0) members.push(...DEFAULT_MEMBERS);
       const defaultOwner = members[0] || 'Family / Joint';
 
-      const catsRaw = Array.isArray(m.categories) && m.categories.length > 0 ? m.categories : DEFAULT_CATEGORIES;
-      const categories = catsRaw.map(c => ({
-        id: String((c && c.id) || genId('cat')),
-        name: String((c && c.name) || 'Category'),
-        icon: String((c && c.icon) || '🎯'),
-        color: /^#[0-9a-fA-F]{3,8}$/.test(String((c && c.color) || '')) ? c.color : '#1D4ED8',
-        desc: String((c && c.desc) || '').replace(/Stocks\s*\(\s*Bhai\s*\)/gi, 'Stocks'),
-        isCoreInvestment: Boolean((c && c.isCoreInvestment) || (c && c.id === 'cat_investment'))
-      }));
+      const catsRaw = Array.isArray(m.categories) ? m.categories : [];
+      const rawSubs = Array.isArray(m.subCategories) ? m.subCategories : null;
+      const categories = DEFAULT_CATEGORIES.map(core => {
+        const match = catsRaw.find(c => c && c.id === core.id);
+        return Object.assign({}, core, match ? { color: /^#[0-9a-fA-F]{3,8}$/.test(String(match.color || '')) ? match.color : core.color } : {}, {
+          isCoreSavings: core.id === 'cat_savings',
+          isCoreInvestment: core.id === 'cat_investment',
+          isCoreAssets: core.id === 'cat_assets'
+        });
+      });
+
+      const subMap = {};
+      if (rawSubs) {
+        rawSubs.forEach(sc => {
+          if (!sc || !sc.id || CORE_CAT_IDS.has(sc.id)) return;
+          const pId = CORE_CAT_IDS.has(sc.parentId) ? sc.parentId : 'cat_savings';
+          subMap[sc.id] = {
+            id: String(sc.id), name: String(sc.name || 'Tag'), icon: String(sc.icon || '🎯'),
+            color: /^#[0-9a-fA-F]{3,8}$/.test(String(sc.color || '')) ? sc.color : '#127B52',
+            parentId: pId, desc: String(sc.desc || '')
+          };
+        });
+      } else {
+        // Auto-migrate legacy custom categories (Emergency Fund -> sub under Savings; custom "Assets" merged into cat_assets)
+        subMap['cat_emergency'] = Object.assign({}, DEFAULT_SUBCATEGORIES[0]);
+        catsRaw.forEach(c => {
+          if (!c || !c.id || CORE_CAT_IDS.has(c.id)) return;
+          const nm = String(c.name || '').trim();
+          if (/^assets?$/i.test(nm)) return;
+          subMap[c.id] = {
+            id: String(c.id), name: nm || 'Tag', icon: String(c.icon || '🎯'),
+            color: /^#[0-9a-fA-F]{3,8}$/.test(String(c.color || '')) ? c.color : '#127B52',
+            parentId: c.id === 'cat_emergency' ? 'cat_savings' : (CORE_CAT_IDS.has(c.parentId) ? c.parentId : 'cat_savings'),
+            desc: String(c.desc || '')
+          };
+        });
+      }
+      const subCategories = Object.values(subMap);
+
+      const normalizeCatRef = (cid, fallback = '') => {
+        if (!cid) return fallback;
+        if (CORE_CAT_IDS.has(cid) || subMap[cid]) return cid;
+        const legacyMatch = catsRaw.find(c => c && c.id === cid);
+        if (legacyMatch && /^assets?$/i.test(String(legacyMatch.name || '').trim())) return 'cat_assets';
+        return fallback;
+      };
 
       const accounts = Array.isArray(r.accounts) ? r.accounts.map(a => {
         const id = String(a.id || genId('acc'));
-        const cid = String(a.categoryId || accCats[id] || '');
+        const cid = normalizeCatRef(String(a.categoryId || accCats[id] || ''), 'cat_savings');
         const owner = String(a.owner || accOwners[id] || defaultOwner);
-        if (cid) accCats[id] = cid;
+        accCats[id] = cid;
         accOwners[id] = owner;
         return { id, name: String(a.name || ''), kind: a.kind === 'cash' ? 'cash' : 'bank', owner, balance: Number(a.balance) || 0, categoryId: cid, note: String(a.note || ''), updatedAt: String(a.updatedAt || todayISO()) };
       }) : [];
 
       const fds = Array.isArray(r.fds) ? r.fds.map(f => {
         const id = String(f.id || genId('fd'));
-        const cid = String(f.categoryId || fdCats[id] || 'cat_savings');
+        const cid = normalizeCatRef(String(f.categoryId || fdCats[id] || ''), 'cat_savings');
         const owner = String(f.owner || fdOwners[id] || defaultOwner);
-        if (cid) fdCats[id] = cid;
+        fdCats[id] = cid;
         fdOwners[id] = owner;
+        const principal = Number(f.principal) || 0;
+        const withdrawn = Number(f.withdrawn) || 0;
+        const rate = Number(f.rate) || 0;
+        const startDate = String(f.startDate || todayISO());
+        const rawRenew = Number(f.renewMonths);
+        let maturityDate = String(f.maturityDate || '');
+        const renewMonths = rawRenew > 0 ? Math.round(rawRenew) : (maturityDate ? calcMonthsBetween(startDate, maturityDate) : 12);
+        if (!maturityDate) maturityDate = addMonthsISO(startDate, renewMonths);
+        const remP = Math.max(0, principal - withdrawn);
+        const rawMatAmt = Number(f.maturityAmount) || 0;
+        const maturityAmount = rawMatAmt > 0 ? rawMatAmt : calcCompoundMaturity(principal, rate, startDate, maturityDate);
+        let receipts = [];
+        try {
+          if (Array.isArray(f.receipts)) receipts = f.receipts;
+          else if (typeof f.receipts === 'string' && f.receipts.trim().startsWith('[')) receipts = JSON.parse(f.receipts);
+        } catch (_) {}
         return {
           id, bank: String(f.bank || ''), purpose: String(f.purpose || ''), owner,
-          principal: Number(f.principal) || 0, withdrawn: Number(f.withdrawn) || 0, rate: Number(f.rate) || 0,
-          startDate: String(f.startDate || todayISO()), maturityDate: String(f.maturityDate || ''),
-          status: f.status === 'Closed' ? 'Closed' : 'Active', categoryId: cid, note: String(f.note || ''), createdAt: String(f.createdAt || todayISO())
+          principal, withdrawn, rate, startDate, maturityDate, maturityAmount,
+          maturityAmountManual: Boolean(f.maturityAmountManual),
+          renewMonths, autoRenew: f.autoRenew === 'false' ? false : (f.autoRenew !== false),
+          categoryId: cid, note: String(f.note || ''), receipts, createdAt: String(f.createdAt || todayISO())
         };
-      }) : [];
+      }).filter(f => (f.principal - f.withdrawn) > 0.5) : [];
 
       const investments = Array.isArray(r.investments) ? r.investments.map(v => {
         const id = String(v.id || genId('inv'));
-        const cid = (v.categoryId !== undefined) ? String(v.categoryId || '') : (invCats[id] !== undefined ? String(invCats[id] || '') : '');
+        let cid = (v.categoryId !== undefined) ? String(v.categoryId || '') : (invCats[id] !== undefined ? String(invCats[id] || '') : '');
+        cid = normalizeCatRef(cid, '');
+        if (cid === 'cat_assets') cid = '';
         const owner = String(v.owner || invOwners[id] || defaultOwner);
         invCats[id] = cid;
         invOwners[id] = owner;
@@ -1728,6 +1827,7 @@
           itemOwners: { accounts: accOwners, fds: fdOwners, investments: invOwners },
           loans,
           categories,
+          subCategories,
           itemCategories: { accounts: accCats, fds: fdCats, investments: invCats },
           allocations,
           txExtras: txEx
@@ -1776,8 +1876,194 @@
         : DEFAULT_CATEGORIES;
     }
 
+    function getSubCategories() {
+      return (state.db.meta && Array.isArray(state.db.meta.subCategories)) ? state.db.meta.subCategories : [];
+    }
+
+    function getAllCategoriesFlat() {
+      return [...getCategories(), ...getSubCategories()];
+    }
+
     function getCategoryById(id) {
-      return getCategories().find(c => c.id === id) || null;
+      return getAllCategoriesFlat().find(c => c.id === id) || null;
+    }
+
+    function resolveMainCategoryId(cid, fallback = 'cat_savings') {
+      if (!cid) return fallback;
+      if (CORE_CAT_IDS.has(cid)) return cid;
+      const sub = getSubCategories().find(s => s.id === cid);
+      return (sub && CORE_CAT_IDS.has(sub.parentId)) ? sub.parentId : fallback;
+    }
+
+    /* ---------------- FD COMPOUND MATH, AUTO-RENEW & MATURITY REMINDERS ---------------- */
+    function parseISODate(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0, 0);
+    }
+
+    function formatDateObjISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function diffDaysISO(fromISO, toISO) {
+      const a = parseISODate(fromISO);
+      const b = parseISODate(toISO);
+      if (!a || !b) return 0;
+      return Math.round((b.getTime() - a.getTime()) / 86400000);
+    }
+
+    function addMonthsISO(startISO, months) {
+      const d = parseISODate(startISO) || new Date();
+      const origDay = d.getDate();
+      const next = new Date(d.getFullYear(), d.getMonth() + Math.max(1, Number(months) || 12), 1, 12, 0, 0, 0);
+      const maxDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+      next.setDate(Math.min(origDay, maxDay));
+      return formatDateObjISO(next);
+    }
+
+    function calcMonthsBetween(startISO, endISO) {
+      const a = parseISODate(startISO);
+      const b = parseISODate(endISO);
+      if (!a || !b || b <= a) return 12;
+      const mDiff = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+      if (mDiff >= 1) return Math.round(mDiff + (b.getDate() - a.getDate()) / 30);
+      return Math.max(1, Math.round(diffDaysISO(startISO, endISO) / 30.4375));
+    }
+
+    function calcCompoundMaturity(principal, rate, startISO, endISO) {
+      const P = Math.max(0, Number(principal) || 0);
+      const r = Math.max(0, Number(rate) || 0);
+      const days = Math.max(0, diffDaysISO(startISO, endISO));
+      if (P <= 0 || days <= 0 || r <= 0) return Math.round(P);
+      const yrs = days / 365;
+      return Math.round(P * Math.pow(1 + (r / 400), 4 * yrs));
+    }
+
+    function getFdCurrentValue(f, asOfISO = todayISO()) {
+      const remPrincipal = Math.max(0, (Number(f.principal) || 0) - (Number(f.withdrawn) || 0));
+      if (remPrincipal <= 0) return { currentValue: 0, principal: 0, accruedInterest: 0, maturityValue: 0, daysLeft: 0, totalDays: 0, pctElapsed: 0 };
+      const startISO = f.startDate || asOfISO;
+      const endISO = f.maturityDate || addMonthsISO(startISO, f.renewMonths || 12);
+      const scale = f.principal > 0 ? (remPrincipal / f.principal) : 1;
+      const baseEnd = (Number(f.maturityAmount) > 0) ? Number(f.maturityAmount) : calcCompoundMaturity(f.principal, f.rate, startISO, endISO);
+      const maturityValue = Math.max(remPrincipal, Math.round(baseEnd * scale));
+      const totalDays = Math.max(1, diffDaysISO(startISO, endISO));
+      const elapsedDays = Math.max(0, diffDaysISO(startISO, asOfISO));
+      const ratio = Math.min(1, elapsedDays / totalDays);
+      let currentValue = remPrincipal;
+      if (ratio > 0) {
+        if (maturityValue > remPrincipal) {
+          currentValue = Math.round(remPrincipal * Math.pow(maturityValue / remPrincipal, ratio));
+        } else if (f.rate > 0) {
+          currentValue = Math.round(remPrincipal * Math.pow(1 + (f.rate / 400), 4 * (elapsedDays / 365)));
+        }
+      }
+      const daysLeft = diffDaysISO(asOfISO, endISO);
+      return {
+        currentValue,
+        principal: remPrincipal,
+        accruedInterest: Math.max(0, currentValue - remPrincipal),
+        maturityValue,
+        daysLeft,
+        totalDays,
+        pctElapsed: Math.round(ratio * 100)
+      };
+    }
+
+    function processAutoRenewFDs() {
+      const today = todayISO();
+      let changed = false;
+      (state.db.fds || []).forEach(f => {
+        if (f.autoRenew === false || !f.maturityDate) return;
+        const durMonths = Math.max(1, Number(f.renewMonths) || calcMonthsBetween(f.startDate, f.maturityDate) || 12);
+        let guard = 0;
+        while (f.maturityDate && today > f.maturityDate && guard < 24) {
+          guard++;
+          const info = getFdCurrentValue(f, f.maturityDate);
+          const maturedAmt = Math.max(info.principal, info.maturityValue || info.currentValue);
+          const oldEnd = f.maturityDate;
+          const nextEnd = addMonthsISO(oldEnd, durMonths);
+          f.principal = maturedAmt;
+          f.withdrawn = 0;
+          f.startDate = oldEnd;
+          f.maturityDate = nextEnd;
+          f.renewMonths = durMonths;
+          f.maturityAmountManual = false;
+          f.maturityAmount = calcCompoundMaturity(f.principal, f.rate, f.startDate, f.maturityDate);
+          logTx({
+            id: genId('tx'),
+            date: oldEnd,
+            kind: 'fd_renew',
+            targetId: f.id,
+            targetType: 'fd',
+            fromLabel: `${f.bank} (${formatINR(info.principal)})`,
+            toLabel: `${f.bank} Auto-Renewed (${durMonths}m)`,
+            categoryId: f.categoryId || 'cat_savings',
+            amount: maturedAmt,
+            mode: f.bank,
+            purpose: f.purpose || 'FD Auto-Renewal',
+            note: `Auto-renewed ${oldEnd} → ${nextEnd} @ ${f.rate}%`,
+            extRef: '',
+            createdAt: todayISO()
+          });
+          changed = true;
+        }
+      });
+      if (changed) saveDB();
+      return changed;
+    }
+
+    function getUpcomingFdReminders() {
+      const today = todayISO();
+      return (state.db.fds || []).filter(f => matchesMember(f.owner)).map(f => {
+        const info = getFdCurrentValue(f, today);
+        return { fd: f, info, daysLeft: info.daysLeft };
+      }).filter(x => x.daysLeft >= 0 && x.daysLeft <= 15).sort((a, b) => a.daysLeft - b.daysLeft);
+    }
+
+    async function enableFdReminderNotifications() {
+      if (!('Notification' in window)) { showToast('Notifications not supported in this browser.'); return; }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        showToast('FD Maturity Reminders enabled!');
+        checkFdMaturityReminders(true);
+        render();
+      } else {
+        showToast('Allow notifications in browser settings to receive FD reminders.');
+      }
+    }
+
+    async function checkFdMaturityReminders(forceNotify = false) {
+      const today = todayISO();
+      let sent = {};
+      try { sent = JSON.parse(localStorage.getItem(FD_REMIND_SENT_KEY) || '{}'); } catch (_) {}
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      let dirty = false;
+      for (const f of (state.db.fds || [])) {
+        if (!f.maturityDate) continue;
+        const info = getFdCurrentValue(f, today);
+        const d = info.daysLeft;
+        if (!FD_REMIND_DAYS.includes(d)) continue;
+        const k = `${f.id}:${f.maturityDate}:${d}`;
+        if (sent[k] && !forceNotify) continue;
+        const whenTxt = d === 0 ? 'matures TODAY' : (d === 1 ? 'matures TOMORROW (1 day left)' : `matures in ${d} days`);
+        const title = `📜 ${f.bank || 'Fixed Deposit'} — ${d === 0 ? 'Maturing Today' : `${d}d Reminder`}`;
+        const body = `${f.bank}${f.owner ? ' (' + f.owner + ')' : ''} ${whenTxt} (${formatDate(f.maturityDate)}). Value: ${formatINR(info.maturityValue)}.${f.autoRenew !== false ? ` Auto-renews ${f.renewMonths || 12}m.` : ''}`;
+        try {
+          const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration().catch(() => null) : null;
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, { body, tag: k, icon: './icons/icon.svg' });
+          } else {
+            new Notification(title, { body, tag: k, icon: './icons/icon.svg' });
+          }
+          sent[k] = Date.now();
+          dirty = true;
+        } catch (_) {}
+      }
+      if (dirty) {
+        try { localStorage.setItem(FD_REMIND_SENT_KEY, JSON.stringify(sent)); } catch (_) {}
+      }
     }
 
     function recordBackup() {
@@ -1864,10 +2150,17 @@
       if (!url || !navigator.onLine) return;
       _pushInFlight = true;
       try {
+        const wireDb = {
+          ...state.db,
+          fds: (state.db.fds || []).map(f => ({
+            ...f,
+            receipts: JSON.stringify(Array.isArray(f.receipts) ? f.receipts : [])
+          }))
+        };
         await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(state.db)
+          body: JSON.stringify(wireDb)
         });
       } catch (_) {
       } finally {
@@ -1969,7 +2262,8 @@
 
       await Promise.all([sheetsJob, summaryJob, ledgerJob]);
       const seededNow = ensureSeededGoldBars();
-      let dbDirty = seededNow;
+      const renewedNow = processAutoRenewFDs();
+      let dbDirty = seededNow || renewedNow;
       const cachedApiKey = (() => { try { return (localStorage.getItem(PF_API_CACHE_KEY) || '').trim(); } catch (_) { return ''; } })();
       if (cachedApiKey && state.db.meta && !state.db.meta.portfolioApiKey) {
         state.db.meta.portfolioApiKey = cachedApiKey;
@@ -1983,6 +2277,7 @@
         await pfJob;
       }
       await goldJob;
+      checkFdMaturityReminders();
       render();
       if (getPortfolioAuth() && state.ext.detailedStatus === 'missing_key') {
         showSyncPopup('Firebase API Key needed in Settings for stocks', 'warn');
@@ -2429,7 +2724,7 @@
 
       const cashTotal = visAccs.filter(a => a.kind === 'cash').reduce((s, a) => s + a.balance, 0);
       const bankTotal = visAccs.filter(a => a.kind === 'bank').reduce((s, a) => s + a.balance, 0);
-      const fdActive = visFds.reduce((s, f) => s + Math.max(0, f.principal - f.withdrawn), 0);
+      const fdActive = visFds.reduce((s, f) => s + getFdCurrentValue(f).currentValue, 0);
       const realEstateList = visInvs.filter(isRealEstateAsset);
       const otherInvList = visInvs.filter(v => !isRealEstateAsset(v));
       const realEstateInvested = realEstateList.reduce((s, v) => s + v.invested, 0);
@@ -2445,15 +2740,26 @@
 
       const cats = getCategories();
       const catBreakdown = {};
-      cats.forEach(c => { catBreakdown[c.id] = { category: c, total: 0, items: [] }; });
-      const addToCat = (cid, item) => {
-        if (!catBreakdown[cid]) return;
-        catBreakdown[cid].total += item.amount;
-        catBreakdown[cid].items.push(item);
+      cats.forEach(c => { catBreakdown[c.id] = { category: c, total: 0, items: [], subTotals: {} }; });
+      const addToCat = (cid, item, rawCid = '') => {
+        const mainId = resolveMainCategoryId(cid, 'cat_savings');
+        if (!catBreakdown[mainId]) return;
+        catBreakdown[mainId].total += item.amount;
+        const subObj = rawCid && !CORE_CAT_IDS.has(rawCid) ? getCategoryById(rawCid) : null;
+        if (subObj) {
+          if (!catBreakdown[mainId].subTotals[subObj.id]) {
+            catBreakdown[mainId].subTotals[subObj.id] = { id: subObj.id, name: subObj.name, icon: subObj.icon, total: 0 };
+          }
+          catBreakdown[mainId].subTotals[subObj.id].total += item.amount;
+          if (!item.remark || !item.remark.includes(subObj.name)) {
+            item.remark = item.remark ? `${subObj.icon} ${subObj.name} • ${item.remark}` : `${subObj.icon} ${subObj.name}`;
+          }
+        }
+        catBreakdown[mainId].items.push(item);
       };
 
-      const coreInvCat = cats.find(c => c.isCoreInvestment) || cats[0];
-      const assignedInvList = coreInvCat ? visInvs.filter(v => v.categoryId === coreInvCat.id) : [];
+      const coreInvCat = cats.find(c => c.isCoreInvestment) || cats[1];
+      const assignedInvList = coreInvCat ? visInvs.filter(v => resolveMainCategoryId(v.categoryId, 'cat_assets') === coreInvCat.id) : [];
       const assignedInvInvested = assignedInvList.reduce((s, v) => s + v.invested, 0);
       const assignedInvCurrent = assignedInvList.reduce((s, v) => s + v.currentValue, 0);
 
@@ -2469,9 +2775,8 @@
       }
 
       visInvs.forEach(v => {
-        if (v.categoryId && catBreakdown[v.categoryId]) {
-          addToCat(v.categoryId, { icon: isRealEstateAsset(v) ? '🏡' : '🪙', label: `${v.name} (${v.category})`, remark: `${v.owner}${v.note ? ' • ' + v.note : ''}`, amount: v.currentValue });
-        }
+        const targetMain = v.categoryId ? resolveMainCategoryId(v.categoryId, 'cat_assets') : 'cat_assets';
+        addToCat(targetMain, { icon: isRealEstateAsset(v) ? '🏡' : '🪙', label: v.name, remark: `${v.owner}${v.note ? ' • ' + v.note : ''}`, amount: v.currentValue }, v.categoryId);
       });
 
       visAccs.forEach(a => {
@@ -2479,32 +2784,35 @@
         let carved = 0;
         slices.forEach(sl => {
           const take = Math.min(sl.amount, Math.max(0, a.balance - carved));
-          if (take > 0 && catBreakdown[sl.categoryId]) {
+          if (take > 0) {
             carved += take;
-            addToCat(sl.categoryId, { icon: a.kind === 'cash' ? '💵' : '🏦', label: `${a.name} (Portion)`, remark: `${a.owner}${sl.remark ? ' • ' + sl.remark : ''}`, amount: take });
+            addToCat(sl.categoryId, { icon: a.kind === 'cash' ? '💵' : '🏦', label: `${a.name} (Portion)`, remark: `${a.owner}${sl.remark ? ' • ' + sl.remark : ''}`, amount: take }, sl.categoryId);
           }
         });
         const rem = Math.max(0, a.balance - carved);
-        if (rem > 0 && a.categoryId && catBreakdown[a.categoryId]) {
-          addToCat(a.categoryId, { icon: a.kind === 'cash' ? '💵' : '🏦', label: a.name + (carved > 0 ? ' (Balance)' : ''), remark: `${a.owner}${a.note ? ' • ' + a.note : ''}`, amount: rem });
+        if (rem > 0) {
+          const targetCid = a.categoryId || 'cat_savings';
+          addToCat(targetCid, { icon: a.kind === 'cash' ? '💵' : '🏦', label: a.name + (carved > 0 ? ' (Balance)' : ''), remark: `${a.owner}${a.note ? ' • ' + a.note : ''}`, amount: rem }, targetCid);
         }
       });
 
       visFds.forEach(f => {
-        const activeRem = Math.max(0, f.principal - f.withdrawn);
-        if (activeRem <= 0) return;
+        const fdInfo = getFdCurrentValue(f);
+        const activeCur = fdInfo.currentValue;
+        if (activeCur <= 0) return;
         const slices = getSourceAllocations('fd', f.id);
         let carved = 0;
         slices.forEach(sl => {
-          const take = Math.min(sl.amount, Math.max(0, activeRem - carved));
-          if (take > 0 && catBreakdown[sl.categoryId]) {
+          const take = Math.min(sl.amount, Math.max(0, activeCur - carved));
+          if (take > 0) {
             carved += take;
-            addToCat(sl.categoryId, { icon: '📜', label: `${f.bank || f.purpose} (Portion)`, remark: `${f.owner}${sl.remark || f.purpose ? ' • ' + (sl.remark || f.purpose) : ''}`, amount: take });
+            addToCat(sl.categoryId, { icon: '📜', label: `${f.bank || f.purpose} (Portion)`, remark: `${f.owner}${sl.remark || f.purpose ? ' • ' + (sl.remark || f.purpose) : ''}`, amount: take }, sl.categoryId);
           }
         });
-        const rem = Math.max(0, activeRem - carved);
-        if (rem > 0 && f.categoryId && catBreakdown[f.categoryId]) {
-          addToCat(f.categoryId, { icon: '📜', label: f.bank ? `${f.bank}${f.purpose ? ' — ' + f.purpose : ''}` : f.purpose, remark: `${f.owner}${f.note ? ' • ' + f.note : ''}`, amount: rem });
+        const rem = Math.max(0, activeCur - carved);
+        if (rem > 0) {
+          const targetCid = f.categoryId || 'cat_savings';
+          addToCat(targetCid, { icon: '📜', label: f.bank ? `${f.bank}${f.purpose ? ' — ' + f.purpose : ''}` : f.purpose, remark: `${f.owner} • ${f.rate}%${f.note ? ' • ' + f.note : ''}`, amount: rem }, targetCid);
         }
       });
 
@@ -2603,8 +2911,28 @@
         return true;
       });
 
+      const reminders = getUpcomingFdReminders();
+      const canPromptNotif = ('Notification' in window) && Notification.permission === 'default';
+
       return `
         ${renderMemberFilterBar()}
+        ${reminders.length > 0 ? `
+          <div class="transfer-banner" style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div style="font-size:0.86rem;font-weight:800;color:#7A530B;">⏰ FD Maturities Within 15 Days (${reminders.length})</div>
+              ${canPromptNotif ? `<button type="button" class="btn-gold" style="padding:5px 10px;font-size:0.74rem;" onclick="enableFdReminderNotifications()">🔔 Enable Reminders</button>` : ''}
+            </div>
+            ${reminders.map(r => `
+              <div class="transfer-row" style="cursor:pointer;" onclick="navigate('fds')">
+                <div>
+                  <strong style="color:var(--navy-deep);">📜 ${escapeHTML(r.fd.bank)} (${escapeHTML(r.fd.owner)})</strong>
+                  <div style="font-size:0.74rem;color:var(--text-sub);">${r.daysLeft === 0 ? 'Matures TODAY' : (r.daysLeft === 1 ? 'Matures TOMORROW' : `Matures in ${r.daysLeft} days`)} (${escapeHTML(formatDate(r.fd.maturityDate))})${r.fd.autoRenew !== false ? ` &bull; Auto-renews ${r.fd.renewMonths}m` : ''}</div>
+                </div>
+                <strong style="color:var(--green);">${formatINR(r.info.maturityValue)}</strong>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
         <section class="hero-card">
           <div class="hero-top">
             <div>
@@ -2672,14 +3000,17 @@
 
         <!-- MANAGEABLE CATEGORIES SECTION -->
         <div class="section-header">
-          <h2 class="section-title">Funds by Category (${cats.length})</h2>
-          <button type="button" class="btn-primary" style="padding:7px 12px;font-size:0.8rem;" onclick="openManageCategoriesModal()">Manage Categories</button>
+          <h2 class="section-title">3 Main Categories</h2>
+          <button type="button" class="btn-primary" style="padding:7px 12px;font-size:0.8rem;" onclick="openManageCategoriesModal()">Manage Tags</button>
         </div>
 
         <div class="cat-grid">
           ${cats.map(c => {
-            const info = s.catBreakdown[c.id] || { total: 0, items: [] };
+            const info = s.catBreakdown[c.id] || { total: 0, items: [], subTotals: {} };
             const pct = s.netWorth > 0 ? Math.round((info.total / s.netWorth) * 100) : 0;
+            const subList = Object.values(info.subTotals || {});
+            const openTab = c.isCoreInvestment ? 'investments' : (c.isCoreAssets ? 'fds' : 'accounts');
+            const openLbl = c.isCoreInvestment ? 'Open Investments →' : (c.isCoreAssets ? 'Open Assets →' : 'Open Savings →');
             return `
               <div class="card cat-card" style="border-top-color:${escapeHTML(c.color)};">
                 <div class="cat-head">
@@ -2693,8 +3024,13 @@
                   <span class="badge">${pct}%</span>
                 </div>
                 <div class="cat-total">${formatINR(info.total)}</div>
+                ${subList.length > 0 ? `
+                  <div class="slice-chip-row">
+                    ${subList.map(sb => `<span class="slice-chip">${escapeHTML(sb.icon)} ${escapeHTML(sb.name)}: ${formatINR(sb.total)}</span>`).join('')}
+                  </div>
+                ` : ''}
                 ${info.items.length === 0 ? `
-                  <div style="font-size:0.76rem;color:var(--text-muted);padding:4px 0;">No accounts, FDs, or assets assigned yet.</div>
+                  <div style="font-size:0.76rem;color:var(--text-muted);padding:4px 0;">No items yet.</div>
                 ` : `
                   <div class="cat-items-list">
                     ${info.items.map(it => `
@@ -2708,11 +3044,9 @@
                     `).join('')}
                   </div>
                 `}
-                ${c.isCoreInvestment ? `
-                  <div class="card-actions">
-                    <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;" onclick="navigate('investments')">Open Investments →</button>
-                  </div>
-                ` : ''}
+                <div class="card-actions">
+                  <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;" onclick="navigate(${escAttr(openTab)})">${openLbl}</button>
+                </div>
               </div>
             `;
           }).join('')}
@@ -2907,7 +3241,9 @@
     }
 
     function renderFdsView() {
-      const filtered = state.db.fds.filter(f => (state.fdFilter === 'All' || f.status === state.fdFilter) && matchesMember(f.owner));
+      const filtered = state.db.fds.filter(f => matchesMember(f.owner));
+      const reminders = getUpcomingFdReminders();
+      const canPromptNotif = ('Notification' in window) && Notification.permission === 'default';
       const coreCats = getCoreInvestmentCatIds();
       const plainAssets = state.db.investments.filter(v => matchesMember(v.owner) && !coreCats.has(v.categoryId));
       const plainRealEstate = plainAssets.filter(isRealEstateAsset);
@@ -2916,27 +3252,40 @@
       const plainOtherVal = plainOther.reduce((s, v) => s + v.currentValue, 0);
       return `
         ${renderMemberFilterBar()}
+        ${reminders.length > 0 ? `
+          <div class="transfer-banner" style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div style="font-size:0.86rem;font-weight:800;color:#7A530B;">⏰ Upcoming FD Maturities (${reminders.length})</div>
+              ${canPromptNotif ? `<button type="button" class="btn-gold" style="padding:5px 10px;font-size:0.74rem;" onclick="enableFdReminderNotifications()">🔔 Enable Reminders</button>` : ''}
+            </div>
+            ${reminders.map(r => `
+              <div class="transfer-row">
+                <div>
+                  <strong style="color:var(--navy-deep);">📜 ${escapeHTML(r.fd.bank)}</strong>
+                  <span style="font-size:0.74rem;color:var(--text-sub);margin-left:6px;">${r.daysLeft === 0 ? 'Today!' : (r.daysLeft === 1 ? '1 day left' : `${r.daysLeft} days left`)} (${escapeHTML(formatDate(r.fd.maturityDate))})</span>
+                </div>
+                <strong style="color:var(--green);">${formatINR(r.info.maturityValue)}</strong>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
         <div class="section-header">
           <h2 class="section-title">Fixed Deposits (${filtered.length})</h2>
           <button type="button" class="btn-primary sec-add-btn" title="Add FD / Reserve" aria-label="Add FD" onclick="openFdModal()">+</button>
         </div>
-        <div class="pills-row">
-          ${['Active', 'Closed', 'All'].map(st => `
-            <button type="button" class="filter-pill ${state.fdFilter === st ? 'active' : ''}" onclick="state.fdFilter=${escAttr(st)};render();">${st}</button>
-          `).join('')}
-        </div>
         ${filtered.length === 0 ? `
           <div class="card empty-state" style="margin-bottom:20px;">
-            <h3 style="margin-bottom:12px;">No ${escapeHTML(state.fdFilter)} FDs</h3>
+            <h3 style="margin-bottom:12px;">No Active Fixed Deposits</h3>
             <button type="button" class="btn-primary" onclick="openFdModal()">+ Add FD</button>
           </div>
         ` : `
           <div class="grid-cards" style="margin-bottom:22px;">
             ${filtered.map(f => {
-              const rem = Math.max(0, f.principal - f.withdrawn);
+              const info = getFdCurrentValue(f);
               const cat = getCategoryById(f.categoryId);
               const slices = getSourceAllocations('fd', f.id);
               const fdWithdrawals = state.db.transactions.filter(t => t.targetId === f.id && t.kind === 'fd_withdraw');
+              const recs = Array.isArray(f.receipts) ? f.receipts : [];
               return `
                 <div class="card item-card has-side expandable" onclick="toggleCardExpand(this, event)">
                   <div class="item-main">
@@ -2945,19 +3294,25 @@
                       <span class="badge blue">👤 ${escapeHTML(f.owner || 'Family / Joint')}</span>
                     </div>
                     <div class="item-bal">
-                      <span>${formatINR(rem)}</span>
-                      <span class="badge ${f.status === 'Active' ? 'green' : 'red'}">${escapeHTML(f.status)}</span>
+                      <span>${formatINR(info.currentValue)}</span>
+                      <span class="badge green">${f.rate > 0 ? `${f.rate}% p.a.` : '0%'}</span>
+                      ${info.daysLeft >= 0 && info.daysLeft <= 15 ? `<span class="badge gold">${info.daysLeft === 0 ? 'Due Today' : `${info.daysLeft}d left`}</span>` : ''}
                     </div>
-                    <div class="item-date">${escapeHTML(formatDate(f.startDate))}${f.maturityDate ? ` &rarr; ${escapeHTML(formatDate(f.maturityDate))}` : ''}</div>
+                    <div class="item-date">${escapeHTML(formatDate(f.startDate))}${f.maturityDate ? ` &rarr; ${escapeHTML(formatDate(f.maturityDate))}` : ''}${f.renewMonths ? ` (${f.renewMonths}m${f.autoRenew !== false ? ' 🔄' : ''})` : ''}</div>
                     <div class="item-details">
-                      ${f.purpose ? `<div class="item-sub">Purpose: <strong>${escapeHTML(f.purpose)}</strong></div>` : ''}
-                      ${f.rate > 0 ? `<div class="item-sub">Interest: <strong>${f.rate}% p.a.</strong></div>` : ''}
                       <div class="item-sub">
-                        Principal: <strong>${formatINR(f.principal)}</strong>
-                        ${f.withdrawn > 0 ? ` &bull; <span class="text-red">Withdrawn: <strong>${formatINR(f.withdrawn)}</strong></span>` : ''}
+                        Start: <strong>${formatINR(info.principal)}</strong> &bull;
+                        Accrued: <strong class="text-green">+${formatINR(info.accruedInterest)}</strong> &bull;
+                        Maturity: <strong>${formatINR(info.maturityValue)}</strong>
                       </div>
+                      ${f.purpose ? `<div class="item-sub">Purpose: <strong>${escapeHTML(f.purpose)}</strong></div>` : ''}
                       ${cat ? `<div><span class="badge">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</span></div>` : ''}
                       ${f.note ? `<div class="remark-box">${escapeHTML(f.note)}</div>` : ''}
+                      ${recs.length > 0 ? `
+                        <div class="slice-chip-row">
+                          ${recs.map(rc => `<a href="${escapeHTML(rc.url)}" target="_blank" rel="noopener" class="slice-chip" style="text-decoration:none;">📎 ${escapeHTML(rc.name || 'Receipt')}</a>`).join('')}
+                        </div>
+                      ` : ''}
                       ${slices.length > 0 ? `
                         <div class="slice-chip-row">
                           ${slices.map(sl => {
@@ -2978,13 +3333,13 @@
                       <div class="item-side-actions">
                         <button type="button" class="btn-secondary side-ico-btn" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
                         <button type="button" class="btn-danger side-ico-btn" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
-                        ${rem > 0 ? `<button type="button" class="btn-gold side-ico-btn" title="Break / Withdraw" aria-label="Break or withdraw FD" onclick="openFdWithdrawModal(${escAttr(f.id)})">−</button>` : ''}
-                        ${rem > 0 ? `<button type="button" class="btn-secondary side-ico-btn" title="Allocate" aria-label="Allocate FD" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯</button>` : ''}
+                        <button type="button" class="btn-gold side-ico-btn" title="Break / Withdraw" aria-label="Break or withdraw FD" onclick="openFdWithdrawModal(${escAttr(f.id)})">−</button>
+                        <button type="button" class="btn-secondary side-ico-btn" title="Allocate" aria-label="Allocate FD" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯</button>
                       </div>
                     </div>
                     <div class="card-actions">
-                      ${rem > 0 ? `<button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openFdWithdrawModal(${escAttr(f.id)})">− Break / Withdraw</button>` : ''}
-                      ${rem > 0 ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯 Allocate</button>` : ''}
+                      <button type="button" class="btn-gold" style="padding:6px 10px;font-size:0.75rem;" onclick="openFdWithdrawModal(${escAttr(f.id)})">− Break / Withdraw</button>
+                      <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯 Allocate</button>
                       <button type="button" class="btn-secondary pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
                       <button type="button" class="btn-danger pc-only-act" style="padding:6px 9px;font-size:0.78rem;" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
                     </div>
@@ -3257,28 +3612,52 @@
     /* ---------------- CATEGORIES CRUD & PORTION ALLOCATIONS ---------------- */
     function catOptsHtml(selectedId, allowNone = false, noneLabel = '— Unassigned —') {
       const noneOpt = allowNone ? `<option value="" ${!selectedId ? 'selected' : ''}>${escapeHTML(noneLabel)}</option>` : '';
-      return noneOpt + getCategories().map(c => `<option value="${escapeHTML(c.id)}" ${selectedId === c.id ? 'selected' : ''}>${escapeHTML(c.icon)} ${escapeHTML(c.name)}</option>`).join('');
+      const subs = getSubCategories();
+      return noneOpt + getCategories().map(c => {
+        const children = subs.filter(sc => sc.parentId === c.id);
+        return `<option value="${escapeHTML(c.id)}" ${selectedId === c.id ? 'selected' : ''}>${escapeHTML(c.icon)} ${escapeHTML(c.name)}</option>` +
+          children.map(sc => `<option value="${escapeHTML(sc.id)}" ${selectedId === sc.id ? 'selected' : ''}>&nbsp;&nbsp;↳ ${escapeHTML(sc.icon)} ${escapeHTML(sc.name)}</option>`).join('');
+      }).join('');
     }
 
     function renderManageCategoriesList() {
       const el = document.getElementById('manageCatList');
       if (!el) return;
       const cats = getCategories();
-      el.innerHTML = cats.map(c => `
-        <div class="transfer-row">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <span style="width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:${escapeHTML(c.color)}18;color:${escapeHTML(c.color)};flex-shrink:0;">${escapeHTML(c.icon)}</span>
-            <div style="min-width:0;">
-              <div style="font-weight:700;font-size:0.86rem;color:var(--navy-deep);">${escapeHTML(c.name)}</div>
-              ${c.desc ? `<div style="font-size:0.72rem;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(c.desc)}</div>` : ''}
+      const subs = getSubCategories();
+      el.innerHTML =
+        `<div style="font-size:0.72rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">Main Categories</div>` +
+        cats.map(c => `
+          <div class="transfer-row">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span style="width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:${escapeHTML(c.color)}18;color:${escapeHTML(c.color)};flex-shrink:0;">${escapeHTML(c.icon)}</span>
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:0.85rem;color:var(--navy-deep);">${escapeHTML(c.name)}</div>
+                ${c.desc ? `<div style="font-size:0.71rem;color:var(--text-sub);">${escapeHTML(c.desc)}</div>` : ''}
+              </div>
             </div>
+            <span class="badge">Main</span>
           </div>
-          <div style="display:flex;gap:6px;flex-shrink:0;">
-            <button type="button" class="btn-secondary" style="padding:5px 9px;font-size:0.78rem;" title="Edit category" aria-label="Edit category" onclick="openCategoryModal(${escAttr(c.id)})">✏️</button>
-            ${cats.length > 1 && !c.isCoreInvestment ? `<button type="button" class="btn-danger" style="padding:5px 9px;font-size:0.78rem;" title="Delete category" aria-label="Delete category" onclick="deleteCategory(${escAttr(c.id)})">🗑️</button>` : ''}
-          </div>
-        </div>
-      `).join('');
+        `).join('') +
+        `<div style="font-size:0.72rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-top:6px;">Sub-Categories / Tags (${subs.length})</div>` +
+        (subs.length === 0 ? `<div style="font-size:0.78rem;color:var(--text-sub);padding:4px 0;">No sub-categories yet.</div>` : subs.map(sc => {
+          const p = getCategoryById(sc.parentId);
+          return `
+            <div class="transfer-row">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <span style="width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:${escapeHTML(sc.color)}18;color:${escapeHTML(sc.color)};flex-shrink:0;">${escapeHTML(sc.icon)}</span>
+                <div style="min-width:0;">
+                  <div style="font-weight:700;font-size:0.85rem;color:var(--navy-deep);">${escapeHTML(sc.name)} ${p ? `<span class="badge">${escapeHTML(p.name)}</span>` : ''}</div>
+                  ${sc.desc ? `<div style="font-size:0.71rem;color:var(--text-sub);">${escapeHTML(sc.desc)}</div>` : ''}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button type="button" class="btn-secondary" style="padding:5px 9px;font-size:0.78rem;" title="Edit tag" aria-label="Edit category" onclick="openCategoryModal(${escAttr(sc.id)})">✏️</button>
+                <button type="button" class="btn-danger" style="padding:5px 9px;font-size:0.78rem;" title="Delete tag" aria-label="Delete category" onclick="deleteCategory(${escAttr(sc.id)})">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join(''));
     }
 
     function openManageCategoriesModal() {
@@ -3288,20 +3667,22 @@
 
     function openCategoryModal(id = null) {
       if (id) {
-        const c = getCategoryById(id);
+        const c = getSubCategories().find(x => x.id === id) || getCategoryById(id);
         if (!c) return;
-        document.getElementById('catModalTitle').textContent = 'Edit Category';
+        document.getElementById('catModalTitle').textContent = 'Edit Sub-Category / Tag';
         document.getElementById('catId').value = c.id;
+        document.getElementById('catParentId').value = CORE_CAT_IDS.has(c.parentId) ? c.parentId : 'cat_savings';
         document.getElementById('catName').value = c.name;
         document.getElementById('catIcon').value = c.icon;
         document.getElementById('catColor').value = c.color || '#1D4ED8';
         document.getElementById('catDesc').value = c.desc || '';
       } else {
-        document.getElementById('catModalTitle').textContent = 'Add Category';
+        document.getElementById('catModalTitle').textContent = 'Add Sub-Category / Tag';
         document.getElementById('catId').value = '';
+        document.getElementById('catParentId').value = 'cat_savings';
         document.getElementById('catName').value = '';
         document.getElementById('catIcon').value = '🎯';
-        document.getElementById('catColor').value = '#1D4ED8';
+        document.getElementById('catColor').value = '#127B52';
         document.getElementById('catDesc').value = '';
       }
       openModal('categoryModal');
@@ -3310,44 +3691,46 @@
     function saveCategory(e) {
       e.preventDefault();
       const id = document.getElementById('catId').value;
-      const existing = id ? getCategoryById(id) : null;
+      if (CORE_CAT_IDS.has(id)) { closeModal('categoryModal'); return; }
+      const parentId = document.getElementById('catParentId').value || 'cat_savings';
       const payload = {
-        id: id || genId('cat'),
+        id: id || genId('sub'),
         name: document.getElementById('catName').value.trim(),
         icon: document.getElementById('catIcon').value.trim() || '🎯',
         color: document.getElementById('catColor').value,
-        desc: document.getElementById('catDesc').value.trim(),
-        isCoreInvestment: existing ? Boolean(existing.isCoreInvestment) : false
+        parentId: CORE_CAT_IDS.has(parentId) ? parentId : 'cat_savings',
+        desc: document.getElementById('catDesc').value.trim()
       };
-      const cats = getCategories().slice();
+      const subs = getSubCategories().slice();
       if (id) {
-        const idx = cats.findIndex(c => c.id === id);
-        if (idx >= 0) cats[idx] = payload;
+        const idx = subs.findIndex(c => c.id === id);
+        if (idx >= 0) subs[idx] = payload;
+        else subs.push(payload);
       } else {
-        cats.push(payload);
+        subs.push(payload);
       }
-      state.db.meta.categories = cats;
+      state.db.meta.subCategories = subs;
       saveDB();
       closeModal('categoryModal');
       renderManageCategoriesList();
       render();
-      showToast('Category saved.');
+      showToast('Sub-category saved.');
     }
 
     function deleteCategory(id) {
-      const cats = getCategories();
-      if (cats.length <= 1) { showToast('Keep at least one category.'); return; }
+      if (CORE_CAT_IDS.has(id)) { showToast('Main categories cannot be deleted.'); return; }
       const c = getCategoryById(id);
-      openConfirm('Delete Category', `Delete "${c ? c.name : 'this category'}"? Accounts and FDs under it will become Unassigned.`, () => {
-        state.db.meta.categories = getCategories().filter(x => x.id !== id);
-        state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => al.categoryId !== id);
-        state.db.accounts.forEach(a => { if (a.categoryId === id) { a.categoryId = ''; state.db.meta.itemCategories.accounts[a.id] = ''; } });
-        state.db.fds.forEach(f => { if (f.categoryId === id) { f.categoryId = ''; state.db.meta.itemCategories.fds[f.id] = ''; } });
-        state.db.investments.forEach(v => { if (v.categoryId === id) { v.categoryId = 'cat_investment'; state.db.meta.itemCategories.investments[v.id] = 'cat_investment'; } });
+      const fallback = (c && CORE_CAT_IDS.has(c.parentId)) ? c.parentId : 'cat_savings';
+      openConfirm('Delete Sub-Category', `Delete "${c ? c.name : 'this tag'}"? Items using it will move to its Main Category.`, () => {
+        state.db.meta.subCategories = getSubCategories().filter(x => x.id !== id);
+        state.db.meta.allocations = (state.db.meta.allocations || []).map(al => al.categoryId === id ? Object.assign({}, al, { categoryId: fallback }) : al);
+        state.db.accounts.forEach(a => { if (a.categoryId === id) { a.categoryId = fallback; state.db.meta.itemCategories.accounts[a.id] = fallback; } });
+        state.db.fds.forEach(f => { if (f.categoryId === id) { f.categoryId = fallback; state.db.meta.itemCategories.fds[f.id] = fallback; } });
+        state.db.investments.forEach(v => { if (v.categoryId === id) { v.categoryId = fallback === 'cat_assets' ? '' : fallback; state.db.meta.itemCategories.investments[v.id] = v.categoryId; } });
         saveDB();
         renderManageCategoriesList();
         render();
-        showToast('Category deleted.');
+        showToast('Sub-category deleted.');
       });
     }
 
@@ -3356,7 +3739,7 @@
         ? state.db.fds.find(f => f.id === sourceId)
         : state.db.accounts.find(a => a.id === sourceId);
       if (!src) return;
-      const totalAmt = sourceType === 'fd' ? Math.max(0, src.principal - src.withdrawn) : src.balance;
+      const totalAmt = sourceType === 'fd' ? getFdCurrentValue(src).currentValue : src.balance;
       const slices = getSourceAllocations(sourceType, sourceId);
       const carved = slices.reduce((s, x) => s + x.amount, 0);
       const avail = Math.max(0, totalAmt - carved);
@@ -3364,7 +3747,7 @@
       document.getElementById('alSourceType').value = sourceType;
       document.getElementById('alSourceId').value = sourceId;
       document.getElementById('alSourceInfo').textContent = `${sourceType === 'fd' ? (src.bank + (src.purpose ? ' (' + src.purpose + ')' : '')) : src.name} • Total: ${formatINR(totalAmt)} • Unallocated: ${formatINR(avail)}`;
-      document.getElementById('alCatId').innerHTML = catOptsHtml(getCategories()[1]?.id || getCategories()[0]?.id || '', false);
+      document.getElementById('alCatId').innerHTML = catOptsHtml(getSubCategories()[0]?.id || 'cat_savings', false);
       document.getElementById('alAmount').value = '';
       document.getElementById('alAmount').max = avail > 0 ? avail : totalAmt;
       document.getElementById('alRemark').value = '';
@@ -3393,7 +3776,7 @@
         ? state.db.fds.find(f => f.id === sourceId)
         : state.db.accounts.find(a => a.id === sourceId);
       if (!src || !(amount > 0)) return;
-      const totalAmt = sourceType === 'fd' ? Math.max(0, src.principal - src.withdrawn) : src.balance;
+      const totalAmt = sourceType === 'fd' ? getFdCurrentValue(src).currentValue : src.balance;
       const carved = getSourceAllocations(sourceType, sourceId).reduce((s, x) => s + x.amount, 0);
       if (carved + amount > totalAmt + 0.01) {
         showToast(`Only ${formatINR(Math.max(0, totalAmt - carved))} unallocated left.`);
@@ -3428,8 +3811,9 @@
       state.db.accounts.forEach(a => {
         list.push(`<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} ${escapeHTML(a.name)} (${escapeHTML(a.owner)} • ${formatINR(a.balance)})</option>`);
       });
-      state.db.fds.filter(f => f.status === 'Active' && (f.principal - f.withdrawn) > 0).forEach(f => {
-        list.push(`<option value="fd:${escapeHTML(f.id)}">📜 ${escapeHTML(f.bank)}${f.purpose ? ' — ' + escapeHTML(f.purpose) : ''} (${formatINR(f.principal - f.withdrawn)})</option>`);
+      state.db.fds.forEach(f => {
+        const val = getFdCurrentValue(f).currentValue;
+        if (val > 0) list.push(`<option value="fd:${escapeHTML(f.id)}">📜 ${escapeHTML(f.bank)}${f.purpose ? ' — ' + escapeHTML(f.purpose) : ''} (${formatINR(val)})</option>`);
       });
       if (allowLoans) {
         getLoans().filter(ln => ln.status === 'Active' && (ln.principal - ln.repaid) > 0).forEach(ln => {
@@ -3459,12 +3843,18 @@
       }
       if (fromVal.startsWith('fd:')) {
         const f = state.db.fds.find(x => x.id === fromVal.slice(3));
-        if (!f) { showToast('Source FD not found.'); return { ok: false }; }
-        const rem = Math.max(0, f.principal - f.withdrawn);
-        if (amt > rem + 0.01) { showToast(`FD only has ${formatINR(rem)} remaining.`); return { ok: false }; }
-        f.withdrawn += amt;
-        if (f.principal - f.withdrawn <= 0.005) { f.withdrawn = f.principal; f.status = 'Closed'; }
-        return { ok: true, fromLabel: f.bank + (f.purpose ? ` (${f.purpose})` : ''), kind: 'fd_withdraw', targetFdId: f.id, ownerHint: f.owner };
+        if (f) {
+          const curVal = getFdCurrentValue(f).currentValue;
+          if (amt > curVal + 0.5) { showToast(`FD current value is ${formatINR(curVal)}.`); return { ok: false }; }
+          if (amt >= curVal - 0.5) {
+            state.db.fds = state.db.fds.filter(x => x.id !== f.id);
+            state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => !(al.sourceType === 'fd' && al.sourceId === f.id));
+          } else {
+            const pReduce = f.principal > 0 ? Math.min(f.principal - f.withdrawn, Math.round(amt * ((f.principal - f.withdrawn) / curVal))) : amt;
+            f.withdrawn += pReduce;
+          }
+          return { ok: true, fromLabel: f.bank + (f.purpose ? ` (${f.purpose})` : ''), kind: 'fd_withdraw', targetFdId: f.id, ownerHint: f.owner };
+        }
       }
       if (fromVal.startsWith('loan:')) {
         const ln = getLoans().find(x => x.id === fromVal.slice(5));
@@ -3704,7 +4094,7 @@
       const btn = document.querySelector(`#tmPresets .flow-preset-btn[data-preset="${preset}"]`);
       const firstBank = state.db.accounts.find(a => a.kind === 'bank');
       const firstCash = state.db.accounts.find(a => a.kind === 'cash');
-      const firstFd = state.db.fds.find(f => f.status === 'Active' && (f.principal - f.withdrawn) > 0);
+      const firstFd = state.db.fds.find(f => getFdCurrentValue(f).currentValue > 0);
       const cashTarget = firstCash ? `acc:${firstCash.id}` : 'new_cash';
       const bankTarget = firstBank ? `acc:${firstBank.id}` : 'new_bank';
 
@@ -3758,7 +4148,7 @@
         if (a) { fromShort = `${a.kind === 'cash' ? '💵' : '🏦'} ${a.name}`; availText = `Available: ${formatINR(a.balance)}`; }
       } else if (fromVal.startsWith('fd:')) {
         const f = state.db.fds.find(x => x.id === fromVal.slice(3));
-        if (f) { fromShort = `📜 ${f.bank}`; availText = `Available in FD: ${formatINR(Math.max(0, f.principal - f.withdrawn))}`; }
+        if (f) { fromShort = `📜 ${f.bank}`; availText = `Current Value: ${formatINR(getFdCurrentValue(f).currentValue)}`; }
       } else if (fromVal.startsWith('loan:')) {
         const ln = getLoans().find(x => x.id === fromVal.slice(5));
         if (ln) { fromShort = `🤝 ${ln.borrowerName}`; availText = `Due back: ${formatINR(Math.max(0, ln.principal - ln.repaid))}`; }
@@ -3774,9 +4164,6 @@
       else if (toVal.startsWith('acc:')) {
         const a = state.db.accounts.find(x => x.id === toVal.slice(4));
         if (a) toShort = `${a.kind === 'cash' ? '💵' : '🏦'} ${a.name}`;
-      } else if (toVal.startsWith('inv:')) {
-        const v = state.db.investments.find(x => x.id === toVal.slice(4));
-        if (v) toShort = `🪙 ${v.name}`;
       }
 
       const amtTxt = amt > 0 ? formatINR(amt) : '₹0';
@@ -3784,12 +4171,10 @@
     }
 
     function onTmToChange(val) {
-      const catEl = document.getElementById('tmCatId');
       const loanBox = document.getElementById('tmLoanBox');
       const newAccBox = document.getElementById('tmNewAccBox');
       const newAccName = document.getElementById('tmNewAccName');
       const newAccLabel = document.getElementById('tmNewAccLabel');
-      if (val && val.startsWith('inv:')) catEl.value = 'cat_investment';
       loanBox.style.display = (val === 'loan:give') ? 'flex' : 'none';
       const isNewAcc = (val === 'new_cash' || val === 'new_bank');
       newAccBox.style.display = isNewAcc ? 'flex' : 'none';
@@ -3875,16 +4260,6 @@
         targetId = dstAcc.id;
         targetType = 'account';
         if (ded.kind === 'inflow') kind = 'move';
-      } else if (toVal.startsWith('inv:')) {
-        const dstInv = state.db.investments.find(v => v.id === toVal.slice(4));
-        if (!dstInv) return;
-        dstInv.invested += amt;
-        dstInv.currentValue += amt;
-        dstInv.updatedAt = todayISO();
-        toLabel = dstInv.name;
-        targetId = dstInv.id;
-        targetType = 'investment';
-        kind = 'asset_buy';
       } else if (toVal === 'loan:give') {
         const borrowerGroup = document.getElementById('tmLoanGroup').value;
         const borrowerName = document.getElementById('tmLoanName').value.trim() || borrowerGroup;
@@ -3924,37 +4299,180 @@
     }
 
     /* ---------------- FDs CRUD & STRICT BREAK / WITHDRAWAL ---------------- */
+    let _fdMatManual = false;
+    let _fdReceiptDrafts = [];
+    let _fdRemovedDriveIds = [];
+
+    function renderFdReceiptDrafts() {
+      const el = document.getElementById('fdReceiptList');
+      if (!el) return;
+      if (!_fdReceiptDrafts.length) {
+        el.innerHTML = `<div style="font-size:0.72rem;color:var(--text-muted);">No receipts attached yet.</div>`;
+        return;
+      }
+      el.innerHTML = _fdReceiptDrafts.map((rc, idx) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:0.74rem;">
+          <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            ${rc.url ? `<a href="${escapeHTML(rc.url)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--navy);text-decoration:none;">📎 ${escapeHTML(rc.name || 'Receipt')}</a>` : `<span>📎 ${escapeHTML(rc.name || 'Pending upload')}</span>`}
+            ${rc.pending ? `<span class="badge gold" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">Ready to upload</span>` : ''}
+          </div>
+          <button type="button" class="btn-danger side-ico-btn" style="width:24px;height:24px;font-size:0.7rem;" title="Remove receipt" onclick="removeFdReceiptDraft(${idx})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeFdReceiptDraft(idx) {
+      const item = _fdReceiptDrafts[idx];
+      if (item && item.fileId) _fdRemovedDriveIds.push(item.fileId);
+      _fdReceiptDrafts.splice(idx, 1);
+      renderFdReceiptDrafts();
+    }
+
+    function compressReceiptImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file.type || !file.type.startsWith('image/')) {
+          const fr = new FileReader();
+          fr.onload = () => {
+            const res = String(fr.result || '');
+            const idx = res.indexOf('base64,');
+            resolve({ base64: idx >= 0 ? res.slice(idx + 7) : '', mimeType: file.type || 'application/pdf', name: file.name });
+          };
+          fr.onerror = reject;
+          fr.readAsDataURL(file);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1600;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            const base64 = dataUrl.slice(dataUrl.indexOf('base64,') + 7);
+            const jpgName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+            resolve({ base64, mimeType: 'image/jpeg', name: jpgName });
+          };
+          img.onerror = reject;
+          img.src = String(reader.result || '');
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFdReceiptSelect(e) {
+      const files = Array.from((e.target && e.target.files) || []);
+      if (e.target) e.target.value = '';
+      for (const file of files) {
+        if (file.size > 12 * 1024 * 1024) {
+          showToast(`"${file.name}" is over 12 MB — please choose a smaller file.`);
+          continue;
+        }
+        try {
+          const prepared = await compressReceiptImage(file);
+          if (prepared.base64) {
+            _fdReceiptDrafts.push({
+              pending: true,
+              name: prepared.name,
+              mimeType: prepared.mimeType,
+              base64: prepared.base64
+            });
+          }
+        } catch (_) {
+          showToast(`Could not read "${file.name}".`);
+        }
+      }
+      renderFdReceiptDrafts();
+    }
+
+    function recalcFdModalFields(changed = '') {
+      const principal = parseNum(document.getElementById('fdPrincipal').value);
+      const rate = parseFloat(document.getElementById('fdRate').value) || 0;
+      const startEl = document.getElementById('fdStartDate');
+      const endEl = document.getElementById('fdMaturityDate');
+      const renewEl = document.getElementById('fdRenewMonths');
+      const matAmtEl = document.getElementById('fdMaturityAmount');
+      const previewEl = document.getElementById('fdCalcPreview');
+
+      const startDate = startEl.value || todayISO();
+      let renewMonths = Math.max(1, parseInt(renewEl.value, 10) || 12);
+
+      if (changed === 'startDate' || changed === 'renewMonths') {
+        endEl.value = addMonthsISO(startDate, renewMonths);
+      } else if (changed === 'maturityDate' && endEl.value) {
+        renewMonths = calcMonthsBetween(startDate, endEl.value);
+        renewEl.value = renewMonths;
+      } else if (!endEl.value) {
+        endEl.value = addMonthsISO(startDate, renewMonths);
+      }
+
+      const maturityDate = endEl.value || addMonthsISO(startDate, renewMonths);
+      if (changed === 'maturityAmount') {
+        _fdMatManual = String(matAmtEl.value || '').trim().length > 0;
+      }
+      if (!_fdMatManual) {
+        const autoMat = principal > 0 ? calcCompoundMaturity(principal, rate, startDate, maturityDate) : 0;
+        setAmtInput('fdMaturityAmount', autoMat > 0 ? autoMat : '');
+      }
+
+      const maturityAmount = parseNum(matAmtEl.value) || calcCompoundMaturity(principal, rate, startDate, maturityDate);
+      const previewInfo = getFdCurrentValue({
+        principal, withdrawn: 0, rate, startDate, maturityDate, maturityAmount, renewMonths
+      });
+      if (previewEl) {
+        if (principal > 0) {
+          previewEl.textContent = `Today Value: ${formatINR(previewInfo.currentValue)} (+${formatINR(previewInfo.accruedInterest)} earned) • End: ${formatINR(previewInfo.maturityValue)} • ${previewInfo.daysLeft >= 0 ? previewInfo.daysLeft + ' days left' : 'Past due (auto-renews)'}`;
+        } else {
+          previewEl.textContent = 'Enter start amount, interest % & dates to see live FD value.';
+        }
+      }
+    }
+
     function openFdModal(id = null, pre = null) {
       const catSel = document.getElementById('fdCatId');
       const ownSel = document.getElementById('fdOwner');
       const fundWrap = document.getElementById('fdFundedWrap');
       const fundSel = document.getElementById('fdFundedFrom');
+      _fdRemovedDriveIds = [];
       if (id) {
         const f = state.db.fds.find(x => x.id === id);
         if (!f) return;
-        document.getElementById('fdModalTitle').textContent = 'Edit FD / Reserve';
+        document.getElementById('fdModalTitle').textContent = 'Edit Fixed Deposit';
         document.getElementById('fdId').value = f.id;
         document.getElementById('fdExtRef').value = '';
         document.getElementById('fdFromLabel').value = '';
-        document.getElementById('fdPurpose').value = f.purpose;
+        document.getElementById('fdPurpose').value = f.purpose || '';
         ownSel.innerHTML = ownerOptsHtml(f.owner);
-        document.getElementById('fdBank').value = f.bank;
-        catSel.innerHTML = catOptsHtml(f.categoryId || 'cat_savings', true);
+        document.getElementById('fdBank').value = f.bank || '';
+        catSel.innerHTML = catOptsHtml(f.categoryId || 'cat_savings', false);
         fundWrap.style.display = 'none';
         setAmtInput('fdPrincipal', f.principal);
-        document.getElementById('fdRate').value = f.rate || '';
-        document.getElementById('fdStartDate').value = f.startDate;
-        document.getElementById('fdMaturityDate').value = f.maturityDate || '';
+        document.getElementById('fdRate').value = f.rate !== undefined ? f.rate : '';
+        document.getElementById('fdStartDate').value = f.startDate || todayISO();
+        document.getElementById('fdRenewMonths').value = f.renewMonths || calcMonthsBetween(f.startDate, f.maturityDate) || 12;
+        document.getElementById('fdMaturityDate').value = f.maturityDate || addMonthsISO(f.startDate || todayISO(), Number(document.getElementById('fdRenewMonths').value) || 12);
+        _fdMatManual = Boolean(f.maturityAmountManual);
+        setAmtInput('fdMaturityAmount', f.maturityAmount || '');
+        document.getElementById('fdAutoRenew').checked = f.autoRenew !== false;
         document.getElementById('fdNote').value = f.note || '';
+        _fdReceiptDrafts = Array.isArray(f.receipts) ? f.receipts.map(rc => ({ ...rc, pending: false })) : [];
       } else {
-        document.getElementById('fdModalTitle').textContent = 'Add Fixed Deposit / Reserve';
+        document.getElementById('fdModalTitle').textContent = 'Add Fixed Deposit';
         document.getElementById('fdId').value = '';
         document.getElementById('fdExtRef').value = pre && pre.extRef ? pre.extRef : '';
         document.getElementById('fdFromLabel').value = pre && pre.fromLabel ? pre.fromLabel : '';
         document.getElementById('fdPurpose').value = pre && pre.purpose ? pre.purpose : '';
         ownSel.innerHTML = ownerOptsHtml((pre && pre.owner) || (state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]));
         document.getElementById('fdBank').value = '';
-        catSel.innerHTML = catOptsHtml((pre && pre.categoryId) || 'cat_savings', true);
+        catSel.innerHTML = catOptsHtml((pre && pre.categoryId) || 'cat_savings', false);
         fundSel.innerHTML = buildFundingOptions({ allowOpening: true, openingLabel: 'Pre-existing FD (Held before app)', allowProfit: true, allowIncome: true, allowLoans: true });
         if (pre && pre.fundedFrom) {
           fundSel.value = pre.fundedFrom;
@@ -3964,22 +4482,79 @@
         }
         setAmtInput('fdPrincipal', pre && pre.amount ? pre.amount : '');
         document.getElementById('fdRate').value = '';
-        document.getElementById('fdStartDate').value = (pre && pre.date) || todayISO();
-        document.getElementById('fdMaturityDate').value = '';
+        const st = (pre && pre.date) || todayISO();
+        document.getElementById('fdStartDate').value = st;
+        document.getElementById('fdRenewMonths').value = 12;
+        document.getElementById('fdMaturityDate').value = addMonthsISO(st, 12);
+        _fdMatManual = false;
+        setAmtInput('fdMaturityAmount', '');
+        document.getElementById('fdAutoRenew').checked = true;
         document.getElementById('fdNote').value = pre && pre.fromLabel ? `From: ${pre.fromLabel}` : '';
+        _fdReceiptDrafts = [];
       }
+      renderFdReceiptDrafts();
+      recalcFdModalFields('');
       openModal('fdModal');
     }
 
-    function saveFD(e) {
+    async function saveFD(e) {
       e.preventDefault();
       const id = document.getElementById('fdId').value;
       const extRef = document.getElementById('fdExtRef').value;
       const existing = id ? state.db.fds.find(x => x.id === id) : null;
       const principal = parseNum(document.getElementById('fdPrincipal').value);
       const withdrawn = existing ? existing.withdrawn : 0;
-      const cid = document.getElementById('fdCatId').value;
+      const cid = document.getElementById('fdCatId').value || 'cat_savings';
       const owner = document.getElementById('fdOwner').value || getMembers()[0];
+      const bank = document.getElementById('fdBank').value.trim();
+      const rateVal = parseFloat(document.getElementById('fdRate').value);
+      const rate = Number.isFinite(rateVal) ? rateVal : 0;
+      const startDate = document.getElementById('fdStartDate').value || todayISO();
+      const renewMonths = Math.max(1, parseInt(document.getElementById('fdRenewMonths').value, 10) || 12);
+      const maturityDate = document.getElementById('fdMaturityDate').value || addMonthsISO(startDate, renewMonths);
+      if (diffDaysISO(startDate, maturityDate) <= 0) {
+        showToast('End / Maturity Date must be after Start Date.');
+        return;
+      }
+      const enteredMat = parseNum(document.getElementById('fdMaturityAmount').value);
+      const maturityAmount = enteredMat > 0 ? enteredMat : calcCompoundMaturity(principal, rate, startDate, maturityDate);
+
+      const sUrl = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : DEFAULT_SHEETS_URL;
+      const pendingFiles = _fdReceiptDrafts.filter(rc => rc.pending);
+      const savedReceipts = _fdReceiptDrafts.filter(rc => !rc.pending && rc.url).map(rc => ({
+        fileId: rc.fileId || '', name: rc.name || 'Receipt', url: rc.url, uploadedAt: rc.uploadedAt || todayISO()
+      }));
+
+      if (pendingFiles.length > 0) {
+        if (!sUrl || !navigator.onLine) {
+          showToast('Connect online to upload FD receipts to Google Drive.');
+          return;
+        }
+        showSyncPopup('Uploading FD receipt to Google Drive...');
+        try {
+          for (const pf of pendingFiles) {
+            const res = await fetch(sUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'uploadFdReceipt',
+                bank, owner, startDate, principal,
+                fileName: pf.name, mimeType: pf.mimeType, base64: pf.base64
+              })
+            });
+            const j = await res.json();
+            if (!j || j.status !== 'ok' || !j.url) {
+              throw new Error((j && j.message) || 'Redeploy Code.gs to enable Drive uploads');
+            }
+            savedReceipts.push({ fileId: j.fileId, name: j.name, url: j.url, uploadedAt: j.uploadedAt || todayISO() });
+          }
+        } catch (err) {
+          hideSyncPopup();
+          showToast(`Drive upload failed: ${err && err.message ? err.message : 'Check Code.gs deployment'}`);
+          return;
+        }
+        hideSyncPopup();
+      }
 
       let ded = null;
       if (!id) {
@@ -3992,18 +4567,32 @@
         }
       }
 
+      if (_fdRemovedDriveIds.length > 0 && sUrl && navigator.onLine) {
+        for (const fid of _fdRemovedDriveIds) {
+          fetch(sUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'deleteFdReceipt', fileId: fid })
+          }).catch(() => {});
+        }
+      }
+
       const payload = {
         id: id || genId('fd'),
         purpose: document.getElementById('fdPurpose').value.trim(),
         owner,
-        bank: document.getElementById('fdBank').value.trim(),
+        bank,
         categoryId: cid,
         principal,
         withdrawn,
-        rate: parseFloat(document.getElementById('fdRate').value) || 0,
-        startDate: document.getElementById('fdStartDate').value || todayISO(),
-        maturityDate: document.getElementById('fdMaturityDate').value || '',
-        status: (principal - withdrawn) <= 0 ? 'Closed' : 'Active',
+        rate,
+        startDate,
+        maturityDate,
+        maturityAmount,
+        maturityAmountManual: _fdMatManual,
+        renewMonths,
+        autoRenew: document.getElementById('fdAutoRenew').checked,
+        receipts: savedReceipts,
         note: document.getElementById('fdNote').value.trim(),
         createdAt: existing ? existing.createdAt : todayISO()
       };
@@ -4027,18 +4616,19 @@
       }
       saveDB();
       closeModal('fdModal');
+      checkFdMaturityReminders(true);
       render();
-      showToast('FD / Reserve saved.');
+      showToast('Fixed Deposit saved.');
     }
 
     function openFdWithdrawModal(fdId) {
       const f = state.db.fds.find(x => x.id === fdId);
       if (!f) return;
-      const rem = Math.max(0, f.principal - f.withdrawn);
+      const curVal = getFdCurrentValue(f).currentValue;
       document.getElementById('fdwId').value = f.id;
-      document.getElementById('fdwInfo').textContent = `${f.bank}${f.purpose ? ' (' + f.purpose + ')' : ''} • Owner: ${f.owner} • Active: ${formatINR(rem)}`;
+      document.getElementById('fdwInfo').textContent = `${f.bank}${f.purpose ? ' (' + f.purpose + ')' : ''} • Owner: ${f.owner} • Current Value: ${formatINR(curVal)}`;
       document.getElementById('fdwAmount').value = '';
-      document.getElementById('fdwAmount').max = rem;
+      document.getElementById('fdwAmount').max = curVal;
       document.getElementById('fdwDate').value = todayISO();
       document.getElementById('fdwNote').value = '';
       document.getElementById('fdwLoanGroup').value = "Dad's Business";
@@ -4047,7 +4637,6 @@
       const opts = [
         ...state.db.accounts.map(a => `<option value="acc:${escapeHTML(a.id)}">${a.kind === 'cash' ? '💵' : '🏦'} Deposit into ${escapeHTML(a.name)} (${escapeHTML(a.owner)})</option>`),
         `<option value="new_fd">📜 Reinvest into New FD</option>`,
-        ...state.db.investments.map(v => `<option value="inv:${escapeHTML(v.id)}">🪙 Put into ${escapeHTML(v.name)} (${escapeHTML(v.category)})</option>`),
         `<option value="loan">🤝 Loan / Give to Dad's Business / Family / Outside</option>`,
         `<option value="expense">🧾 Direct Family Expense / Spend</option>`
       ];
@@ -4064,9 +4653,9 @@
       const fdId = document.getElementById('fdwId').value;
       const f = state.db.fds.find(x => x.id === fdId);
       if (!f) return;
-      const rem = Math.max(0, f.principal - f.withdrawn);
+      const curVal = getFdCurrentValue(f).currentValue;
       const amt = parseNum(document.getElementById('fdwAmount').value);
-      if (!(amt > 0) || amt > rem + 0.001) { showToast(`Enter amount up to ${formatINR(rem)}.`); return; }
+      if (!(amt > 0) || amt > curVal + 0.5) { showToast(`Enter amount up to ${formatINR(curVal)}.`); return; }
       const dt = document.getElementById('fdwDate').value || todayISO();
       const note = document.getElementById('fdwNote').value.trim();
       const destVal = document.getElementById('fdwCreditTo').value;
@@ -4077,37 +4666,43 @@
         return;
       }
 
-      f.withdrawn += amt;
-      if (f.principal - f.withdrawn <= 0.005) { f.withdrawn = f.principal; f.status = 'Closed'; }
+      const fullBreak = amt >= curVal - 0.5;
+      if (fullBreak) {
+        state.db.fds = state.db.fds.filter(x => x.id !== f.id);
+        state.db.meta.allocations = (state.db.meta.allocations || []).filter(al => !(al.sourceType === 'fd' && al.sourceId === f.id));
+        delete state.db.meta.itemCategories.fds[f.id];
+        delete state.db.meta.itemOwners.fds[f.id];
+      } else {
+        const remPrincipal = Math.max(0, f.principal - f.withdrawn);
+        const deductPrincipal = curVal > 0 ? Math.min(remPrincipal - 1, Math.round(amt * (remPrincipal / curVal))) : amt;
+        f.withdrawn += Math.max(1, deductPrincipal);
+      }
 
       let toLabel = 'Direct Expense';
       let kind = 'fd_withdraw';
       if (destVal.startsWith('acc:')) {
         const acc = state.db.accounts.find(a => a.id === destVal.slice(4));
         if (acc) { acc.balance += amt; acc.updatedAt = todayISO(); toLabel = acc.name; }
-      } else if (destVal.startsWith('inv:')) {
-        const inv = state.db.investments.find(v => v.id === destVal.slice(4));
-        if (inv) { inv.invested += amt; inv.currentValue += amt; inv.updatedAt = todayISO(); toLabel = inv.name; }
       } else if (destVal === 'loan') {
         const borrowerGroup = document.getElementById('fdwLoanGroup').value;
         const borrowerName = document.getElementById('fdwLoanName').value.trim() || borrowerGroup;
-        const ln = createLoanRecord({ borrowerGroup, borrowerName, owner: f.owner, fromLabel: `${f.bank} (${f.purpose})`, principal: amt, date: dt, dueDate: '', note });
+        const ln = createLoanRecord({ borrowerGroup, borrowerName, owner: f.owner, fromLabel: `${f.bank}${f.purpose ? ' (' + f.purpose + ')' : ''}`, principal: amt, date: dt, dueDate: '', note });
         toLabel = `Loan: ${ln.borrowerName}`;
         kind = 'loan_given';
       } else {
-        toLabel = `Direct Expense (${note})`;
+        toLabel = note ? `Direct Expense (${note})` : 'Direct Expense';
         kind = 'expense';
       }
 
       logTx({
         id: genId('tx'), date: dt, kind, targetId: f.id, targetType: 'fd',
-        fromLabel: `${f.bank} (${f.purpose})`, toLabel, categoryId: f.categoryId || '',
-        amount: amt, mode: f.bank, purpose: f.purpose, note, extRef: '', createdAt: todayISO()
+        fromLabel: `${f.bank}${f.purpose ? ' (' + f.purpose + ')' : ''}`, toLabel, categoryId: f.categoryId || '',
+        amount: amt, mode: f.bank, purpose: f.purpose || f.bank, note, extRef: '', createdAt: todayISO()
       });
       saveDB();
       closeModal('fdWithdrawModal');
       render();
-      showToast(`Moved ${formatINR(amt)} → ${toLabel}`);
+      showToast(fullBreak ? `Closed FD & moved ${formatINR(amt)} → ${toLabel}` : `Moved ${formatINR(amt)} → ${toLabel}`);
     }
 
     function deleteFd(id) {
@@ -5142,20 +5737,33 @@
       else if (e.key === 'Escape') { e.preventDefault(); pinClear(); }
     });
 
+    let _fdReminderIntervalId = null;
     function bootUnlockedApp() {
       if (_appStarted) {
+        if (processAutoRenewFDs()) saveDB();
         render();
+        checkFdMaturityReminders();
         syncAllData(false);
         return;
       }
       _appStarted = true;
       loadLocal();
+      if (processAutoRenewFDs()) saveDB();
       if (state.db.meta && state.db.meta.pinHash) {
         try { localStorage.setItem(PIN_HASH_CACHE_KEY, state.db.meta.pinHash); } catch (_) {}
       }
       state.view = getHashView();
       try { history.replaceState({ view: state.view }, '', '#' + state.view); } catch (_) {}
       render();
+      checkFdMaturityReminders();
+      if (!_fdReminderIntervalId) {
+        _fdReminderIntervalId = setInterval(() => {
+          if (_appStarted && !document.body.classList.contains('app-locked')) {
+            if (processAutoRenewFDs()) { saveDB(); render(); }
+            checkFdMaturityReminders();
+          }
+        }, 3600000);
+      }
       syncAllData(false);
     }
 
