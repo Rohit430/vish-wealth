@@ -311,6 +311,12 @@ function sanitizeDriveName_(s) {
   return String(s || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+function authorizePermissions() {
+  SpreadsheetApp.getActiveSpreadsheet().getName();
+  DriveApp.getRootFolder().getName();
+  return 'Authorized Sheets + Drive!';
+}
+
 function fetchFlipkartPrice_(pid, rawUrl) {
   try {
     var target = rawUrl || ('https://www.flipkart.com/p/itm?pid=' + encodeURIComponent(pid || 'CONEARGTTX8K9B46'));
