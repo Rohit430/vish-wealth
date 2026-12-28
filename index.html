@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-02" />
+  <meta name="app-build" content="2026-12-28-03" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1489,6 +1489,23 @@
       <div class="modal-footer">
         <button type="button" class="btn-secondary" onclick="closeModal('confirmModal')">Cancel</button>
         <button type="button" id="confirmOkBtn" class="btn-danger" style="padding:8px 14px;font-size:0.83rem;">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IN-APP FD RECEIPT PREVIEW -->
+  <div id="receiptPreviewModal" class="modal-backdrop" style="z-index:1150;" onclick="if(event.target===this) closeModal('receiptPreviewModal')">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-header">
+        <h2 id="rpTitle" style="font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📎 FD Receipt</h2>
+        <button type="button" onclick="closeModal('receiptPreviewModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="rpBody" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;background:var(--bg-subtle);padding:12px;">
+        <div style="font-size:0.84rem;color:var(--text-sub);">Loading receipt…</div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <a id="rpDriveLink" href="#" target="_blank" rel="noopener" class="btn-secondary" style="font-size:0.78rem;padding:7px 12px;text-decoration:none;display:none;">Open in Drive ↗</a>
+        <button type="button" class="btn-primary" style="margin-left:auto;" onclick="closeModal('receiptPreviewModal')">Close</button>
       </div>
     </div>
   </div>
@@ -3310,7 +3327,7 @@
                       ${f.note ? `<div class="remark-box">${escapeHTML(f.note)}</div>` : ''}
                       ${recs.length > 0 ? `
                         <div class="slice-chip-row">
-                          ${recs.map(rc => `<a href="${escapeHTML(rc.url)}" target="_blank" rel="noopener" class="slice-chip" style="text-decoration:none;">📎 ${escapeHTML(rc.name || 'Receipt')}</a>`).join('')}
+                          ${recs.map(rc => `<button type="button" class="slice-chip" style="cursor:pointer;border:1px solid var(--navy-border);background:var(--navy-tint);color:var(--navy-deep);" onclick="event.stopPropagation(); openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')})">📎 ${escapeHTML(rc.name || 'Receipt')}</button>`).join('')}
                         </div>
                       ` : ''}
                       ${slices.length > 0 ? `
@@ -4303,6 +4320,69 @@
     let _fdReceiptDrafts = [];
     let _fdRemovedDriveIds = [];
 
+    const _receiptPreviewCache = {};
+
+    function renderReceiptPreviewData(bodyEl, dataUrl, mimeType, name) {
+      if (mimeType && mimeType.includes('pdf')) {
+        bodyEl.innerHTML = `<iframe src="${dataUrl}" title="${escapeHTML(name || 'Receipt PDF')}" style="width:100%;height:70vh;border:0;border-radius:10px;background:#fff;"></iframe>`;
+      } else {
+        bodyEl.innerHTML = `<img src="${dataUrl}" alt="${escapeHTML(name || 'FD Receipt')}" style="max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px;box-shadow:0 4px 16px rgba(11,25,51,0.12);" />`;
+      }
+    }
+
+    async function openReceiptPreview(fileId, name, url, draftIdx = -1) {
+      const titleEl = document.getElementById('rpTitle');
+      const bodyEl = document.getElementById('rpBody');
+      const linkEl = document.getElementById('rpDriveLink');
+      if (titleEl) titleEl.textContent = '📎 ' + (name || 'FD Receipt');
+      if (linkEl) {
+        if (url) { linkEl.href = url; linkEl.style.display = 'inline-flex'; }
+        else { linkEl.style.display = 'none'; }
+      }
+      openModal('receiptPreviewModal');
+
+      if (draftIdx >= 0 && _fdReceiptDrafts[draftIdx]) {
+        const d = _fdReceiptDrafts[draftIdx];
+        if (d.localDataUrl) {
+          renderReceiptPreviewData(bodyEl, d.localDataUrl, d.mimeType, name);
+          return;
+        }
+        if (d.base64) {
+          const du = `data:${d.mimeType || 'image/jpeg'};base64,${d.base64}`;
+          d.localDataUrl = du;
+          renderReceiptPreviewData(bodyEl, du, d.mimeType, name);
+          return;
+        }
+      }
+
+      if (fileId && _receiptPreviewCache[fileId]) {
+        const cached = _receiptPreviewCache[fileId];
+        renderReceiptPreviewData(bodyEl, cached.dataUrl, cached.mimeType, name);
+        return;
+      }
+
+      const sUrl = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : DEFAULT_SHEETS_URL;
+      if (!fileId || !sUrl) {
+        bodyEl.innerHTML = `<div style="font-size:0.84rem;color:var(--red);">Preview unavailable offline.</div>`;
+        return;
+      }
+      bodyEl.innerHTML = `<div style="font-size:0.85rem;font-weight:700;color:var(--navy-deep);">⏳ Loading receipt…</div>`;
+      try {
+        const sep = sUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${sUrl}${sep}action=fdReceiptData&fileId=${encodeURIComponent(fileId)}&_t=${Date.now()}`, { cache: 'no-store' });
+        const j = await res.json();
+        if (!j || j.status !== 'ok' || !j.base64) {
+          throw new Error((j && j.message) || 'Could not load receipt');
+        }
+        const mime = j.mimeType || 'image/jpeg';
+        const dataUrl = `data:${mime};base64,${j.base64}`;
+        _receiptPreviewCache[fileId] = { dataUrl, mimeType: mime };
+        renderReceiptPreviewData(bodyEl, dataUrl, mime, j.name || name);
+      } catch (err) {
+        bodyEl.innerHTML = `<div style="text-align:center;font-size:0.84rem;color:var(--red);">Could not load preview (${escapeHTML((err && err.message) || 'Error')}).</div>`;
+      }
+    }
+
     function renderFdReceiptDrafts() {
       const el = document.getElementById('fdReceiptList');
       if (!el) return;
@@ -4313,7 +4393,7 @@
       el.innerHTML = _fdReceiptDrafts.map((rc, idx) => `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:0.74rem;">
           <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-            ${rc.url ? `<a href="${escapeHTML(rc.url)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--navy);text-decoration:none;">📎 ${escapeHTML(rc.name || 'Receipt')}</a>` : `<span>📎 ${escapeHTML(rc.name || 'Receipt')}</span>`}
+            ${(rc.url || rc.localDataUrl || rc.base64) ? `<button type="button" onclick="openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')}, ${idx})" style="background:none;border:0;padding:0;font-weight:700;color:var(--navy);cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;">📎 ${escapeHTML(rc.name || 'Receipt')}</button>` : `<span>📎 ${escapeHTML(rc.name || 'Receipt')}</span>`}
             ${rc.uploading ? `<span class="badge gold" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">⏳ Uploading…</span>`
               : (rc.url && rc.justUploaded ? `<span class="badge green" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">✓ Drive Ready</span>`
               : (rc.error ? `<span class="badge red" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">⚠️ ${escapeHTML(rc.error)}</span>`
@@ -4378,6 +4458,12 @@
         rc.pending = false;
         rc.uploading = false;
         rc.justUploaded = true;
+        if (!rc.localDataUrl && rc.base64) {
+          rc.localDataUrl = `data:${rc.mimeType || 'image/jpeg'};base64,${rc.base64}`;
+        }
+        if (j.fileId && rc.localDataUrl) {
+          _receiptPreviewCache[j.fileId] = { dataUrl: rc.localDataUrl, mimeType: rc.mimeType || 'image/jpeg' };
+        }
         rc.base64 = '';
       } catch (err) {
         rc.uploading = false;

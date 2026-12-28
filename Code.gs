@@ -22,6 +22,9 @@ function doGet(e) {
   if (p.action === 'flipkartPrice') {
     return jsonOut_(fetchFlipkartPrice_(p.pid || 'CONEARGTTX8K9B46', p.url || ''));
   }
+  if (p.action === 'fdReceiptData' && p.fileId) {
+    return jsonOut_(getFdReceiptDataFromDrive_(p.fileId));
+  }
   var lock = LockService.getScriptLock();
   try { lock.waitLock(15000); } catch (_) {}
   try {
@@ -296,6 +299,21 @@ function deleteFdReceiptFromDrive_(fileId) {
     if (!fileId) return { status: 'ok' };
     DriveApp.getFileById(String(fileId)).setTrashed(true);
     return { status: 'ok' };
+  } catch (err) {
+    return { status: 'error', message: String(err) };
+  }
+}
+
+function getFdReceiptDataFromDrive_(fileId) {
+  try {
+    var file = DriveApp.getFileById(String(fileId));
+    var blob = file.getBlob();
+    return {
+      status: 'ok',
+      name: file.getName(),
+      mimeType: blob.getContentType() || 'image/jpeg',
+      base64: Utilities.base64Encode(blob.getBytes())
+    };
   } catch (err) {
     return { status: 'error', message: String(err) };
   }
