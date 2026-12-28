@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-05" />
+  <meta name="app-build" content="2026-12-28-06" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -1477,7 +1477,7 @@
   </div>
 
   <!-- MODAL: DELETE / ACTION CONFIRMATION -->
-  <div id="confirmModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('confirmModal')">
+  <div id="confirmModal" class="modal-backdrop" style="z-index:1200;" onclick="if(event.target===this) closeModal('confirmModal')">
     <div class="modal-box" style="max-width:420px;">
       <div class="modal-header">
         <h2 id="confirmTitle">Confirm Action</h2>
@@ -4473,12 +4473,14 @@
 
     function removeFdReceiptDraft(idx) {
       const item = _fdReceiptDrafts[idx];
-      if (item) {
+      if (!item) return;
+      openConfirm('Delete Receipt', 'Delete this FD receipt image/file?', () => {
         item._removed = true;
         if (item.fileId) _fdRemovedDriveIds.push(item.fileId);
-      }
-      _fdReceiptDrafts.splice(idx, 1);
-      renderFdReceiptDrafts();
+        const curIdx = _fdReceiptDrafts.indexOf(item);
+        if (curIdx >= 0) _fdReceiptDrafts.splice(curIdx, 1);
+        renderFdReceiptDrafts();
+      });
     }
 
     async function uploadSingleReceiptDraft(rc) {
