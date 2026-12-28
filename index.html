@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-06" />
+  <meta name="app-build" content="2026-12-28-07" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -306,11 +306,13 @@
     }
     @media (max-width: 767px) {
       .pc-only-act { display: none !important; }
+      .fd-thumbs-pc { display: none !important; }
       .item-card.has-side { padding: 14px 14px; }
       .item-card.has-side .card-actions { display: none; }
     }
     @media (min-width: 768px) {
       .item-side-actions { display: none; }
+      .fd-thumbs-mob { display: none !important; }
     }
 
     /* Incoming Transfer Banner */
@@ -3304,6 +3306,14 @@
               const slices = getSourceAllocations('fd', f.id);
               const fdWithdrawals = state.db.transactions.filter(t => t.targetId === f.id && t.kind === 'fd_withdraw');
               const recs = Array.isArray(f.receipts) ? f.receipts : [];
+              const thumbsInner = recs.map(rc => {
+                const isPdf = String(rc.name || '').toLowerCase().endsWith('.pdf');
+                const cached = rc.fileId ? _receiptPreviewCache[rc.fileId] : null;
+                const imgSrc = cached && !isPdf ? cached.dataUrl : '';
+                return `<button type="button" title="View receipt" aria-label="View receipt" onclick="event.stopPropagation(); openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')})" style="width:42px;height:42px;padding:0;border-radius:9px;border:1px solid var(--navy-border);background:var(--navy-tint);cursor:pointer;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  ${isPdf ? `<span style="font-size:1rem;">📄</span>` : `<img ${imgSrc ? `src="${imgSrc}"` : ''} data-rc-thumb="${escapeHTML(rc.fileId || '')}" alt="Receipt" style="width:100%;height:100%;object-fit:cover;display:${imgSrc ? 'block' : 'none'};" /><span class="rc-thumb-ph" style="font-size:1rem;display:${imgSrc ? 'none' : 'inline'};">🖼️</span>`}
+                </button>`;
+              }).join('');
               return `
                 <div class="card item-card has-side expandable" onclick="toggleCardExpand(this, event)">
                   <div class="item-main">
@@ -3311,12 +3321,17 @@
                       <div class="item-title">📜 ${escapeHTML(f.bank || f.purpose || 'Fixed Deposit')}</div>
                       <span class="badge blue">👤 ${escapeHTML(f.owner || 'Family / Joint')}</span>
                     </div>
-                    <div class="item-bal">
-                      <span>${formatINR(info.currentValue)}</span>
-                      <span class="badge green">${f.rate > 0 ? `${f.rate}% p.a.` : '0%'}</span>
-                      ${info.daysLeft >= 0 && info.daysLeft <= 15 ? `<span class="badge gold">${info.daysLeft === 0 ? 'Due Today' : `${info.daysLeft}d left`}</span>` : ''}
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                      <div style="min-width:0;display:flex;flex-direction:column;gap:4px;">
+                        <div class="item-bal">
+                          <span>${formatINR(info.currentValue)}</span>
+                          <span class="badge green">${f.rate > 0 ? `${f.rate}% p.a.` : '0%'}</span>
+                          ${info.daysLeft >= 0 && info.daysLeft <= 15 ? `<span class="badge gold">${info.daysLeft === 0 ? 'Due Today' : `${info.daysLeft}d left`}</span>` : ''}
+                        </div>
+                        <div class="item-date">${escapeHTML(formatDate(f.startDate))}${f.maturityDate ? ` &rarr; ${escapeHTML(formatDate(f.maturityDate))}` : ''}${f.renewMonths ? ` (${f.renewMonths}m${f.autoRenew !== false ? ' 🔄' : ''})` : ''}</div>
+                      </div>
+                      ${recs.length > 0 ? `<div class="fd-thumbs-mob" style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0;max-width:140px;">${thumbsInner}</div>` : ''}
                     </div>
-                    <div class="item-date">${escapeHTML(formatDate(f.startDate))}${f.maturityDate ? ` &rarr; ${escapeHTML(formatDate(f.maturityDate))}` : ''}${f.renewMonths ? ` (${f.renewMonths}m${f.autoRenew !== false ? ' 🔄' : ''})` : ''}</div>
                     <div class="item-details">
                       <div class="item-sub">
                         Start: <strong>${formatINR(info.principal)}</strong> &bull;
@@ -3342,26 +3357,15 @@
                       ` : ''}
                     </div>
                     <div class="item-foot">
-                      ${EXPAND_CHEVRON_HTML}
-                      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:auto;">
-                        ${recs.length > 0 ? `
-                          <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;">
-                            ${recs.map(rc => {
-                              const isPdf = String(rc.name || '').toLowerCase().endsWith('.pdf');
-                              const cached = rc.fileId ? _receiptPreviewCache[rc.fileId] : null;
-                              const imgSrc = cached && !isPdf ? cached.dataUrl : '';
-                              return `<button type="button" title="View receipt" aria-label="View receipt" onclick="event.stopPropagation(); openReceiptPreview(${escAttr(rc.fileId || '')}, ${escAttr(rc.name || 'Receipt')}, ${escAttr(rc.url || '')})" style="width:40px;height:40px;padding:0;border-radius:9px;border:1px solid var(--navy-border);background:var(--navy-tint);cursor:pointer;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
-                                ${isPdf ? `<span style="font-size:1rem;">📄</span>` : `<img ${imgSrc ? `src="${imgSrc}"` : ''} data-rc-thumb="${escapeHTML(rc.fileId || '')}" alt="Receipt" style="width:100%;height:100%;object-fit:cover;display:${imgSrc ? 'block' : 'none'};" /><span class="rc-thumb-ph" style="font-size:1rem;display:${imgSrc ? 'none' : 'inline'};">🖼️</span>`}
-                              </button>`;
-                            }).join('')}
-                          </div>
-                        ` : ''}
-                        <div class="item-side-actions">
-                          <button type="button" class="btn-secondary side-ico-btn" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
-                          <button type="button" class="btn-danger side-ico-btn" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
-                          <button type="button" class="btn-gold side-ico-btn" title="Break / Withdraw" aria-label="Break or withdraw FD" onclick="openFdWithdrawModal(${escAttr(f.id)})">−</button>
-                          <button type="button" class="btn-secondary side-ico-btn" title="Allocate" aria-label="Allocate FD" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯</button>
-                        </div>
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        ${EXPAND_CHEVRON_HTML}
+                        ${recs.length > 0 ? `<div class="fd-thumbs-pc" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">${thumbsInner}</div>` : ''}
+                      </div>
+                      <div class="item-side-actions">
+                        <button type="button" class="btn-secondary side-ico-btn" title="Edit FD" aria-label="Edit FD" onclick="openFdModal(${escAttr(f.id)})">✏️</button>
+                        <button type="button" class="btn-danger side-ico-btn" title="Delete FD" aria-label="Delete FD" onclick="deleteFd(${escAttr(f.id)})">🗑️</button>
+                        <button type="button" class="btn-gold side-ico-btn" title="Break / Withdraw" aria-label="Break or withdraw FD" onclick="openFdWithdrawModal(${escAttr(f.id)})">−</button>
+                        <button type="button" class="btn-secondary side-ico-btn" title="Allocate" aria-label="Allocate FD" onclick="openAllocateModal('fd', ${escAttr(f.id)})">🎯</button>
                       </div>
                     </div>
                     <div class="card-actions">
