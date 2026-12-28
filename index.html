@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-13" />
+  <meta name="app-build" content="2026-12-28-14" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -307,7 +307,7 @@
     @media (max-width: 767px) {
       .pc-only-act { display: none !important; }
       .fd-thumbs-pc { display: none !important; }
-      .item-card.has-side { padding: 16px 15px; }
+      .item-card.has-side { padding: 20px 16px; }
       .item-card.has-side .card-actions { display: none; }
     }
     @media (min-width: 768px) {
@@ -872,13 +872,13 @@
               <select id="alCatId" class="form-select" required></select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="alAmount">Amount (₹) *</label>
-              <input type="text" inputmode="decimal" id="alAmount" class="form-input amt-input" required />
+              <label class="form-label" for="alAmount">Amount (₹) (Optional)</label>
+              <input type="text" inputmode="decimal" id="alAmount" class="form-input amt-input" placeholder="Leave empty for full amount" />
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="alRemark">Purpose / Remark *</label>
-            <input type="text" id="alRemark" class="form-input" placeholder="e.g. Medical cushion, Tax reserve, Renovation..." required />
+            <label class="form-label" for="alRemark">Purpose / Remark (Optional)</label>
+            <input type="text" id="alRemark" class="form-input" placeholder="e.g. Medical cushion, Tax reserve, Renovation..." />
           </div>
         </div>
         <div class="modal-footer">
@@ -3431,7 +3431,7 @@
                         </div>
                         <div class="item-date">${escapeHTML(formatDate(f.startDate))}${f.maturityDate ? ` &rarr; ${escapeHTML(formatDate(f.maturityDate))}` : ''}${f.renewMonths ? ` (${f.renewMonths}m${f.autoRenew !== false ? ' 🔄' : ''})` : ''}</div>
                       </div>
-                      ${recs.length > 0 ? `<div class="fd-thumbs-mob" style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0;max-width:140px;padding-top:10px;">${thumbsInner}</div>` : ''}
+                      ${recs.length > 0 ? `<div class="fd-thumbs-mob" style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0;max-width:140px;padding-top:20px;">${thumbsInner}</div>` : ''}
                     </div>
                     <div class="item-details">
                       <div class="item-sub">
@@ -3880,6 +3880,7 @@
       document.getElementById('alSourceInfo').textContent = `${sourceType === 'fd' ? (src.bank + (src.purpose ? ' (' + src.purpose + ')' : '')) : src.name} • Total: ${formatINR(totalAmt)} • Unallocated: ${formatINR(avail)}`;
       document.getElementById('alCatId').innerHTML = catOptsHtml(getSubCategories()[0]?.id || 'cat_savings', false);
       document.getElementById('alAmount').value = '';
+      document.getElementById('alAmount').placeholder = avail >= 1 ? `Empty = Full (${formatINR(avail)})` : 'No unallocated balance';
       document.getElementById('alAmount').max = avail > 0 ? avail : totalAmt;
       document.getElementById('alRemark').value = '';
 
@@ -3900,18 +3901,34 @@
       const sourceType = document.getElementById('alSourceType').value;
       const sourceId = document.getElementById('alSourceId').value;
       const categoryId = document.getElementById('alCatId').value;
-      const amount = parseNum(document.getElementById('alAmount').value);
+      const rawAmt = String(document.getElementById('alAmount').value || '').trim();
       const remark = document.getElementById('alRemark').value.trim();
 
       const src = sourceType === 'fd'
         ? state.db.fds.find(f => f.id === sourceId)
         : state.db.accounts.find(a => a.id === sourceId);
-      if (!src || !(amount > 0)) return;
+      if (!src) return;
       const totalAmt = sourceType === 'fd' ? getFdCurrentValue(src).currentValue : src.balance;
       const carved = getSourceAllocations(sourceType, sourceId).reduce((s, x) => s + x.amount, 0);
-      if (carved + amount > totalAmt + 0.01) {
-        showToast(`Only ${formatINR(Math.max(0, totalAmt - carved))} unallocated left.`);
-        return;
+      const avail = Math.max(0, totalAmt - carved);
+
+      let amount = 0;
+      if (rawAmt === '') {
+        if (avail < 1) {
+          showToast('No unallocated balance left.');
+          return;
+        }
+        amount = avail;
+      } else {
+        amount = parseNum(rawAmt);
+        if (!(amount >= 1)) {
+          showToast('Minimum allocation amount is ₹1 (cannot allocate ₹0).');
+          return;
+        }
+        if (amount > avail + 0.01) {
+          showToast(`Only ${formatINR(avail)} unallocated left.`);
+          return;
+        }
       }
 
       if (!Array.isArray(state.db.meta.allocations)) state.db.meta.allocations = [];
