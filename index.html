@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-12" />
+  <meta name="app-build" content="2026-12-28-13" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -307,7 +307,7 @@
     @media (max-width: 767px) {
       .pc-only-act { display: none !important; }
       .fd-thumbs-pc { display: none !important; }
-      .item-card.has-side { padding: 14px 14px; }
+      .item-card.has-side { padding: 16px 15px; }
       .item-card.has-side .card-actions { display: none; }
     }
     @media (min-width: 768px) {
@@ -383,8 +383,13 @@
       position: absolute; inset: 0; transform: rotateY(180deg);
     }
     .rc-face img {
-      max-width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px;
+      max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px;
       user-select: none; -webkit-user-drag: none;
+    }
+    @media (min-width: 768px) {
+      .rc-flip-card { max-width: min(90vw, 940px); min-height: 380px; }
+      .rc-face { min-height: 380px; padding: 12px; }
+      .rc-face img { max-height: 82vh; }
     }
     .rc-face-badge {
       position: absolute; top: 10px; left: 10px; z-index: 4;
@@ -1580,7 +1585,7 @@
 
   <!-- MODAL: IN-APP FD RECEIPT PREVIEW (FLOATING 3D FRONT / BACK CARD) -->
   <div id="receiptPreviewModal" class="modal-backdrop" style="z-index:1150;background:rgba(8,17,36,0.78);backdrop-filter:blur(8px);padding:16px;" onclick="if(event.target===this) closeModal('receiptPreviewModal')">
-    <div id="rpBody" style="position:relative;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;" onclick="if(event.target===this) closeModal('receiptPreviewModal')"></div>
+    <div id="rpBody" style="position:relative;width:100%;max-width:940px;display:flex;flex-direction:column;align-items:center;justify-content:center;" onclick="if(event.target===this) closeModal('receiptPreviewModal')"></div>
   </div>
 
   <script>
@@ -3426,7 +3431,7 @@
                         </div>
                         <div class="item-date">${escapeHTML(formatDate(f.startDate))}${f.maturityDate ? ` &rarr; ${escapeHTML(formatDate(f.maturityDate))}` : ''}${f.renewMonths ? ` (${f.renewMonths}m${f.autoRenew !== false ? ' 🔄' : ''})` : ''}</div>
                       </div>
-                      ${recs.length > 0 ? `<div class="fd-thumbs-mob" style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0;max-width:140px;">${thumbsInner}</div>` : ''}
+                      ${recs.length > 0 ? `<div class="fd-thumbs-mob" style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0;max-width:140px;padding-top:10px;">${thumbsInner}</div>` : ''}
                     </div>
                     <div class="item-details">
                       <div class="item-sub">
@@ -4505,7 +4510,7 @@
             <div class="rc-face rc-face-front" id="rcFaceFront">${renderReceiptFaceHtml(frontRc && frontRc.fileId ? _receiptPreviewCache[frontRc.fileId] : null, 'Front')}</div>
             ${hasBack ? `<div class="rc-face rc-face-back" id="rcFaceBack">${renderReceiptFaceHtml(backRc && backRc.fileId ? _receiptPreviewCache[backRc.fileId] : null, 'Back')}</div>` : ''}
           </div>
-          <div style="width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="width:100%;max-width:940px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
             ${hasBack ? `<div class="rc-flip-hint" style="color:rgba(255,255,255,0.82);">🔄 Tap or swipe card to flip</div>` : `<span></span>`}
             <button type="button" onclick="event.stopPropagation(); closeModal('receiptPreviewModal')" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(11,25,51,0.88);color:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,0.24);">✕ Close</button>
           </div>
@@ -4716,7 +4721,7 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 1600;
+            const maxDim = 2400;
             let w = img.width, h = img.height;
             if (w > maxDim || h > maxDim) {
               if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
@@ -4726,7 +4731,7 @@
             canvas.width = w; canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
             const base64 = dataUrl.slice(dataUrl.indexOf('base64,') + 7);
             const jpgName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
             resolve({ base64, mimeType: 'image/jpeg', name: jpgName });
