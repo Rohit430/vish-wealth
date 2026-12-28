@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-09" />
+  <meta name="app-build" content="2026-12-28-10" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -2021,11 +2021,19 @@
       return Math.max(1, Math.round(diffDaysISO(startISO, endISO) / 30.4375));
     }
 
-    function calcCompoundMaturity(principal, rate, startISO, endISO) {
+    function calcCompoundMaturity(principal, rate, startISO, endISO, renewMonths = 0) {
       const P = Math.max(0, Number(principal) || 0);
       const r = Math.max(0, Number(rate) || 0);
       const days = Math.max(0, diffDaysISO(startISO, endISO));
       if (P <= 0 || days <= 0 || r <= 0) return Math.round(P);
+      const mGuess = renewMonths > 0 ? Math.round(renewMonths) : calcMonthsBetween(startISO, endISO);
+      const isExactMonths = mGuess > 0 && addMonthsISO(startISO, mGuess) === endISO;
+      if (isExactMonths) {
+        const fullQ = Math.floor(mGuess / 3);
+        const remM = mGuess % 3;
+        const afterQ = P * Math.pow(1 + (r / 400), fullQ);
+        return Math.round(afterQ * (1 + (r / 100) * (remM / 12)));
+      }
       const yrs = days / 365;
       return Math.round(P * Math.pow(1 + (r / 400), 4 * yrs));
     }
@@ -2036,7 +2044,7 @@
       const startISO = f.startDate || asOfISO;
       const endISO = f.maturityDate || addMonthsISO(startISO, f.renewMonths || 12);
       const scale = f.principal > 0 ? (remPrincipal / f.principal) : 1;
-      const baseEnd = (Number(f.maturityAmount) > 0) ? Number(f.maturityAmount) : calcCompoundMaturity(f.principal, f.rate, startISO, endISO);
+      const baseEnd = (Number(f.maturityAmount) > 0) ? Number(f.maturityAmount) : calcCompoundMaturity(f.principal, f.rate, startISO, endISO, f.renewMonths);
       const maturityValue = Math.max(remPrincipal, Math.round(baseEnd * scale));
       const totalDays = Math.max(1, diffDaysISO(startISO, endISO));
       const elapsedDays = Math.max(0, diffDaysISO(startISO, asOfISO));
@@ -2080,7 +2088,7 @@
           f.maturityDate = nextEnd;
           f.renewMonths = durMonths;
           f.maturityAmountManual = false;
-          f.maturityAmount = calcCompoundMaturity(f.principal, f.rate, f.startDate, f.maturityDate);
+          f.maturityAmount = calcCompoundMaturity(f.principal, f.rate, f.startDate, f.maturityDate, f.renewMonths);
           logTx({
             id: genId('tx'),
             date: oldEnd,
