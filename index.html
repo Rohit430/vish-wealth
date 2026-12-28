@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-14" />
+  <meta name="app-build" content="2026-12-28-15" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -5139,7 +5139,7 @@
         document.getElementById('invName').value = v.name;
         ownSel.innerHTML = ownerOptsHtml(v.owner);
         document.getElementById('invCategory').value = v.category;
-        catSel.innerHTML = catOptsHtml(v.categoryId || '', true, '— Plain Asset (Not in Investment Fund) —');
+        catSel.innerHTML = catOptsHtml(v.categoryId || 'cat_assets', false);
         fundWrap.style.display = 'none';
         document.getElementById('invDate').value = v.date;
         setAmtInput('invInvested', v.invested);
@@ -5151,7 +5151,7 @@
         document.getElementById('invName').value = '';
         ownSel.innerHTML = ownerOptsHtml(state.memberFilter !== 'ALL' ? state.memberFilter : getMembers()[0]);
         document.getElementById('invCategory').value = defaultCat || 'Real Estate / Land';
-        catSel.innerHTML = catOptsHtml(defaultCatId || '', true, '— Plain Asset (Not in Investment Fund) —');
+        catSel.innerHTML = catOptsHtml(defaultCatId || 'cat_assets', false);
         fundWrap.style.display = 'flex';
         document.getElementById('invFundedFrom').innerHTML = buildFundingOptions({ allowOpening: true, openingLabel: 'Pre-existing Asset (Already owned)', allowProfit: true });
         document.getElementById('invDate').value = todayISO();
@@ -5165,7 +5165,7 @@
     function saveInvestment(e) {
       e.preventDefault();
       const id = document.getElementById('invId').value;
-      const cid = document.getElementById('invCatId').value || '';
+      const cid = document.getElementById('invCatId').value || 'cat_assets';
       const owner = document.getElementById('invOwner').value || getMembers()[0];
       const invested = parseNum(document.getElementById('invInvested').value);
       const currentValue = parseNum(document.getElementById('invCurrent').value);
