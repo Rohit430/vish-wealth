@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-08" />
+  <meta name="app-build" content="2026-12-28-09" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -1578,20 +1578,9 @@
     </div>
   </div>
 
-  <!-- MODAL: IN-APP FD RECEIPT PREVIEW (3D FRONT / BACK CARD) -->
-  <div id="receiptPreviewModal" class="modal-backdrop" style="z-index:1150;" onclick="if(event.target===this) closeModal('receiptPreviewModal')">
-    <div class="modal-box" style="max-width:600px;">
-      <div class="modal-header">
-        <h2 id="rpTitle" style="font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📎 FD Receipt</h2>
-        <button type="button" onclick="closeModal('receiptPreviewModal')" aria-label="Close">✕</button>
-      </div>
-      <div class="modal-body" id="rpBody" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;background:var(--bg-subtle);padding:14px;">
-        <div style="font-size:0.84rem;color:var(--text-sub);">Loading receipt…</div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-primary" style="margin-left:auto;" onclick="closeModal('receiptPreviewModal')">Close</button>
-      </div>
-    </div>
+  <!-- MODAL: IN-APP FD RECEIPT PREVIEW (FLOATING 3D FRONT / BACK CARD) -->
+  <div id="receiptPreviewModal" class="modal-backdrop" style="z-index:1150;background:rgba(8,17,36,0.78);backdrop-filter:blur(8px);padding:16px;" onclick="if(event.target===this) closeModal('receiptPreviewModal')">
+    <div id="rpBody" style="position:relative;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;" onclick="if(event.target===this) closeModal('receiptPreviewModal')"></div>
   </div>
 
   <script>
@@ -4463,11 +4452,12 @@
 
     function renderReceiptFaceHtml(entry, sideLabel) {
       const badge = `<span class="rc-face-badge">${sideLabel}</span>`;
-      if (!entry) return `${badge}<div style="font-size:0.84rem;font-weight:700;color:var(--text-sub);">⏳ Loading ${sideLabel.toLowerCase()}…</div>`;
+      const closeBtn = `<button type="button" aria-label="Close receipt" onclick="event.stopPropagation(); closeModal('receiptPreviewModal')" style="position:absolute;top:10px;right:10px;z-index:5;width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(11,25,51,0.78);color:#fff;font-size:0.8rem;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);">✕</button>`;
+      if (!entry) return `${badge}${closeBtn}<div style="font-size:0.84rem;font-weight:700;color:var(--text-sub);">⏳ Loading ${sideLabel.toLowerCase()}…</div>`;
       if (entry.mimeType && entry.mimeType.includes('pdf')) {
-        return `${badge}<iframe src="${entry.dataUrl}" title="${sideLabel} PDF" style="width:100%;height:60vh;border:0;border-radius:10px;background:#fff;"></iframe>`;
+        return `${badge}${closeBtn}<iframe src="${entry.dataUrl}" title="${sideLabel} PDF" style="width:100%;height:70vh;border:0;border-radius:12px;background:#fff;"></iframe>`;
       }
-      return `${badge}<img src="${entry.dataUrl}" alt="${sideLabel} receipt" />`;
+      return `${badge}${closeBtn}<img src="${entry.dataUrl}" alt="${sideLabel} receipt" />`;
     }
 
     function flipReceiptCard(forceBack = null) {
@@ -4475,23 +4465,17 @@
       if (!card) return;
       const next = (forceBack === null) ? !card.classList.contains('flipped') : Boolean(forceBack);
       card.classList.toggle('flipped', next);
-      const tFront = document.getElementById('rcTabFront');
-      const tBack = document.getElementById('rcTabBack');
-      if (tFront) tFront.classList.toggle('active', !next);
-      if (tBack) tBack.classList.toggle('active', next);
     }
 
     function openFdReceiptDeck(fdId) {
       const f = state.db.fds.find(x => x.id === fdId);
       if (!f || !Array.isArray(f.receipts) || !f.receipts.length) return;
       const ordered = orderReceiptsFrontBack(f.receipts);
-      openReceiptPreviewDeck(ordered, false, `${f.bank || 'FD'} Receipt`);
+      openReceiptPreviewDeck(ordered, false);
     }
 
-    async function openReceiptPreviewDeck(items, startFlipped = false, title = 'FD Receipt') {
-      const titleEl = document.getElementById('rpTitle');
+    async function openReceiptPreviewDeck(items, startFlipped = false) {
       const bodyEl = document.getElementById('rpBody');
-      if (titleEl) titleEl.textContent = '📎 ' + title;
       openModal('receiptPreviewModal');
 
       const ordered = orderReceiptsFrontBack(items);
@@ -4501,17 +4485,11 @@
 
       bodyEl.innerHTML = `
         <div class="rc-flip-stage" ontouchstart="_rpFlipTouchX = event.touches[0].clientX" ontouchend="if(_rpFlipTouchX !== null && ${hasBack}){ const dx = event.changedTouches[0].clientX - _rpFlipTouchX; if(Math.abs(dx) > 40) flipReceiptCard(); } _rpFlipTouchX = null;">
-          ${hasBack ? `
-            <div class="rc-side-tabs">
-              <button type="button" id="rcTabFront" class="rc-side-tab ${!startFlipped ? 'active' : ''}" onclick="flipReceiptCard(false)">Front</button>
-              <button type="button" id="rcTabBack" class="rc-side-tab ${startFlipped ? 'active' : ''}" onclick="flipReceiptCard(true)">Back</button>
-            </div>
-          ` : ''}
           <div id="rcFlipCard" class="rc-flip-card ${hasBack && startFlipped ? 'flipped' : ''}" ${hasBack ? 'onclick="flipReceiptCard()"' : ''}>
             <div class="rc-face rc-face-front" id="rcFaceFront">${renderReceiptFaceHtml(frontRc && frontRc.fileId ? _receiptPreviewCache[frontRc.fileId] : null, 'Front')}</div>
             ${hasBack ? `<div class="rc-face rc-face-back" id="rcFaceBack">${renderReceiptFaceHtml(backRc && backRc.fileId ? _receiptPreviewCache[backRc.fileId] : null, 'Back')}</div>` : ''}
           </div>
-          ${hasBack ? `<div class="rc-flip-hint">🔄 Tap or swipe card to flip</div>` : ''}
+          ${hasBack ? `<div class="rc-flip-hint" style="color:rgba(255,255,255,0.82);">🔄 Tap or swipe card to flip</div>` : ''}
         </div>
       `;
 
@@ -4520,9 +4498,9 @@
         backRc ? fetchReceiptEntry(backRc) : Promise.resolve(null)
       ]);
       const fEl = document.getElementById('rcFaceFront');
-      if (fEl) fEl.innerHTML = fEntry ? renderReceiptFaceHtml(fEntry, 'Front') : `<span class="rc-face-badge">Front</span><div style="font-size:0.84rem;color:var(--red);">Preview unavailable</div>`;
+      if (fEl) fEl.innerHTML = fEntry ? renderReceiptFaceHtml(fEntry, 'Front') : `<span class="rc-face-badge">Front</span><button type="button" aria-label="Close receipt" onclick="event.stopPropagation(); closeModal('receiptPreviewModal')" style="position:absolute;top:10px;right:10px;z-index:5;width:28px;height:28px;border-radius:999px;border:0;background:rgba(11,25,51,0.78);color:#fff;font-size:0.8rem;font-weight:800;cursor:pointer;">✕</button><div style="font-size:0.84rem;color:var(--red);">Preview unavailable</div>`;
       const bEl = document.getElementById('rcFaceBack');
-      if (bEl && backRc) bEl.innerHTML = bEntry ? renderReceiptFaceHtml(bEntry, 'Back') : `<span class="rc-face-badge">Back</span><div style="font-size:0.84rem;color:var(--red);">Preview unavailable</div>`;
+      if (bEl && backRc) bEl.innerHTML = bEntry ? renderReceiptFaceHtml(bEntry, 'Back') : `<span class="rc-face-badge">Back</span><button type="button" aria-label="Close receipt" onclick="event.stopPropagation(); closeModal('receiptPreviewModal')" style="position:absolute;top:10px;right:10px;z-index:5;width:28px;height:28px;border-radius:999px;border:0;background:rgba(11,25,51,0.78);color:#fff;font-size:0.8rem;font-weight:800;cursor:pointer;">✕</button><div style="font-size:0.84rem;color:var(--red);">Preview unavailable</div>`;
     }
 
     function openReceiptPreview(fileId, name, url, draftIdx = -1) {
