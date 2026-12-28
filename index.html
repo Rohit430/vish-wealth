@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="2026-12-28-01" />
+  <meta name="app-build" content="2026-12-28-02" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://portfolio-9ffeb-default-rtdb.asia-southeast1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://finnhub.io https://api.gold-api.com https://api.frankfurter.dev;" />
   <meta name="theme-color" content="#0B1933" />
@@ -4313,8 +4313,11 @@
       el.innerHTML = _fdReceiptDrafts.map((rc, idx) => `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:0.74rem;">
           <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-            ${rc.url ? `<a href="${escapeHTML(rc.url)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--navy);text-decoration:none;">📎 ${escapeHTML(rc.name || 'Receipt')}</a>` : `<span>📎 ${escapeHTML(rc.name || 'Pending upload')}</span>`}
-            ${rc.pending ? `<span class="badge gold" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">Ready to upload</span>` : ''}
+            ${rc.url ? `<a href="${escapeHTML(rc.url)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--navy);text-decoration:none;">📎 ${escapeHTML(rc.name || 'Receipt')}</a>` : `<span>📎 ${escapeHTML(rc.name || 'Receipt')}</span>`}
+            ${rc.uploading ? `<span class="badge gold" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">⏳ Uploading…</span>`
+              : (rc.url && rc.justUploaded ? `<span class="badge green" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">✓ Drive Ready</span>`
+              : (rc.error ? `<span class="badge red" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">⚠️ ${escapeHTML(rc.error)}</span>`
+              : (rc.pending ? `<span class="badge gold" style="margin-left:6px;font-size:0.64rem;padding:1px 6px;">Ready to upload</span>` : '')))}
           </div>
           <button type="button" class="btn-danger side-ico-btn" style="width:24px;height:24px;font-size:0.7rem;" title="Remove receipt" onclick="removeFdReceiptDraft(${idx})">✕</button>
         </div>
@@ -4323,8 +4326,63 @@
 
     function removeFdReceiptDraft(idx) {
       const item = _fdReceiptDrafts[idx];
-      if (item && item.fileId) _fdRemovedDriveIds.push(item.fileId);
+      if (item) {
+        item._removed = true;
+        if (item.fileId) _fdRemovedDriveIds.push(item.fileId);
+      }
       _fdReceiptDrafts.splice(idx, 1);
+      renderFdReceiptDrafts();
+    }
+
+    async function uploadSingleReceiptDraft(rc) {
+      const sUrl = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : DEFAULT_SHEETS_URL;
+      if (!sUrl || !navigator.onLine) {
+        rc.uploading = false;
+        rc.error = 'Offline';
+        renderFdReceiptDrafts();
+        return;
+      }
+      const bank = (document.getElementById('fdBank') && document.getElementById('fdBank').value.trim()) || 'FD';
+      const owner = (document.getElementById('fdOwner') && document.getElementById('fdOwner').value) || getMembers()[0];
+      const startDate = (document.getElementById('fdStartDate') && document.getElementById('fdStartDate').value) || todayISO();
+      const principal = parseNum((document.getElementById('fdPrincipal') && document.getElementById('fdPrincipal').value) || '0');
+      rc.uploading = true;
+      rc.error = '';
+      renderFdReceiptDrafts();
+      try {
+        const res = await fetch(sUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'uploadFdReceipt',
+            bank, owner, startDate, principal,
+            fileName: rc.name, mimeType: rc.mimeType, base64: rc.base64
+          })
+        });
+        const j = await res.json();
+        if (!j || j.status !== 'ok' || !j.url) {
+          throw new Error((j && j.message) || 'Upload failed');
+        }
+        if (rc._removed) {
+          fetch(sUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'deleteFdReceipt', fileId: j.fileId })
+          }).catch(() => {});
+          return;
+        }
+        rc.fileId = j.fileId;
+        rc.name = j.name || rc.name;
+        rc.url = j.url;
+        rc.uploadedAt = j.uploadedAt || todayISO();
+        rc.pending = false;
+        rc.uploading = false;
+        rc.justUploaded = true;
+        rc.base64 = '';
+      } catch (err) {
+        rc.uploading = false;
+        rc.error = (err && err.message) ? String(err.message).slice(0, 28) : 'Failed';
+      }
       renderFdReceiptDrafts();
     }
 
@@ -4379,18 +4437,21 @@
         try {
           const prepared = await compressReceiptImage(file);
           if (prepared.base64) {
-            _fdReceiptDrafts.push({
+            const rc = {
               pending: true,
+              uploading: true,
               name: prepared.name,
               mimeType: prepared.mimeType,
               base64: prepared.base64
-            });
+            };
+            _fdReceiptDrafts.push(rc);
+            renderFdReceiptDrafts();
+            rc.uploadPromise = uploadSingleReceiptDraft(rc);
           }
         } catch (_) {
           showToast(`Could not read "${file.name}".`);
         }
       }
-      renderFdReceiptDrafts();
     }
 
     function recalcFdModalFields(changed = '') {
@@ -4520,7 +4581,13 @@
       const maturityAmount = enteredMat > 0 ? enteredMat : calcCompoundMaturity(principal, rate, startDate, maturityDate);
 
       const sUrl = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : DEFAULT_SHEETS_URL;
-      const pendingFiles = _fdReceiptDrafts.filter(rc => rc.pending);
+      const inFlight = _fdReceiptDrafts.filter(rc => rc.uploading && rc.uploadPromise);
+      if (inFlight.length > 0) {
+        showSyncPopup('Finishing FD receipt upload...');
+        await Promise.allSettled(inFlight.map(rc => rc.uploadPromise));
+        hideSyncPopup();
+      }
+      const pendingFiles = _fdReceiptDrafts.filter(rc => rc.pending && !rc.url && rc.base64);
       const savedReceipts = _fdReceiptDrafts.filter(rc => !rc.pending && rc.url).map(rc => ({
         fileId: rc.fileId || '', name: rc.name || 'Receipt', url: rc.url, uploadedAt: rc.uploadedAt || todayISO()
       }));
@@ -4544,13 +4611,13 @@
             });
             const j = await res.json();
             if (!j || j.status !== 'ok' || !j.url) {
-              throw new Error((j && j.message) || 'Redeploy Code.gs to enable Drive uploads');
+              throw new Error((j && j.message) || 'Upload failed');
             }
             savedReceipts.push({ fileId: j.fileId, name: j.name, url: j.url, uploadedAt: j.uploadedAt || todayISO() });
           }
         } catch (err) {
           hideSyncPopup();
-          showToast(`Drive upload failed: ${err && err.message ? err.message : 'Check Code.gs deployment'}`);
+          showToast(`Drive upload failed: ${err && err.message ? err.message : 'Check connection'}`);
           return;
         }
         hideSyncPopup();
