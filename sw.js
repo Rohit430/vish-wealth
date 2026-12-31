@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vish-wealth-v51';
+const CACHE_NAME = 'vish-wealth-v52';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,7 +8,9 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(APP_SHELL.map((u) => cache.add(new Request(u, { cache: 'reload' })))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -21,24 +23,35 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin || url.searchParams.has('_t') || url.searchParams.has('_v')) return;
 
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/')) {
+  const isHtml = req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
+  if (isHtml) {
+    const netReq = new Request(req.url, { cache: 'no-store' });
     event.respondWith(
-      fetch(event.request)
+      fetch(netReq)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put('./index.html', clone)).catch(() => {});
+          if (res && res.ok) {
+            const c1 = res.clone();
+            const c2 = res.clone();
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => Promise.all([
+                cache.put('./index.html', c1),
+                cache.put('./', c2)
+              ]))
+            );
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.open(CACHE_NAME).then((cache) => cache.match(req).then((cached) => cached || cache.match('./index.html') || cache.match('./'))))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    caches.match(req).then((cached) => cached || fetch(req))
   );
 });
