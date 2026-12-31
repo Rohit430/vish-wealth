@@ -3084,35 +3084,46 @@
           ` : ''}
 
           <div class="bucket-grid">
-            <div class="bucket-tile" onclick="navigate('accounts')">
-              <div class="b-lbl">💵 Cash Wallets</div>
-              <div class="b-val">${formatINR(s.cashTotal)}</div>
-            </div>
-            <div class="bucket-tile" onclick="navigate('accounts')">
-              <div class="b-lbl">🏦 Bank Accounts</div>
-              <div class="b-val">${formatINR(s.bankTotal)}</div>
-            </div>
-            <div class="bucket-tile" onclick="navigate('fds')">
-              <div class="b-lbl">📜 Active FDs</div>
-              <div class="b-val">${formatINR(s.fdActive)}</div>
-            </div>
-            <div class="bucket-tile" onclick="navigate('investments')">
-              <div class="b-lbl">🏡 Real Estate</div>
-              <div class="b-val">${formatINR(s.realEstateCurrent)}</div>
-            </div>
-            <div class="bucket-tile" onclick="navigate('investments')">
-              <div class="b-lbl">🪙 Gold &amp; Other Assets</div>
-              <div class="b-val">${formatINR(s.otherInvCurrent)}</div>
-            </div>
-            <div class="bucket-tile" onclick="navigate('investments')">
-              <div class="b-lbl">📈 Stock Portfolio</div>
-              <div class="b-val">${s.showStocks ? formatINR(s.usCurrent) : (state.ext.portfolio ? 'Filtered' : '—')}</div>
-              <div class="b-sub">${s.showStocks ? `${s.usGainPct >= 0 ? '+' : ''}${s.usGainPct.toFixed(1)}% (${formatINR(s.usGainINR)})` : escapeHTML(s.pfOwner)}</div>
-            </div>
-            <div class="bucket-tile" onclick="navigate('loans')">
-              <div class="b-lbl">🤝 Loans Receivable</div>
-              <div class="b-val">${formatINR(s.loansOut)}</div>
-            </div>
+            ${(() => {
+              const nwPct = (val) => s.netWorth > 0 ? `${((val / s.netWorth) * 100).toFixed(val > 0 && (val / s.netWorth) * 100 < 1 ? 1 : 0)}%` : '0%';
+              return `
+                <div class="bucket-tile" onclick="navigate('accounts')">
+                  <div class="b-lbl">💵 Cash Wallets</div>
+                  <div class="b-val">${formatINR(s.cashTotal)}</div>
+                  <div class="b-sub">${nwPct(s.cashTotal)} allocated</div>
+                </div>
+                <div class="bucket-tile" onclick="navigate('accounts')">
+                  <div class="b-lbl">🏦 Bank Accounts</div>
+                  <div class="b-val">${formatINR(s.bankTotal)}</div>
+                  <div class="b-sub">${nwPct(s.bankTotal)} allocated</div>
+                </div>
+                <div class="bucket-tile" onclick="navigate('fds')">
+                  <div class="b-lbl">📜 Active FDs</div>
+                  <div class="b-val">${formatINR(s.fdActive)}</div>
+                  <div class="b-sub">${nwPct(s.fdActive)} allocated</div>
+                </div>
+                <div class="bucket-tile" onclick="navigate('investments')">
+                  <div class="b-lbl">🏡 Real Estate</div>
+                  <div class="b-val">${formatINR(s.realEstateCurrent)}</div>
+                  <div class="b-sub">${nwPct(s.realEstateCurrent)} allocated</div>
+                </div>
+                <div class="bucket-tile" onclick="navigate('investments')">
+                  <div class="b-lbl">🪙 Gold &amp; Other Assets</div>
+                  <div class="b-val">${formatINR(s.otherInvCurrent)}</div>
+                  <div class="b-sub">${nwPct(s.otherInvCurrent)} allocated</div>
+                </div>
+                <div class="bucket-tile" onclick="navigate('investments')">
+                  <div class="b-lbl">📈 Stock Portfolio</div>
+                  <div class="b-val">${s.showStocks ? formatINR(s.usCurrent) : (state.ext.portfolio ? 'Filtered' : '—')}</div>
+                  <div class="b-sub">${s.showStocks ? `${nwPct(s.usCurrent)} &bull; ${s.usGainPct >= 0 ? '+' : ''}${s.usGainPct.toFixed(1)}%` : escapeHTML(s.pfOwner)}</div>
+                </div>
+                <div class="bucket-tile" onclick="navigate('loans')">
+                  <div class="b-lbl">🤝 Loans Receivable</div>
+                  <div class="b-val">${formatINR(s.loansOut)}</div>
+                  <div class="b-sub">${nwPct(s.loansOut)} allocated</div>
+                </div>
+              `;
+            })()}
           </div>
         </section>
 
@@ -3159,22 +3170,31 @@
                 <div class="cat-total">${formatINR(info.total)}</div>
                 ${subList.length > 0 ? `
                   <div class="slice-chip-row">
-                    ${subList.map(sb => `<span class="slice-chip">${escapeHTML(sb.icon)} ${escapeHTML(sb.name)}: ${formatINR(sb.total)}</span>`).join('')}
+                    ${subList.map(sb => {
+                      const sbPct = info.total > 0 ? Math.round((sb.total / info.total) * 100) : 0;
+                      return `<span class="slice-chip">${escapeHTML(sb.icon)} ${escapeHTML(sb.name)}: ${formatINR(sb.total)} (${sbPct}%)</span>`;
+                    }).join('')}
                   </div>
                 ` : ''}
                 ${info.items.length === 0 ? `
                   <div style="font-size:0.76rem;color:var(--text-muted);padding:4px 0;">No items yet.</div>
                 ` : `
                   <div class="cat-items-list">
-                    ${info.items.map(it => `
-                      <div class="cat-item-row">
-                        <div style="min-width:0;">
-                          <div style="font-weight:700;color:var(--navy-deep);">${it.icon} ${escapeHTML(it.label)}</div>
-                          ${it.remark ? `<div style="font-size:0.71rem;color:var(--text-sub);">${escapeHTML(it.remark)}</div>` : ''}
+                    ${info.items.map(it => {
+                      const itPct = info.total > 0 ? ((it.amount / info.total) * 100).toFixed(1) : '0.0';
+                      return `
+                        <div class="cat-item-row">
+                          <div style="min-width:0;">
+                            <div style="font-weight:700;color:var(--navy-deep);">${it.icon} ${escapeHTML(it.label)}</div>
+                            ${it.remark ? `<div style="font-size:0.71rem;color:var(--text-sub);">${escapeHTML(it.remark)}</div>` : ''}
+                          </div>
+                          <div style="text-align:right;white-space:nowrap;">
+                            <strong style="color:var(--green);">${formatINR(it.amount)}</strong>
+                            <div style="font-size:0.68rem;font-weight:700;color:var(--text-muted);">${itPct}%</div>
+                          </div>
                         </div>
-                        <strong style="white-space:nowrap;color:var(--green);">${formatINR(it.amount)}</strong>
-                      </div>
-                    `).join('')}
+                      `;
+                    }).join('')}
                   </div>
                 `}
                 <div class="card-actions">
@@ -3555,6 +3575,23 @@
         <div class="hero-card" style="margin-bottom:16px;">
           <div class="hero-lbl">Total Investment Portfolio</div>
           <div class="hero-val">${formatINR(totalInvFundValue)}</div>
+          ${(() => {
+            const reVal = invRealEstate.reduce((a, b) => a + b.currentValue, 0);
+            const otVal = invOther.reduce((a, b) => a + b.currentValue, 0);
+            const invSegs = [
+              { lbl: '📈 Stocks', val: s.usCurrent, color: '#3B82F6' },
+              { lbl: '🏡 Properties', val: reVal, color: '#10B981' },
+              { lbl: '🪙 Gold / Other', val: otVal, color: '#F59E0B' }
+            ].filter(x => x.val > 0);
+            return totalInvFundValue > 0 ? `
+              <div class="alloc-bar">
+                ${invSegs.map(seg => `<div class="alloc-bar-seg" style="width:${(seg.val / totalInvFundValue) * 100}%;background:${seg.color};"></div>`).join('')}
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                ${invSegs.map(seg => `<span style="font-size:0.72rem;font-weight:700;color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.1);padding:3px 9px;border-radius:999px;">${seg.lbl}: ${((seg.val / totalInvFundValue) * 100).toFixed(1)}%</span>`).join('')}
+              </div>
+            ` : '';
+          })()}
           <div class="bucket-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
             <div class="bucket-tile" style="cursor:default;">
               <div class="b-lbl">Invested</div>
@@ -3593,16 +3630,22 @@
               }).filter(Boolean).sort((a, b) => b.currentINR - a.currentINR);
               return `
                 <div class="slice-chip-row" style="margin-top:4px;">
-                  ${visAccts.map(a => `<span class="slice-chip">👤 ${escapeHTML(a.memberName)}: <strong>${formatINR(a.currentINR + (a.brokerCashINR || 0))}</strong>${a.brokerCashINR > 0 ? ` (incl. ${formatINR(a.brokerCashINR)} cash)` : ''}</span>`).join('')}
+                  ${visAccts.map(a => {
+                    const totA = a.currentINR + (a.brokerCashINR || 0);
+                    const aPct = s.usCurrent > 0 ? ((totA / s.usCurrent) * 100).toFixed(1) : '0.0';
+                    return `<span class="slice-chip">👤 ${escapeHTML(a.memberName)}: <strong>${formatINR(totA)}</strong> (${aPct}%)${a.brokerCashINR > 0 ? ` • ${formatINR(a.brokerCashINR)} cash` : ''}</span>`;
+                  }).join('')}
                 </div>
                 <div class="cat-items-list" style="max-height:240px;overflow-y:auto;margin-top:4px;">
                   ${visHoldings.map(h => {
                     const g = h.currentINR - h.investedINR;
                     const gp = h.investedINR > 0 ? (g / h.investedINR) * 100 : 0;
+                    const wt = s.usCurrent > 0 ? ((h.currentINR / s.usCurrent) * 100).toFixed(1) : '0.0';
                     return `
                       <div class="cat-item-row">
                         <div>
                           <strong style="color:var(--navy-deep);">${escapeHTML(h.symbol)}</strong>
+                          <span style="font-size:0.7rem;color:var(--text-muted);font-weight:700;margin-left:4px;">${wt}%</span>
                           ${!h.manual ? `<span style="font-size:0.71rem;color:var(--text-sub);"> &bull; ${h.shares.toFixed(h.shares % 1 === 0 ? 0 : 2)} sh</span>` : ''}
                         </div>
                         <div style="text-align:right;white-space:nowrap;">
