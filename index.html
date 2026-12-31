@@ -3589,8 +3589,8 @@
               <div class="alloc-bar">
                 ${invSegs.map(seg => `<div class="alloc-bar-seg" style="width:${(seg.val / totalInvFundValue) * 100}%;background:${seg.color};"></div>`).join('')}
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-                ${invSegs.map(seg => `<span style="font-size:0.72rem;font-weight:700;color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.1);padding:3px 9px;border-radius:999px;">${seg.lbl}: ${((seg.val / totalInvFundValue) * 100).toFixed(1)}%</span>`).join('')}
+              <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px;text-align:center;">
+                ${invSegs.map(seg => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:700;color:rgba(255,255,255,0.92);background:rgba(255,255,255,0.1);border-bottom:2px solid ${seg.color};padding:4px 10px;border-radius:999px;">${seg.lbl}: ${((seg.val / totalInvFundValue) * 100).toFixed(1)}%</span>`).join('')}
               </div>
             ` : '';
           })()}
