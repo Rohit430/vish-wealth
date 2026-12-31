@@ -1653,6 +1653,8 @@
         detailedPortfolio: null,
         detailedStatus: 'idle',
         detailedError: '',
+        liveFxRate: 0,
+        liveFxUpdatedAt: '',
         ledgerTransfers: [],
         ledgerStatus: 'idle'
       }
@@ -2214,6 +2216,8 @@
           portfolio: state.ext.portfolio,
           portfolioStatus: state.ext.portfolioStatus,
           detailedPortfolio: state.ext.detailedPortfolio,
+          liveFxRate: state.ext.liveFxRate || 0,
+          liveFxUpdatedAt: state.ext.liveFxUpdatedAt || '',
           ledgerTransfers: state.ext.ledgerTransfers,
           ledgerStatus: state.ext.ledgerStatus,
           savedAt: Date.now()
@@ -2230,6 +2234,10 @@
           state.ext.portfolioStatus = c.portfolioStatus || 'ok';
         }
         if (c.detailedPortfolio) state.ext.detailedPortfolio = c.detailedPortfolio;
+        if (Number(c.liveFxRate) > 40) {
+          state.ext.liveFxRate = Number(c.liveFxRate);
+          state.ext.liveFxUpdatedAt = String(c.liveFxUpdatedAt || '');
+        }
         if (Array.isArray(c.ledgerTransfers)) {
           state.ext.ledgerTransfers = c.ledgerTransfers;
           state.ext.ledgerStatus = c.ledgerStatus || 'ok';
@@ -2317,6 +2325,8 @@
             state.ext.portfolio = {
               investedINR: Number(raw.totalInvestedINR !== undefined ? raw.totalInvestedINR : raw.investedINR) || 0,
               currentINR: Number(raw.currentValueINR !== undefined ? raw.currentValueINR : raw.totalCurrentValueINR) || 0,
+              investedUSD: Number(raw.totalInvestedUSD !== undefined ? raw.totalInvestedUSD : raw.investedUSD) || 0,
+              currentUSD: Number(raw.currentValueUSD !== undefined ? raw.currentValueUSD : raw.totalCurrentValueUSD) || 0,
               gainINR: Number(raw.unrealizedGainINR !== undefined ? raw.unrealizedGainINR : raw.gainINR) || 0,
               gainPct: Number(raw.gainPct) || 0,
               usdInrRate: Number(raw.usdInrRate) || 0,
@@ -2360,6 +2370,7 @@
         }
       })();
 
+      const fxJob = fetchLiveUsdInrRate().then(r => { if (r > 40) render(); }).catch(() => {});
       const pfJob = syncDetailedPortfolio({ livePrices: true, showPopup: true });
       const goldJob = syncDailyGoldPrice(false);
 
@@ -2586,6 +2597,28 @@
       };
     }
 
+    async function fetchLiveUsdInrRate() {
+      const endpoints = [
+        'https://open.er-api.com/v6/latest/USD',
+        'https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR'
+      ];
+      for (const url of endpoints) {
+        try {
+          const res = await fetchWithTimeout(url, 3500);
+          if (!res.ok) continue;
+          const j = await res.json();
+          const r = Number(j && j.rates && j.rates.INR);
+          if (r > 40) {
+            state.ext.liveFxRate = r;
+            state.ext.liveFxUpdatedAt = new Date().toISOString();
+            saveExtCache();
+            return r;
+          }
+        } catch (_) {}
+      }
+      return state.ext.liveFxRate || 0;
+    }
+
     async function fetchWithTimeout(url, ms = 3500) {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const tid = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
@@ -2671,17 +2704,20 @@
 
         const syms = Object.keys(holdingsMap).filter(s => holdingsMap[s].shares > 1e-9);
         const savedPrices = Object.assign({}, parsed.prices || {});
-        let rate = (state.ext.portfolio && state.ext.portfolio.usdInrRate) || Number(parsed.fxRate) || 0;
-        if (!(rate > 40)) rate = 85;
+        let rate = (state.ext.liveFxRate > 40 ? state.ext.liveFxRate : 0)
+          || (state.ext.portfolio && state.ext.portfolio.usdInrRate)
+          || Number(parsed.fxRate)
+          || 0;
+        if (!(rate > 40)) rate = 93.7;
 
-        // Phase 1: Render immediately using saved Firebase prices so entries appear right away
+        // Phase 1: Render immediately using cached prices/FX so entries appear right away
         state.ext.detailedPortfolio = buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, savedPrices, rate);
         saveExtCache();
         render();
 
         if (!livePrices || syms.length === 0) return;
 
-        // Phase 2: Fetch live stock quotes + FX in parallel with 3.5s timeout
+        // Phase 2: Fetch live stock quotes + today's live USD/INR FX in parallel with 3.5s timeout
         if (showPopup) showSyncPopup(`Updating live prices (${syms.length} stocks)…`);
         const liveMap = Object.assign({}, savedPrices);
         const quoteJobs = syms.map(async sym => {
@@ -2693,10 +2729,9 @@
             }
           } catch (_) {}
         });
-        const fxJob = (!(state.ext.portfolio && state.ext.portfolio.usdInrRate > 40) && !(Number(parsed.fxRate) > 40))
-          ? fetchWithTimeout('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR', 3500)
-              .then(r => r.json()).then(j => { if (j && j.rates && j.rates.INR) rate = Number(j.rates.INR); }).catch(() => {})
-          : Promise.resolve();
+        const fxJob = fetchLiveUsdInrRate().then(liveFx => {
+          if (liveFx > 40) rate = liveFx;
+        }).catch(() => {});
 
         await Promise.all([...quoteJobs, fxJob]);
         state.ext.detailedPortfolio = buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, liveMap, rate);
@@ -2760,16 +2795,13 @@
       }
       if (!(barPrice > 0)) {
         try {
-          const [gRes, fxRes] = await Promise.all([
+          const [gRes, liveFx] = await Promise.all([
             fetch('https://api.gold-api.com/price/XAU'),
-            (state.ext.portfolio && state.ext.portfolio.usdInrRate > 40)
-              ? Promise.resolve({ json: () => ({ rates: { INR: state.ext.portfolio.usdInrRate } }) })
-              : fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR')
+            fetchLiveUsdInrRate()
           ]);
           const gJson = await gRes.json();
-          const fxJson = await fxRes.json();
           const xauUsd = Number(gJson && gJson.price) || 0;
-          const usdInr = Number(fxJson && fxJson.rates && fxJson.rates.INR) || 92.89;
+          const usdInr = (liveFx > 40 ? liveFx : 0) || (state.ext.portfolio && state.ext.portfolio.usdInrRate) || 93.7;
           if (xauUsd > 500 && usdInr > 40) {
             barPrice = Math.round((xauUsd / 31.1034768) * 5 * usdInr * 1.09);
             source = '24K Gold (XAU/INR)';
@@ -2816,13 +2848,18 @@
         showStocks = matchedAccts.length > 0;
       } else if (state.ext.portfolio && matchesMember(pfOwner)) {
         showStocks = true;
-        usCurrent = state.ext.portfolio.currentINR;
-        usInvested = state.ext.portfolio.investedINR;
-        usGainINR = state.ext.portfolio.gainINR;
-        usGainPct = state.ext.portfolio.gainPct;
-        usHoldingsCount = state.ext.portfolio.holdingsCount;
-        usRate = state.ext.portfolio.usdInrRate;
-        usUpdatedAt = state.ext.portfolio.updatedAt;
+        const p = state.ext.portfolio;
+        const liveFx = state.ext.liveFxRate > 40 ? state.ext.liveFxRate : 0;
+        const useRate = liveFx || p.usdInrRate;
+        const curUsd = p.currentUSD > 0 ? p.currentUSD : (p.usdInrRate > 40 ? p.currentINR / p.usdInrRate : 0);
+        const invUsd = p.investedUSD > 0 ? p.investedUSD : (p.usdInrRate > 40 ? p.investedINR / p.usdInrRate : 0);
+        usCurrent = (liveFx && curUsd > 0) ? curUsd * liveFx : p.currentINR;
+        usInvested = (liveFx && invUsd > 0) ? invUsd * liveFx : p.investedINR;
+        usGainINR = usCurrent - usInvested;
+        usGainPct = usInvested > 0 ? (usGainINR / usInvested) * 100 : p.gainPct;
+        usHoldingsCount = p.holdingsCount;
+        usRate = useRate;
+        usUpdatedAt = state.ext.liveFxUpdatedAt || p.updatedAt;
       }
 
       const cashTotal = visAccs.filter(a => a.kind === 'cash').reduce((s, a) => s + a.balance, 0);
