@@ -974,19 +974,11 @@
         <div class="modal-body">
           <div class="form-group">
             <span class="form-label">Quick Flows</span>
-            <div class="flow-presets" id="tmPresets">
-              <button type="button" class="flow-preset-btn" data-preset="profit_fd" onclick="applyTmPreset('profit_fd')">💼 Profit → 📜 FD</button>
-              <button type="button" class="flow-preset-btn" data-preset="profit_bank" onclick="applyTmPreset('profit_bank')">💼 Profit → 🏦 Savings</button>
-              <button type="button" class="flow-preset-btn" data-preset="profit_cash" onclick="applyTmPreset('profit_cash')">💼 Profit → 💵 Keep Cash</button>
-              <button type="button" class="flow-preset-btn" data-preset="bank_cash" onclick="applyTmPreset('bank_cash')">🏦 Bank → 💵 Cash</button>
-              <button type="button" class="flow-preset-btn" data-preset="break_fd" onclick="applyTmPreset('break_fd')">📜 Break FD</button>
-              <button type="button" class="flow-preset-btn" data-preset="loan" onclick="applyTmPreset('loan')">🤝 Give Loan</button>
-              <button type="button" class="flow-preset-btn" data-preset="expense" onclick="applyTmPreset('expense')">🧾 Expense</button>
-            </div>
+            <div class="flow-presets" id="tmPresets"></div>
           </div>
           <div class="form-group">
             <label class="form-label" for="tmFrom">Where Money Comes From *</label>
-            <select id="tmFrom" class="form-select" onchange="updateTmFlowPreview()" required></select>
+            <select id="tmFrom" class="form-select" onchange="onTmFromChange()" required></select>
             <div id="tmFromHint" class="flow-hint"></div>
           </div>
           <div class="form-group">
@@ -4267,8 +4259,62 @@
       document.getElementById('tmLoanDue').value = '';
       document.getElementById('tmRemark').value = '';
       document.querySelectorAll('#tmPresets .flow-preset-btn').forEach(b => b.classList.remove('active'));
+      renderTmPresets();
       onTmToChange(toEl.value);
       openModal('transferMoneyModal');
+    }
+
+    function getTmPresetDefs() {
+      const fromEl = document.getElementById('tmFrom');
+      const curFrom = fromEl ? fromEl.value : '';
+      const firstBank = state.db.accounts.find(a => a.kind === 'bank');
+      const firstCash = state.db.accounts.find(a => a.kind === 'cash');
+      const firstFd = state.db.fds.find(f => getFdCurrentValue(f).currentValue > 0);
+      const cashTarget = firstCash ? `acc:${firstCash.id}` : 'new_cash';
+      const bankTarget = firstBank ? `acc:${firstBank.id}` : 'new_bank';
+
+      return {
+        profit_fd: { label: '💼 Profit → 📜 FD', from: 'ext:dad_profit', to: 'new_fd', cat: 'cat_savings', remark: 'Business Excess Profit → FD' },
+        profit_bank: { label: '💼 Profit → 🏦 Savings', from: 'ext:dad_profit', to: bankTarget, cat: 'cat_savings', remark: 'Business Excess Profit → Savings' },
+        profit_cash: { label: '💼 Profit → 💵 Keep Cash', from: 'ext:dad_profit', to: cashTarget, cat: 'cat_savings', remark: 'Business Excess Profit (Kept as Cash)' },
+        bank_cash: { label: '🏦 Bank → 💵 Cash', from: curFrom.startsWith('acc:') ? curFrom : (firstBank ? `acc:${firstBank.id}` : curFrom), to: cashTarget, cat: '', remark: 'Cash Withdrawal from Bank' },
+        bank_fd: { label: '🏦 Bank → 📜 New FD', from: curFrom.startsWith('acc:') ? curFrom : (firstBank ? `acc:${firstBank.id}` : curFrom), to: 'new_fd', cat: 'cat_savings', remark: 'Bank → Fixed Deposit' },
+        cash_bank: { label: '💵 Cash → 🏦 Bank', from: curFrom.startsWith('acc:') ? curFrom : (firstCash ? `acc:${firstCash.id}` : curFrom), to: bankTarget, cat: 'cat_savings', remark: 'Cash Deposited to Bank' },
+        cash_fd: { label: '💵 Cash → 📜 New FD', from: curFrom.startsWith('acc:') ? curFrom : (firstCash ? `acc:${firstCash.id}` : curFrom), to: 'new_fd', cat: 'cat_savings', remark: 'Cash → Fixed Deposit' },
+        break_fd: { label: '📜 Break FD → 🏦 Bank', from: curFrom.startsWith('fd:') ? curFrom : (firstFd ? `fd:${firstFd.id}` : curFrom), to: bankTarget, cat: 'cat_savings', remark: 'FD Matured / Broken → Bank' },
+        break_fd_cash: { label: '📜 Break FD → 💵 Cash', from: curFrom.startsWith('fd:') ? curFrom : (firstFd ? `fd:${firstFd.id}` : curFrom), to: cashTarget, cat: 'cat_savings', remark: 'FD Matured / Broken → Cash' },
+        loan_bank: { label: '🤝 Repaid → 🏦 Bank', from: curFrom, to: bankTarget, cat: 'cat_savings', remark: 'Loan Repaid → Bank' },
+        loan_cash: { label: '🤝 Repaid → 💵 Cash', from: curFrom, to: cashTarget, cat: 'cat_savings', remark: 'Loan Repaid → Cash' },
+        loan: { label: '🤝 Give Loan', from: curFrom || (firstBank ? `acc:${firstBank.id}` : 'ext:dad_profit'), to: 'loan:give', cat: '', remark: 'Loan / Advance Given' },
+        expense: { label: '🧾 Expense', from: curFrom || (firstCash ? `acc:${firstCash.id}` : (firstBank ? `acc:${firstBank.id}` : 'ext:dad_profit')), to: 'ext:expense', cat: '', remark: 'Family Expense' }
+      };
+    }
+
+    function renderTmPresets() {
+      const box = document.getElementById('tmPresets');
+      const fromEl = document.getElementById('tmFrom');
+      if (!box || !fromEl) return;
+      const fromVal = fromEl.value || '';
+      const defs = getTmPresetDefs();
+      let keys;
+      if (fromVal.startsWith('acc:')) {
+        const acc = state.db.accounts.find(a => a.id === fromVal.slice(4));
+        keys = (acc && acc.kind === 'cash')
+          ? ['cash_bank', 'cash_fd', 'loan', 'expense']
+          : ['bank_cash', 'bank_fd', 'loan', 'expense'];
+      } else if (fromVal.startsWith('fd:')) {
+        keys = ['break_fd', 'break_fd_cash', 'loan'];
+      } else if (fromVal.startsWith('loan:')) {
+        keys = ['loan_bank', 'loan_cash'];
+      } else {
+        keys = ['profit_fd', 'profit_bank', 'profit_cash', 'loan', 'expense'];
+      }
+      box.innerHTML = keys.map(k => `<button type="button" class="flow-preset-btn" data-preset="${k}" onclick="applyTmPreset('${k}')">${defs[k].label}</button>`).join('');
+    }
+
+    function onTmFromChange() {
+      renderTmPresets();
+      updateTmFlowPreview();
     }
 
     function applyTmPreset(preset) {
@@ -4277,26 +4323,11 @@
       const remarkEl = document.getElementById('tmRemark');
       const catEl = document.getElementById('tmCatId');
       const btn = document.querySelector(`#tmPresets .flow-preset-btn[data-preset="${preset}"]`);
-      const firstBank = state.db.accounts.find(a => a.kind === 'bank');
-      const firstCash = state.db.accounts.find(a => a.kind === 'cash');
-      const firstFd = state.db.fds.find(f => getFdCurrentValue(f).currentValue > 0);
-      const cashTarget = firstCash ? `acc:${firstCash.id}` : 'new_cash';
-      const bankTarget = firstBank ? `acc:${firstBank.id}` : 'new_bank';
-
-      const presets = {
-        profit_fd: { from: 'ext:dad_profit', to: 'new_fd', cat: 'cat_savings', remark: 'Business Excess Profit → FD' },
-        profit_bank: { from: 'ext:dad_profit', to: bankTarget, cat: 'cat_savings', remark: 'Business Excess Profit → Savings' },
-        profit_cash: { from: 'ext:dad_profit', to: cashTarget, cat: 'cat_savings', remark: 'Business Excess Profit (Kept as Cash)' },
-        bank_cash: { from: firstBank ? `acc:${firstBank.id}` : fromEl.value, to: cashTarget, cat: '', remark: 'Cash Withdrawal from Bank' },
-        break_fd: { from: firstFd ? `fd:${firstFd.id}` : fromEl.value, to: bankTarget, cat: 'cat_savings', remark: 'FD Matured / Broken → Bank' },
-        loan: { from: firstBank ? `acc:${firstBank.id}` : 'ext:dad_profit', to: 'loan:give', cat: '', remark: 'Loan / Advance Given' },
-        expense: { from: firstCash ? `acc:${firstCash.id}` : (firstBank ? `acc:${firstBank.id}` : 'ext:dad_profit'), to: 'ext:expense', cat: '', remark: 'Family Expense' }
-      };
+      const presets = getTmPresetDefs();
       const presetRemarks = Object.values(presets).map(p => p.remark);
       if (btn && btn.classList.contains('active')) {
         btn.classList.remove('active');
         if (presetRemarks.includes(remarkEl.value.trim())) remarkEl.value = '';
-        if (fromEl.options.length > 0) fromEl.selectedIndex = 0;
         if (toEl.options.length > 0) toEl.selectedIndex = 0;
         catEl.value = '';
         onTmToChange(toEl.value);
