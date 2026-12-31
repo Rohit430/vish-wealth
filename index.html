@@ -3033,6 +3033,37 @@
       });
     }
 
+    function clampAllocLabels() {
+      document.querySelectorAll('[data-alloc-wrap]').forEach(wrap => {
+        const wRect = wrap.getBoundingClientRect();
+        if (!wRect.width) return;
+        const lbls = [...wrap.querySelectorAll('[data-alloc-lbl]')];
+        lbls.forEach(l => { l.style.transform = ''; });
+        // Pass 1: clamp each label inside container bounds while preserving exact center where possible
+        lbls.forEach(l => {
+          const r = l.getBoundingClientRect();
+          let dx = 0;
+          if (r.right > wRect.right) dx = wRect.right - r.right;
+          else if (r.left < wRect.left) dx = wRect.left - r.left;
+          if (Math.abs(dx) > 0.5) l.style.transform = `translateX(${dx.toFixed(1)}px)`;
+        });
+        // Pass 2: prevent adjacent labels from colliding on narrow mobile screens
+        for (let i = lbls.length - 1; i > 0; i--) {
+          const curR = lbls[i].getBoundingClientRect();
+          const prevR = lbls[i - 1].getBoundingClientRect();
+          const overlap = prevR.right + 8 - curR.left;
+          if (overlap > 0) {
+            const curMatch = /translateX\((-?[\d.]+)px\)/.exec(lbls[i - 1].style.transform || '');
+            const prevDx = curMatch ? parseFloat(curMatch[1]) : 0;
+            const maxLeft = wRect.left - (prevR.left - prevDx);
+            const nextDx = Math.max(maxLeft, prevDx - overlap);
+            lbls[i - 1].style.transform = `translateX(${nextDx.toFixed(1)}px)`;
+          }
+        }
+      });
+    }
+    window.addEventListener('resize', clampAllocLabels);
+
     function render() {
       document.querySelectorAll('[data-nav]').forEach(el => {
         el.classList.toggle('active', el.getAttribute('data-nav') === state.view);
@@ -3047,6 +3078,7 @@
       const hdrBtn = document.getElementById('hdrMaskBtn');
       if (hdrBtn) hdrBtn.textContent = document.body.classList.contains('privacy-masked') ? '🙈' : '👁️';
       if (state.view === 'fds') requestAnimationFrame(hydrateReceiptThumbs);
+      if (state.view === 'investments') requestAnimationFrame(clampAllocLabels);
     }
 
     function renderDashboard() {
@@ -3592,7 +3624,8 @@
       const invOther = invAssets.filter(v => !isRealEstateAsset(v));
       const totalInvFundValue = s.assignedInvCurrent + s.usCurrent;
       const totalInvFundCost = s.assignedInvInvested + s.usInvested;
-      const totalInvGain = totalInvFundValue - totalInvFundCost;
+      const totalInvGain = (s.assignedInvCurrent - s.assignedInvInvested) + s.usGainINR;
+      const totalInvGainPct = totalInvFundCost > 0 ? (totalInvGain / totalInvFundCost) * 100 : 0;
 
       return `
         ${renderMemberFilterBar()}
@@ -3615,26 +3648,37 @@
               { lbl: '🪙 Gold / Other', val: otVal, color: '#F59E0B' }
             ].filter(x => x.val > 0);
             return totalInvFundValue > 0 ? `
-              <div class="alloc-bar">
-                ${invSegs.map(seg => `<div class="alloc-bar-seg" style="width:${(seg.val / totalInvFundValue) * 100}%;background:${seg.color};"></div>`).join('')}
-              </div>
-              <div style="display:flex;width:100%;align-items:flex-start;flex-wrap:wrap;gap:4px;margin:6px 0 12px;">
-                ${invSegs.map(seg => {
+              <div style="display:flex;width:100%;gap:2px;margin:16px 0 12px;" data-alloc-wrap="1">
+                ${invSegs.map((seg, i) => {
                   const pct = (seg.val / totalInvFundValue) * 100;
-                  return `<div style="flex:${pct} 0 auto;min-width:max-content;text-align:center;"><span style="display:inline-flex;align-items:center;justify-content:center;font-size:0.71rem;font-weight:700;color:rgba(255,255,255,0.94);border-bottom:2px solid ${seg.color};padding:2px 4px;white-space:nowrap;">${seg.lbl}: ${pct.toFixed(1)}%</span></div>`;
+                  const rL = i === 0 ? '999px' : '0';
+                  const rR = i === invSegs.length - 1 ? '999px' : '0';
+                  return `
+                    <div style="flex:${pct} 0 0;min-width:4px;display:flex;flex-direction:column;align-items:center;" data-alloc-col="1">
+                      <div style="width:100%;height:8px;background:${seg.color};border-radius:${rL} ${rR} ${rR} ${rL};"></div>
+                      <span data-alloc-lbl="1" style="margin-top:6px;display:inline-flex;align-items:center;justify-content:center;font-size:0.71rem;font-weight:700;color:rgba(255,255,255,0.94);border-bottom:2px solid ${seg.color};padding:2px 4px;white-space:nowrap;">${seg.lbl}: ${pct.toFixed(1)}%</span>
+                    </div>
+                  `;
                 }).join('')}
               </div>
             ` : '';
           })()}
-          <div class="bucket-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+          <div class="bucket-grid" style="grid-template-columns:repeat(${s.usBrokerCash > 0 ? 'auto-fit,minmax(120px,1fr)' : '2,minmax(0,1fr)'});">
             <div class="bucket-tile" style="cursor:default;">
               <div class="b-lbl">Invested</div>
               <div class="b-val">${formatINR(totalInvFundCost)}</div>
             </div>
+            ${s.usBrokerCash > 0 ? `
+              <div class="bucket-tile" style="cursor:default;">
+                <div class="b-lbl">Broker Cash</div>
+                <div class="b-val" style="color:#67E8F9;">${formatINR(s.usBrokerCash)}</div>
+                <div class="b-sub">Idle cash (not gain)</div>
+              </div>
+            ` : ''}
             <div class="bucket-tile" style="cursor:default;">
               <div class="b-lbl">Net Gain</div>
               <div class="b-val" style="color:${totalInvGain >= 0 ? '#6EE7B7' : '#FCA5A5'};">${totalInvGain >= 0 ? '+' : ''}${formatINR(totalInvGain)}</div>
-              ${totalInvFundCost > 0 ? `<div class="b-sub" style="color:${totalInvGain >= 0 ? '#A7F3D0' : '#FECACA'};">${((totalInvGain / totalInvFundCost) * 100 >= 0 ? '+' : '')}${((totalInvGain / totalInvFundCost) * 100).toFixed(1)}%</div>` : ''}
+              ${totalInvFundCost > 0 ? `<div class="b-sub" style="color:${totalInvGain >= 0 ? '#A7F3D0' : '#FECACA'};">${totalInvGainPct >= 0 ? '+' : ''}${totalInvGainPct.toFixed(1)}%</div>` : ''}
             </div>
           </div>
         </div>
