@@ -2508,7 +2508,7 @@
       showToast('Disconnected detailed stock sync.');
     }
 
-    function buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, livePrices, rate) {
+    function buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, livePrices, rate, brokerCashByAcct = {}) {
       const acctNames = parsed.accountNames || { acct_1: 'Roshan', acct_2: 'Rohit', acct_3: 'Dad' };
       const acctTotals = {};
       Object.keys(acctNames).forEach(acId => {
@@ -2540,8 +2540,10 @@
       });
 
       (Array.isArray(parsed.manualHoldings) ? parsed.manualHoldings : []).forEach(m => {
-        const valINR = (Number(m.valueUSD) || 0) * rate;
-        const invINR = ((Number(m.investedUSD) > 0 ? Number(m.investedUSD) : Number(m.valueUSD)) || 0) * rate;
+        const usd = (m.valueUSD !== undefined && m.valueUSD !== null) ? (Number(m.valueUSD) || 0) : (rate > 0 ? (Number(m.valueINR) || 0) / rate : 0);
+        const invUSD = (m.investedUSD !== undefined && m.investedUSD !== null) ? (Number(m.investedUSD) || 0) : ((Number(m.investedINR) > 0 && rate > 0) ? Number(m.investedINR) / rate : 0);
+        const valINR = usd * rate;
+        const invINR = (invUSD > 0 ? invUSD : usd) * rate;
         const acId = 'acct_1';
         if (acctTotals[acId]) {
           acctTotals[acId].investedINR += invINR;
@@ -2552,7 +2554,7 @@
         holdings.push({
           symbol: String(m.symbol || 'OTHER'),
           shares: 1,
-          priceUSD: Number(m.valueUSD) || 0,
+          priceUSD: usd,
           investedINR: invINR,
           currentINR: valINR,
           gainINR: valINR - invINR,
@@ -2563,6 +2565,17 @@
       });
 
       let totalBrokerCashINR = 0;
+      Object.entries(brokerCashByAcct || {}).forEach(([acId, usdBal]) => {
+        const own = Number(usdBal) || 0;
+        if (!(own > 0)) return;
+        const bINR = own * rate;
+        totalBrokerCashINR += bINR;
+        if (!acctTotals[acId]) {
+          const dispName = acctNames[acId] || acId;
+          acctTotals[acId] = { id: acId, name: dispName, memberName: mapPortfolioAccountToMember(dispName), investedINR: 0, currentINR: 0, gainINR: 0, brokerCashINR: 0 };
+        }
+        acctTotals[acId].brokerCashINR += bINR;
+      });
       (Array.isArray(parsed.bankAccounts) ? parsed.bankAccounts : []).forEach(b => {
         const bal = Number(b && b.balance) || 0;
         if (!(bal > 0)) return;
@@ -2667,11 +2680,18 @@
         txs.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (String(a.id) < String(b.id) ? -1 : 1)));
 
         const holdingsMap = {};
+        const cashBy = {};
+        const creditedBy = {};
         for (const tx of txs) {
           const ac = tx.account || 'acct_1';
           const amt = Number(tx.amount) || 0;
           const sh = Number(tx.shares) || 0;
-          if (tx.type === 'BUY' && tx.symbol && sh > 0) {
+          if (tx.type === 'DEPOSIT') {
+            cashBy[ac] = (cashBy[ac] || 0) + amt;
+          } else if (tx.type === 'WITHDRAW') {
+            cashBy[ac] = (cashBy[ac] || 0) - amt;
+          } else if (tx.type === 'BUY' && tx.symbol && sh > 0) {
+            cashBy[ac] = (cashBy[ac] || 0) - amt;
             if (!holdingsMap[tx.symbol]) holdingsMap[tx.symbol] = { symbol: tx.symbol, shares: 0, cost: 0, byAcct: {} };
             const h = holdingsMap[tx.symbol];
             h.shares += sh;
@@ -2679,20 +2699,29 @@
             if (!h.byAcct[ac]) h.byAcct[ac] = { shares: 0, cost: 0 };
             h.byAcct[ac].shares += sh;
             h.byAcct[ac].cost += amt;
-          } else if (tx.type === 'SELL' && tx.symbol && holdingsMap[tx.symbol] && holdingsMap[tx.symbol].shares > 0) {
-            const h = holdingsMap[tx.symbol];
-            const avg = h.cost / h.shares;
-            const sold = Math.min(sh, h.shares);
-            h.cost -= avg * sold;
-            h.shares -= sold;
-            if (h.byAcct[ac] && h.byAcct[ac].shares > 0) {
-              const aSold = Math.min(sh, h.byAcct[ac].shares);
-              const aAvg = h.byAcct[ac].cost / h.byAcct[ac].shares;
-              h.byAcct[ac].cost -= aAvg * aSold;
-              h.byAcct[ac].shares -= aSold;
+          } else if (tx.type === 'SELL') {
+            if (!tx.wallet) cashBy[ac] = (cashBy[ac] || 0) + amt;
+            else creditedBy[ac] = (creditedBy[ac] || 0) + amt;
+            if (tx.symbol && holdingsMap[tx.symbol] && holdingsMap[tx.symbol].shares > 0) {
+              const h = holdingsMap[tx.symbol];
+              const avg = h.cost / h.shares;
+              const sold = Math.min(sh, h.shares);
+              h.cost -= avg * sold;
+              h.shares -= sold;
+              if (h.byAcct[ac] && h.byAcct[ac].shares > 0) {
+                const aSold = Math.min(sh, h.byAcct[ac].shares);
+                const aAvg = h.byAcct[ac].cost / h.byAcct[ac].shares;
+                h.byAcct[ac].cost -= aAvg * aSold;
+                h.byAcct[ac].shares -= aSold;
+              }
             }
           }
         }
+        const brokerCashByAcct = {};
+        Object.keys(cashBy).forEach(ac => {
+          const own = (cashBy[ac] || 0) - (creditedBy[ac] || 0);
+          if (own > 0) brokerCashByAcct[ac] = own;
+        });
 
         const syms = Object.keys(holdingsMap).filter(s => holdingsMap[s].shares > 1e-9);
         const savedPrices = Object.assign({}, parsed.prices || {});
@@ -2703,7 +2732,7 @@
         if (!(rate > 40)) rate = 93.7;
 
         // Phase 1: Render immediately using cached prices/FX so entries appear right away
-        state.ext.detailedPortfolio = buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, savedPrices, rate);
+        state.ext.detailedPortfolio = buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, savedPrices, rate, brokerCashByAcct);
         saveExtCache();
         render();
 
@@ -2726,7 +2755,7 @@
         }).catch(() => {});
 
         await Promise.all([...quoteJobs, fxJob]);
-        state.ext.detailedPortfolio = buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, liveMap, rate);
+        state.ext.detailedPortfolio = buildDetailedPortfolioFromParsed(parsed, holdingsMap, syms, liveMap, rate, brokerCashByAcct);
         state.ext.detailedStatus = 'ok';
         state.ext.detailedError = '';
         saveExtCache();
@@ -2831,7 +2860,7 @@
         const holdInv = matchedAccts.reduce((s, a) => s + a.investedINR, 0);
         usBrokerCash = matchedAccts.reduce((s, a) => s + (a.brokerCashINR || 0), 0);
         usCurrent = holdCur + usBrokerCash;
-        usInvested = holdInv + usBrokerCash;
+        usInvested = holdInv;
         usGainINR = holdCur - holdInv;
         usGainPct = holdInv > 0 ? (usGainINR / holdInv) * 100 : 0;
         usRate = dp.usdInrRate || 0;
