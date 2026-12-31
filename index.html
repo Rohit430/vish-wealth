@@ -3578,8 +3578,10 @@
           ${(() => {
             const reVal = invRealEstate.reduce((a, b) => a + b.currentValue, 0);
             const otVal = invOther.reduce((a, b) => a + b.currentValue, 0);
+            const stocksOnlyVal = Math.max(0, s.usCurrent - (s.usBrokerCash || 0));
             const invSegs = [
-              { lbl: '📈 Stocks', val: s.usCurrent, color: '#3B82F6' },
+              { lbl: '📈 Stocks', val: stocksOnlyVal, color: '#3B82F6' },
+              { lbl: '💵 Broker Cash', val: s.usBrokerCash || 0, color: '#06B6D4' },
               { lbl: '🏡 Properties', val: reVal, color: '#10B981' },
               { lbl: '🪙 Gold / Other', val: otVal, color: '#F59E0B' }
             ].filter(x => x.val > 0);
