@@ -1113,7 +1113,10 @@
               <input type="number" id="fdRenewMonths" class="form-input" min="1" step="1" placeholder="12" oninput="recalcFdModalFields('renewMonths')" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="fdMaturityAmount">Ending / Maturity Amount (₹)</label>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <label class="form-label" for="fdMaturityAmount" style="margin-bottom:0;">Ending / Maturity Amount (₹)</label>
+                <button type="button" id="fdMatResetBtn" onclick="recalcFdModalFields('reset')" style="display:none;background:none;border:none;color:var(--navy-deep);font-size:0.7rem;font-weight:700;cursor:pointer;padding:0 2px;text-decoration:underline;">↺ Auto</button>
+              </div>
               <input type="text" inputmode="decimal" id="fdMaturityAmount" class="form-input amt-input" oninput="recalcFdModalFields('maturityAmount')" placeholder="Auto-calculated" />
             </div>
           </div>
@@ -5004,19 +5007,24 @@
       const maturityDate = endEl.value || addMonthsISO(startDate, renewMonths);
       if (changed === 'maturityAmount') {
         _fdMatManual = String(matAmtEl.value || '').trim().length > 0;
+      } else if (changed === 'reset' || changed === 'principal' || changed === 'rate' || changed === 'startDate' || changed === 'maturityDate' || changed === 'renewMonths') {
+        _fdMatManual = false;
       }
       if (!_fdMatManual) {
-        const autoMat = principal > 0 ? calcCompoundMaturity(principal, rate, startDate, maturityDate) : 0;
+        const autoMat = principal > 0 ? calcCompoundMaturity(principal, rate, startDate, maturityDate, renewMonths) : 0;
         setAmtInput('fdMaturityAmount', autoMat > 0 ? autoMat : '');
       }
+      const resetBtn = document.getElementById('fdMatResetBtn');
+      if (resetBtn) resetBtn.style.display = _fdMatManual ? 'inline-block' : 'none';
 
-      const maturityAmount = parseNum(matAmtEl.value) || calcCompoundMaturity(principal, rate, startDate, maturityDate);
+      const maturityAmount = parseNum(matAmtEl.value) || calcCompoundMaturity(principal, rate, startDate, maturityDate, renewMonths);
       const previewInfo = getFdCurrentValue({
         principal, withdrawn: 0, rate, startDate, maturityDate, maturityAmount, renewMonths
       });
       if (previewEl) {
         if (principal > 0) {
-          previewEl.textContent = `Today Value: ${formatINR(previewInfo.currentValue)} (+${formatINR(previewInfo.accruedInterest)} earned) • End: ${formatINR(previewInfo.maturityValue)} • ${previewInfo.daysLeft >= 0 ? previewInfo.daysLeft + ' days left' : 'Past due (auto-renews)'}`;
+          const matTag = _fdMatManual ? ' (manual)' : '';
+          previewEl.textContent = `Today Value: ${formatINR(previewInfo.currentValue)} (+${formatINR(previewInfo.accruedInterest)} earned) • End: ${formatINR(previewInfo.maturityValue)}${matTag} • ${previewInfo.daysLeft >= 0 ? previewInfo.daysLeft + ' days left' : 'Past due (auto-renews)'}`;
         } else {
           previewEl.textContent = 'Enter start amount, interest % & dates to see live FD value.';
         }
@@ -5104,7 +5112,9 @@
         return;
       }
       const enteredMat = parseNum(document.getElementById('fdMaturityAmount').value);
-      const maturityAmount = enteredMat > 0 ? enteredMat : calcCompoundMaturity(principal, rate, startDate, maturityDate);
+      const maturityAmount = (!_fdMatManual || !(enteredMat > 0))
+        ? calcCompoundMaturity(principal, rate, startDate, maturityDate, renewMonths)
+        : enteredMat;
 
       const sUrl = (state.db.meta && state.db.meta.sheetsUrl) ? state.db.meta.sheetsUrl.trim() : DEFAULT_SHEETS_URL;
       const inFlight = _fdReceiptDrafts.filter(rc => rc.uploading && rc.uploadPromise);
